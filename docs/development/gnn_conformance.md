@@ -13,8 +13,8 @@ pin, the clone registration, and the installed upstream parser agree.
 | --- | --- |
 | `schema` | `gnn-importer-pin/v1` |
 | `repository` | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| `revision` | `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` |
-| `tag` | `v5.2.1` |
+| `revision` | `8db7dab691a9707854f7aa9622b3e2c269383332` |
+| `tag` | `v5.3.0` |
 | `recorded` | `2026-11-29` |
 
 The same revision is registered for cloning in `src/repos/cloning.py`, and
