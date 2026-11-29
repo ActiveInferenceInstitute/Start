@@ -157,7 +157,7 @@ def _commit(checkout: Path, name: str = "follow-up.txt") -> str:
 
 
 def test_registered_revision_is_the_gnn_pin():
-    assert registered_revision() == "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca"
+    assert registered_revision() == "8db7dab691a9707854f7aa9622b3e2c269383332"
 
 
 def test_resolve_gnn_checkout_prefers_explicit_path(tmp_path):
