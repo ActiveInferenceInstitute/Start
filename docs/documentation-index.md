@@ -53,7 +53,7 @@ landing page is [`index.md`](index.md).
 
 - `AGENTS.md` — technical reference for this folder
 - `other/README.md` — other materials
-- [other/AGENTS.md](other/AGENTS.md) — other materials technical reference
+- [`other/AGENTS.md`](https://github.com/ActiveInferenceInstitute/Start/blob/main/docs/other/AGENTS.md) — other materials technical reference
 
 ## Other material
 
