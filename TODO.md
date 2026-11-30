@@ -46,9 +46,9 @@ before it is changed; none was modified by either review pass.
 
 ## Dependency pins (verified 2026-11-12)
 
-- **GNN is pinned at `v5.1.0`.** `.github/gnn-pin.json` records
+- **GNN is pinned at `v5.4.0`.** `.github/gnn-pin.json` records
   `ActiveInferenceInstitute/Generalized_Notation_Notation` at
-  `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` (`v5.1.0`, recorded 2026-11-24), and
+  `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` (`v5.4.0`, recorded 2026-11-30), and
   `src/repos/cloning.py` registers the same revision for the `gnn` clone target.
   Start does not import the upstream GNN package: `src/gnn/main.py` locates a GNN
   checkout and runs its pipeline with that checkout's own interpreter. The pin

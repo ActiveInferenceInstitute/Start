@@ -21,7 +21,7 @@ generated curricula, or included in the release bundle.
 
 - **URL**: [github.com/ActiveInferenceInstitute/Generalized_Notation_Notation](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/)
 - **Destination**: `src/_clones/gnn`
-- **Revision**: `8db7dab691a9707854f7aa9622b3e2c269383332` (v5.3.0) — the registered revision recorded in `src/repos/cloning.py`
+- **Revision**: `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` (v5.4.0) — the registered revision recorded in `src/repos/cloning.py`
 - **Purpose**: Generalized Notation Notation (GNN) project by the Active Inference Institute
 - **Integration**: Optional reference material; generated claims require independent source review. `start-gnn` runs the pipeline in this checkout and reports the artifacts it produced.
 
