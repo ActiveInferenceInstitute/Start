@@ -10,8 +10,8 @@ and `references.bib` supplies machine-readable citations.
 
 ## Render and verify
 
-From the root of a clean source checkout, with Git, uv, Pandoc, XeLaTeX, BibTeX,
-and the [Template LaTeX dependencies](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/startup-and-setup.md):
+Run from the root of a clean Start checkout. The pinned Template renderer
+requires Python 3.14 or newer. Install Git, uv, Pandoc, XeLaTeX, BibTeX, and the [Template LaTeX dependencies](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/guides/startup-and-setup.md):
 
 ```bash
 source_checkout="$(pwd -P)"

@@ -3,7 +3,7 @@
 START supports Python 3.11 and 3.12 (`requires-python = ">=3.11"`). Use the locked `uv` environment
 for local commands, CI, and documentation builds so dependency resolution does
 not vary between surfaces. The repo pins the interpreter with
-[`.python-version`](../../.python-version) (`3.12`) because key dependencies (e.g.
+[`.python-version`](https://github.com/ActiveInferenceInstitute/Start/blob/main/.python-version) (`3.12`) because key dependencies (e.g.
 `spacy`) publish no wheel for newer CPythons; without the pin a cold `uv run`
 on a 3.14-default machine fails at install time.
 
@@ -19,7 +19,7 @@ uv run start-gate docs
 - **Python 3.11+**
 - **uv** package manager ([astral.sh/uv](https://astral.sh/uv))
 - **Git** for repository management and cloning external resources
-- **Internet connection** only for explicitly enabled live provider runs
+- **Network access** for installing uncached dependencies, downloading spaCy language models, and explicitly enabled live provider runs
 
 ### API Access Requirements
 - **Perplexity API** account and key for live research (optional for offline/dry-run work)
