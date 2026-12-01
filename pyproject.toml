@@ -6,7 +6,7 @@ readme = "README.md"
 # 3.11 is the oldest release still receiving security fixes (3.10 reached end of life 2026-10-01, 3.9 on 2025-10-31). Pillow 13.0.0 declares requires-python >=3.11, so an advertised older range keeps a vulnerable pillow in the lock for interpreters that no longer get fixes. Do not lower this floor.
 requires-python = ">=3.11"
 authors = [{ name = "Active Inference Institute" }]
-license = { text = "CC BY-SA 4.0" }
+license = { text = "CC-BY-4.0" }
 keywords = ["active inference", "curriculum", "research", "education", "provenance"]
 classifiers = [
   "Development Status :: 3 - Alpha",
