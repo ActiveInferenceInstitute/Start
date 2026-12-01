@@ -1,7 +1,7 @@
 # START: Scalable, Tailored Active-inference Research & Training
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![License: CC BY-SA 4.0](https://img.shields.io/badge/License-CC%20BY--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-sa/4.0/)
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 > **An advanced AI-powered system for creating personalized Active Inference and Free Energy Principle curricula**
@@ -394,7 +394,7 @@ For detailed testing information, see `docs/development/TESTING.md`.
 
 ## 📄 **License & Citation**
 
-This work is licensed under a [Creative Commons Attribution-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-sa/4.0/) - see the [LICENSE](LICENSE) file for details.
+This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) - see the [LICENSE](LICENSE) file for details.
 
 ### DOI & Archive
 [![DOI](https://zenodo.org/badge/903921695.svg)](https://doi.org/10.5281/zenodo.17047617)
@@ -411,7 +411,7 @@ https://doi.org/10.5281/zenodo.17047617
 START: Scalable, Tailored Active-inference Research & Training
 Active Inference Institute (2024)
 https://github.com/ActiveInferenceInstitute/Start
-Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+Licensed under Creative Commons Attribution 4.0 International
 ```
 
 ## 🙏 **Acknowledgments**
