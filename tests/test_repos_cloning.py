@@ -107,7 +107,7 @@ def test_gnn_registration_carries_the_pinned_revision():
     from src.repos.cloning import get_predefined_repositories
 
     registered = get_predefined_repositories()["gnn"]
-    assert registered.revision == "e2bba8ae2bb5c656558a59cfa5927229f3f4e436"
+    assert registered.revision == "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91"
     assert registered.url.endswith("Generalized_Notation_Notation/")
     positional = RepoInfo("plain", "https://example.invalid/repo")
     assert positional.revision == ""

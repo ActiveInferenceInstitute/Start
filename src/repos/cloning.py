@@ -134,8 +134,8 @@ def get_predefined_repositories() -> Dict[str, RepoInfo]:
             description="Generalized Notation Notation (GNN) by Active Inference Institute",
             category="active_inference",
             shallow=True,
-            # GNN v5.4.0; the shared canonical revision for the education workstream.
-            revision="e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+            # GNN v5.4.1 for Start's pinned pipeline.
+            revision="1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
         ),
         "cerebrum": RepoInfo(
             name="cerebrum",
