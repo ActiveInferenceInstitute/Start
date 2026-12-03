@@ -34,7 +34,7 @@ See [BUILD.md](BUILD.md) for detailed build instructions.
 Quick start:
 ```bash
 cd examples/efe
-npm install
+npm ci
 npm run build
 ```
 
@@ -54,7 +54,7 @@ Automated GIF generation captures interactive demonstrations of the visualizatio
 
 1. Install dependencies:
 ```bash
-npm install
+npm ci
 ```
 
 2. Install Playwright browsers:
