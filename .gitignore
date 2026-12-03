@@ -174,4 +174,5 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
+examples/efe/node_modules/
 examples/vfe/node_modules/

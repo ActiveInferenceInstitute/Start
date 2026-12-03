@@ -4,15 +4,17 @@ This directory contains a build script to compile the React JSX component (`efe.
 
 ## Prerequisites
 
-- Node.js (v16 or higher)
-- npm or yarn
+- Node.js 22 or later
+- npm
+
+The tracked npm lockfile pins build dependencies, including the archive extractor used by Canvas.
 
 ## Building
 
 1. Install dependencies:
 ```bash
 cd examples/efe
-npm install
+npm ci
 ```
 
 2. Run the build script:
