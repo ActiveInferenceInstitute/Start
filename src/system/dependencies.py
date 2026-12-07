@@ -12,11 +12,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass, field
 from importlib import metadata as importlib_metadata
 from typing import Any, Dict, List, Optional, Tuple
-
-import tomllib
 
 import src.common.paths as paths
 

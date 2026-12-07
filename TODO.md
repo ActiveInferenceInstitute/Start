@@ -12,37 +12,11 @@ work that remains after the deepest red-team review and hardening pass
   (documentation pass 3; repository defects below recorded, not fixed); prior
   review 2026-08-02 (docs-deep review pass; Minor/Medium findings implemented)
 
-## Known repository defects (recorded 2026-11-11; two added 2026-11-12; not fixed)
+## Known repository defects
 
-Verified against the tracked tree at this head. Each needs an owner decision
-before it is changed; none was modified by either review pass.
-
-- [ ] `examples/vfe/node_modules/` is committed (631 tracked files) even though
-  the root `.gitignore` lists `examples/vfe/node_modules/`. Git ignore rules do
-  not affect already-tracked files, so the vendored tree stays in the index.
-  Owner decision: untrack the directory (keep it ignored) and rely on
-  `npm install` per `examples/vfe/README.md`, or retain it intentionally.
-- [ ] `examples/package-lock.json` records no dependencies
-  (`{"name": "examples", "lockfileVersion": 3, "requires": true, "packages": {}}`)
-  with no sibling `examples/package.json`. Owner decision: remove it, or add the
-  missing `examples/package.json` that it would describe.
-- [ ] `examples/vfe.jsx` is duplicated verbatim at the `examples/` root and in
-  `examples/vfe/vfe.jsx` (both 56,986 bytes). `examples/README.md` and
-  `examples/AGENTS.md` document only the `examples/vfe/` copy. Owner decision:
-  remove the unused root duplicate or document why it exists.
-- [ ] `coverage.json` is tracked at the repository root (387,508 bytes) and its
-  `meta` block records `"timestamp": "2026-07-18T13:33:29"`, while the measured
-  total at this head is 89.1% (`docs/_generated/gate-timings.json`). No gate
-  arm, workflow, script, or document reads it, and `.gitignore` ignores
-  `.coverage`/`coverage.xml` but not `coverage.json`, so a `--cov-report=json`
-  run silently rewrites a stale committed file. Owner decision: delete it and
-  add the pattern to `.gitignore`, or make the gate consume it.
-- [ ] `pyproject.toml` sets `[tool.ruff] target-version = "py310"` while
-  `requires-python = ">=3.11"` and the documented matrix is 3.11/3.12
-  (`docs/reference/environment.md`); `[tool.black] target-version` already lists
-  `py311`/`py312`. The linter therefore grades against a floor two minor
-  versions below the package's declared floor. Owner decision: set
-  `target-version = "py311"` and re-run `start-gate lint`.
+None open. The 2026-11-11/12 items (vendored `examples/vfe/node_modules/`, the
+empty `examples/package-lock.json`, the duplicate `examples/vfe.jsx`, the stale
+`coverage.json` and the `py310` Ruff target) were resolved on 2026-12-06.
 
 ## Dependency pins (verified 2026-11-12)
 
