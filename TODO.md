@@ -20,9 +20,9 @@ empty `examples/package-lock.json`, the duplicate `examples/vfe.jsx`, the stale
 
 ## Dependency pins (verified 2026-11-12)
 
-- **GNN is pinned at `v5.4.1`.** `.github/gnn-pin.json` records
+- **GNN is pinned at `v6.0.0`.** `.github/gnn-pin.json` records
   `ActiveInferenceInstitute/Generalized_Notation_Notation` at
-  `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91` (`v5.4.1`, recorded 2026-12-02), and
+  `574a43ed25670d52e1e6c0a8418ab25cb2f47041` (`v6.0.0`, recorded 2026-12-06), and
   `src/repos/cloning.py` registers the same revision for the `gnn` clone target.
   Start does not import the upstream GNN package: `src/gnn/main.py` locates a GNN
   checkout and runs its pipeline with that checkout's own interpreter. The pin

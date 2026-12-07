@@ -13,9 +13,9 @@ pin, the clone registration, and the installed upstream parser agree.
 | --- | --- |
 | `schema` | `gnn-importer-pin/v1` |
 | `repository` | `ActiveInferenceInstitute/Generalized_Notation_Notation` |
-| `revision` | `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91` |
-| `tag` | `v5.4.1` |
-| `recorded` | `2026-12-02` |
+| `revision` | `574a43ed25670d52e1e6c0a8418ab25cb2f47041` |
+| `tag` | `v6.0.0` |
+| `recorded` | `2026-12-06` |
 
 The same revision is registered for cloning in `src/repos/cloning.py`, and
 `src/gnn/main.py` builds the pipeline command the pin describes.
