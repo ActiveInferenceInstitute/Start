@@ -20,9 +20,9 @@ classifiers = [
 ]
 urls = { Repository = "https://github.com/ActiveInferenceInstitute/Start", Documentation = "https://activeinferenceinstitute.github.io/Start/" }
 dependencies = [
-  "openai>=3.57.0",
+  "openai>=3.60.0",
   "numpy>=2.2.6",
-  "pandas>=2.3.3",
+  "pandas>=3.1.2",
   "matplotlib>=3.10.9",
   "seaborn>=0.13.2",
   "scikit-learn>=1.7.2",
