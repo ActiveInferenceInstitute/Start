@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -103,6 +104,27 @@ def test_documentation_index_requires_every_authored_page(tmp_path, monkeypatch)
     paths.append(Path("docs/other/new.md"))
     assert validate_repository.validate_documentation_index(paths) == [
         "docs/documentation-index.md: missing documentation page: other/new.md"
+    ]
+
+
+def test_compiled_examples_must_embed_the_locked_lucide_version(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(validate_repository, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        validate_repository, "EXAMPLE_BUILDS", {"examples/efe": "efe-compiled.html"}
+    )
+    example = tmp_path / "examples" / "efe"
+    example.mkdir(parents=True)
+    (example / "package-lock.json").write_text(
+        json.dumps({"packages": {"node_modules/lucide-react": {"version": "1.84.0"}}}),
+        encoding="utf-8",
+    )
+    (example / "efe-compiled.html").write_text(
+        "/* @license lucide-react v0.294.0 - ISC */\n", encoding="utf-8"
+    )
+
+    assert validate_repository.validate_compiled_examples() == [
+        "examples/efe/efe-compiled.html: embeds lucide-react 0.294.0; "
+        "examples/efe/package-lock.json pins 1.84.0"
     ]
 
 
