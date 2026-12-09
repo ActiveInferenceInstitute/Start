@@ -4,28 +4,36 @@ This directory contains a build script to compile the React JSX component (`vfe.
 
 ## Prerequisites
 
-- Node.js 22 or later
+- Node.js 24.22.0 (pinned in `.nvmrc`; `package.json` declares `node >= 22`)
 - npm
 
 The tracked npm lockfile pins build dependencies, including the archive extractor used by Canvas.
 
 ## Building
 
-1. Install dependencies:
+`vfe-compiled.html` is committed and published by GitHub Pages, so a rebuild must
+reproduce it byte for byte. Use the pinned interpreter:
+
+1. Install dependencies (no lifecycle scripts are needed to build):
 ```bash
 cd examples/vfe
-npm ci
+mise exec node@24.22.0 -- npm ci --ignore-scripts
 ```
 
 2. Run the build script:
 ```bash
-npm run build
+mise exec node@24.22.0 -- npm run build
 ```
 
 Or directly:
 ```bash
-node build-vfe.js
+mise exec node@24.22.0 -- node build-vfe.js
 ```
+
+Building twice from the same lockfile produces an identical file. After changing
+`vfe.jsx` or bumping a dependency, rebuild and commit `vfe-compiled.html`: the
+`docs` gate arm (`python -m scripts.validate_repository`) fails when the committed
+HTML's `lucide-react` version does not match `package-lock.json`.
 
 ## Output
 

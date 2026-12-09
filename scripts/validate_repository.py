@@ -35,6 +35,11 @@ GENERATED_OR_THIRD_PARTY_PREFIXES = (
     "examples/vfe/node_modules/",
 )
 GENERATED_OR_THIRD_PARTY_FILES = {"uv.lock"}
+EXAMPLE_BUILDS = {
+    "examples/efe": "efe-compiled.html",
+    "examples/vfe": "vfe-compiled.html",
+}
+LUCIDE_LICENSE_VERSION = re.compile(r"@license lucide-react v(\d+\.\d+\.\d+)")
 PROHIBITED_AUTHORED_TERMS = re.compile(
     r"\b(mock\w*|stub\w*)\b|\bsimulated?\s+(api|fixture|provider|request|test)",
     re.IGNORECASE,
@@ -176,6 +181,40 @@ def validate_documentation_index(paths: list[Path]) -> list[str]:
     ]
 
 
+def validate_compiled_examples() -> list[str]:
+    """Committed example HTML must embed the lucide-react version its lockfile pins.
+
+    The compiled files are the published artifact, so a dependency bump that stops
+    short of a rebuild leaves a page running an older icon library than the lockfile
+    claims. The version esbuild copies into each bundle's ``@license`` banner is
+    checked against ``package-lock.json`` without running node.
+    """
+
+    failures: list[str] = []
+    for directory, html_name in EXAMPLE_BUILDS.items():
+        lockfile = Path(directory) / "package-lock.json"
+        compiled = Path(directory) / html_name
+        if not (ROOT / lockfile).exists():
+            failures.append(f"{lockfile}: missing lockfile")
+            continue
+        if not (ROOT / compiled).exists():
+            failures.append(f"{compiled}: missing; run npm ci && npm run build")
+            continue
+        locked = json.loads((ROOT / lockfile).read_text(encoding="utf-8"))
+        version = locked.get("packages", {}).get("node_modules/lucide-react", {}).get("version")
+        embedded = sorted(
+            set(LUCIDE_LICENSE_VERSION.findall((ROOT / compiled).read_text(encoding="utf-8")))
+        )
+        if version is None:
+            failures.append(f"{lockfile}: no pinned lucide-react version")
+        elif embedded != [version]:
+            shown = ", ".join(embedded) or "no version"
+            failures.append(
+                f"{compiled}: embeds lucide-react {shown}; {lockfile} pins {version}"
+            )
+    return failures
+
+
 def main() -> int:
     failures: list[str] = []
     try:
@@ -201,6 +240,7 @@ def main() -> int:
             failures.append(f"{path}: not valid UTF-8 text: {exc}")
 
     failures.extend(validate_documentation_index(files))
+    failures.extend(validate_compiled_examples())
 
     if failures:
         print("Repository validation failed:", file=sys.stderr)

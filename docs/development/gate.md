@@ -36,8 +36,12 @@ environment already sets it.
 `scripts.validate_repository` is the documentation and link check: it parses
 every tracked JSON/YAML/TOML file, resolves local Markdown links in authored
 text, enforces the flat documentation index's coverage of authored `docs/`
-pages, and rejects retired paths and prohibited authored terminology. There is
-no separate Markdown link checker in this repository.
+pages, and rejects retired paths and prohibited authored terminology. It also
+checks that the committed `examples/efe/efe-compiled.html` and
+`examples/vfe/vfe-compiled.html` embed the `lucide-react` version their
+`package-lock.json` pins, so a dependency bump that was never rebuilt fails the
+arm instead of shipping a stale page. There is no separate Markdown link
+checker in this repository.
 
 ## Default arm and test selection
 
