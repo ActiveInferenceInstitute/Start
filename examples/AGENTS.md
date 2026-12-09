@@ -24,7 +24,7 @@ Examples are organized in subfolders, each containing:
 
 **Key Files**:
 - `vfe.jsx` - Main React component (1180 lines)
-- `vfe-compiled.html` - Standalone compiled version (9403 lines)
+- `vfe-compiled.html` - Standalone compiled version (16287 lines)
 - `build-vfe.js` - Build script using esbuild
 - `vfe-entry.jsx` - Build entry point
 
