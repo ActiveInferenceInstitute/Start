@@ -457,8 +457,8 @@
     {
       "path": "metrics/curriculum_metrics.json",
       "kind": "json",
-      "sha256": "7f7f8817819fe502f9903d648ebbbb4b04fe2d2bb07e9b180cc3463cb313f87f",
-      "size_bytes": 11209
+      "sha256": "916605053a4d6528cfb2f87ed9c9eed32076a73a58fb0c05499d33bea7408551",
+      "size_bytes": 11321
     }
   ],
   "reproducibility": {
