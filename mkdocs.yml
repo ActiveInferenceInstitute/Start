@@ -43,6 +43,7 @@ nav:
       - Overview: other/index.md
       - Inferant Stream 015-1: other/inferant_stream_015-1.md
   - Learning Guides:
+      - Gaussian Perception Lab: guides/gaussian_perception_lab.md
       - Usage Guide: guides/learning_usage_guide.md
       - API Integration: reference/learning_api_integration.md
       - Curriculum GUI: guides/curriculum_gui.md

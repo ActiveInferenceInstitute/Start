@@ -1,0 +1,76 @@
+{
+  "schema": "education-contract/v1",
+  "provenance": {
+    "repository": "Start"
+  },
+  "units": [
+    {
+      "unit_id": "start-gaussian-perception-lab",
+      "title": "How sensory precision shapes perception",
+      "topic": "perception",
+      "objectives": [
+        {
+          "objective_id": "calculate-posterior",
+          "statement": "Calculate the posterior mean and standard deviation from a Gaussian prior, an observation, and two precisions."
+        },
+        {
+          "objective_id": "predict-precision-effects",
+          "statement": "Predict how changing sensory precision affects the posterior mean and width when the prior and observation stay fixed."
+        },
+        {
+          "objective_id": "explain-model-evidence",
+          "statement": "Explain the difference between changing a belief and changing the model's evidence for a fixed observation."
+        }
+      ],
+      "glossary_terms": [
+        "gaussian-prior",
+        "gaussian-likelihood",
+        "gaussian-precision",
+        "gaussian-posterior",
+        "gaussian-surprise",
+        "gaussian-variational-free-energy"
+      ],
+      "prerequisites": [],
+      "source_path": "docs/guides/gaussian_perception_lab.md"
+    }
+  ],
+  "prerequisite_edges": [],
+  "glossary": [
+    {
+      "term_id": "gaussian-prior",
+      "term": "Prior",
+      "definition": "Distribution over the hidden state before conditioning on the observation.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    },
+    {
+      "term_id": "gaussian-likelihood",
+      "term": "Likelihood",
+      "definition": "Observation density conditional on a candidate hidden state.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    },
+    {
+      "term_id": "gaussian-precision",
+      "term": "Precision",
+      "definition": "Inverse variance. Larger sensory precision means less observation noise in the model.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    },
+    {
+      "term_id": "gaussian-posterior",
+      "term": "Posterior",
+      "definition": "Distribution over the hidden state after conditioning on the observation.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    },
+    {
+      "term_id": "gaussian-surprise",
+      "term": "Surprise",
+      "definition": "Negative log marginal observation density under the generative model.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    },
+    {
+      "term_id": "gaussian-variational-free-energy",
+      "term": "Variational free energy",
+      "definition": "Surprise plus the KL divergence from a proposed belief to the exact posterior.",
+      "source": "docs/guides/gaussian_perception_lab.md"
+    }
+  ]
+}

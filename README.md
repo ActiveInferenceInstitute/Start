@@ -41,6 +41,12 @@ START combines optional live research capabilities with sophisticated content ge
   [Data & Outputs](docs/architecture/data_outputs.md). Known repository defects and the
   forward backlog live in [TODO.md](TODO.md).
 
+## Authored learning material
+
+The [Gaussian perception lab](docs/guides/gaussian_perception_lab.md) uses the
+bundled simulator. Its learning objectives and glossary are recorded in the
+repository's [Education contract](education-contract.json).
+
 ## 🌐 Documentation (Live)
 
 - GitHub Pages site: [activeinferenceinstitute.github.io/Start](https://activeinferenceinstitute.github.io/Start/)

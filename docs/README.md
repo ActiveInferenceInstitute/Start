@@ -57,6 +57,7 @@ Begin with [Getting Started](guides/getting_started.md), then review
 
 ## Learning guides
 
+- [Gaussian perception lab](guides/gaussian_perception_lab.md) — calculate a posterior and compare free energy with surprise
 - [Usage Guide](guides/learning_usage_guide.md) — points at the curriculum-creation usage guide
 - [API Integration](reference/learning_api_integration.md) — points at the curriculum-creation README
 
