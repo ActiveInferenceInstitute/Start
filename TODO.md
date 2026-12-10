@@ -35,22 +35,13 @@ empty `examples/package-lock.json`, the duplicate `examples/vfe.jsx`, the stale
   curriculum text under `data/` mentions it). Owner: repository maintainer, if
   a versioned dependency is ever wanted.
 
-## Education contract (blocked outside this repository)
+## Education contract
 
-- [ ] **Authored curriculum content does not exist in this repository.** Start
-  generates curricula from provider responses; every committed curriculum under
-  `data/written_curriculums/`, `data/translated_curriculums/`, and
-  `data/visualizations/` is generated output carrying a run timestamp. The
-  authored tree (`data/prompts/`, `data/config/`, `docs/`, `learning/`, `src/`)
-  contains no learning-objectives artefact, no glossary term list, and no
-  learner plan: `git grep -i glossary` matches only the prompt template
-  `data/prompts/translation.md` and generated output under `data/`. Until that
-  authored content exists, no Education-contract bundle can be emitted from
-  this repository and the migration cannot start here.
-  Owner: the Institute's curriculum/education lead supplies the objectives,
-  glossary terms, and learner plan; the repository maintainer then wires them
-  into the generator. Blocked outside this repository; no code change here can
-  unblock it.
+- [ ] **Review the proposed authored unit.** The Institute's education lead
+  reviews the objectives, glossary, and learner plan in the
+  [Gaussian perception lab](docs/guides/gaussian_perception_lab.md) alongside
+  its [Education contract bundle](specs/education/gaussian-perception.json).
+  START's generated curricula carry their own provenance and evidence status.
 
 ## Docs deep review (2026-08-02)
 
