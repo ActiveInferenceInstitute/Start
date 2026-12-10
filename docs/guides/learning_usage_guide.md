@@ -32,7 +32,7 @@ identity and the completed steps. A pin mismatch stops the run before it
 processes the model. [GNN checkout and run details](clones.md#running-the-gnn-pipeline)
 
 The generated curriculum workflow and its
-[education-contract source requirements](https://github.com/ActiveInferenceInstitute/Start/blob/486e638b47257e78d0516355cb17bb61fc3772dd/learning/curriculum_creation/README.md#education-contract-migration--blocked)
+[education-contract source requirements](https://github.com/ActiveInferenceInstitute/Start/blob/main/learning/curriculum_creation/README.md#education-contract-generated-curricula-are-not-bundled)
 are separate from this local example.
 
 To preview the guides locally, run `./run_docs.sh --serve`.

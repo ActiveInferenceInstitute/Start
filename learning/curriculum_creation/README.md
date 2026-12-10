@@ -14,12 +14,16 @@ uv run start-curriculum --non-interactive --stages curriculum visualizations tra
   --languages Spanish French --run-id example-001 --json
 ```
 
-## Education contract migration — blocked
+## Education contract: generated curricula are not bundled
 
-The [Education workflow contract](https://github.com/ActiveInferenceInstitute/courses/blob/main/docs/workflows/education.md)
-requires `specs/education/start.json`: learner plan steps become units and their
-ordering becomes prerequisite edges. This directory supplies the generator and
-its operator instructions, not a fixed learner plan.
+Start adopts the [Education workflow contract](https://github.com/ActiveInferenceInstitute/courses/blob/main/docs/workflows/education.md)
+through [`education-contract.json`](../../education-contract.json), which lists one
+authored bundle, the [Gaussian perception lab](../../docs/guides/gaussian_perception_lab.md)
+([`specs/education/gaussian-perception.json`](../../specs/education/gaussian-perception.json)).
+The output of this generator is not part of that bundle. Transcribing it would
+need a learner plan whose steps become units and whose ordering becomes
+prerequisite edges. This directory supplies the generator and its operator
+instructions, not a fixed learner plan.
 
 The missing input is a source-backed learner plan with a verbatim objective for
 every step and a quoted statement supporting its ordering. Specifically:
@@ -37,13 +41,11 @@ every step and a quoted statement supporting its ordering. Specifically:
   that opening section has no stated learning objectives. Later sections do
   contain objectives, so this is not a claim that the saved corpus has none.
 
-To unblock, identify the intended learner-plan source and supply or review its
-missing objectives and ordering statements. Do not reinterpret generation stages
-as learner units, silently omit unsupported steps, or generate replacement facts
-for this migration. Until the bundle can be transcribed, leave
-`education-contract.json` and the vendored schema absent: schema-only adoption
-is reported as `EC201` by the lead checker, while an empty bundle would conceal
-the missing content.
+To add generated curriculum content, identify the intended learner-plan source and
+supply or review its missing objectives and ordering statements, then add it as a
+separate bundle listed in `education-contract.json`. Do not reinterpret
+generation stages as learner units, silently omit unsupported steps, or generate
+replacement facts for it.
 
 ## Overview
 
