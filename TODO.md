@@ -35,14 +35,6 @@ empty `examples/package-lock.json`, the duplicate `examples/vfe.jsx`, the stale
   curriculum text under `data/` mentions it). Owner: repository maintainer, if
   a versioned dependency is ever wanted.
 
-## Education contract
-
-- [ ] **Review the proposed authored unit.** The Institute's education lead
-  reviews the objectives, glossary, and learner plan in the
-  [Gaussian perception lab](docs/guides/gaussian_perception_lab.md) alongside
-  its [Education contract bundle](specs/education/gaussian-perception.json).
-  START's generated curricula carry their own provenance and evidence status.
-
 ## Docs deep review (2026-08-02)
 
 Scoped and implemented during the mega-deep documentation pass. Severity
