@@ -209,9 +209,7 @@ def validate_compiled_examples() -> list[str]:
             failures.append(f"{lockfile}: no pinned lucide-react version")
         elif embedded != [version]:
             shown = ", ".join(embedded) or "no version"
-            failures.append(
-                f"{compiled}: embeds lucide-react {shown}; {lockfile} pins {version}"
-            )
+            failures.append(f"{compiled}: embeds lucide-react {shown}; {lockfile} pins {version}")
     return failures
 
 
