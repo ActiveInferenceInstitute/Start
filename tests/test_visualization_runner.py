@@ -24,7 +24,11 @@ def test_run_honors_input_and_output_roots(tmp_path) -> None:
     metrics = output_root / "metrics" / "curriculum_metrics.csv"
     assert metrics.exists()
     assert "Item ID" in metrics.read_text(encoding="utf-8")
-    assert (output_root / "metrics" / "curriculum_metrics.json").exists()
+    metrics_payload = json.loads(metrics.with_suffix(".json").read_text(encoding="utf-8"))
+    assert metrics_payload["metadata"] == {
+        "evidence_status": "derived_visualization",
+        "provider": "src.visualization.runner",
+    }
     assert (
         (output_root / "charts" / "curriculum_metrics.png")
         .read_bytes()

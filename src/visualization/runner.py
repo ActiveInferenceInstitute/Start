@@ -67,6 +67,10 @@ def generate_curriculum_metrics(
             "schema_version": "1.0",
             "kind": "curriculum_metrics",
             "evidence_status": "derived_visualization",
+            "metadata": {
+                "evidence_status": "derived_visualization",
+                "provider": "src.visualization.runner",
+            },
             "records": metrics,
         },
     )
