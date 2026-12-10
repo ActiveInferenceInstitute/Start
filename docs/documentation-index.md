@@ -46,6 +46,7 @@ landing page is [`index.md`](index.md).
 
 ## Learning guides
 
+- [gaussian_perception_lab.md](guides/gaussian_perception_lab.md) — hands-on Gaussian perception and free-energy lab
 - [learning_usage_guide.md](guides/learning_usage_guide.md) — points at the curriculum-creation usage guide
 - [learning_api_integration.md](reference/learning_api_integration.md) — points at the curriculum-creation README
 
