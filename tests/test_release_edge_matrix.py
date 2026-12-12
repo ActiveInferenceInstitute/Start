@@ -1320,3 +1320,60 @@ def test_config_loader_rejects_empty_and_non_mapping_documents(
     (config_dir / "broken.yaml").write_text("key: [\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Failed to load"):
         common_config.load_config("broken")
+
+
+@pytest.mark.parametrize("request_chat", [domain.chat_result, entity.chat_result])
+def test_research_rejects_missing_instructions_before_provider_access(request_chat) -> None:
+    with pytest.raises(ValueError, match="Prompt cannot be empty"):
+        request_chat(None, "  ", "analyst")
+    with pytest.raises(ValueError, match="System prompt cannot be empty"):
+        request_chat(None, "Review this lesson", "  ")
+
+
+def test_domain_analysis_rejects_incomplete_inputs_without_writing(tmp_path: Path) -> None:
+    output = str(tmp_path / "release")
+    with pytest.raises(ValueError, match="client is required"):
+        domain.analyze_domain(None, "Learning", "Foundation", output)
+    with pytest.raises(ValueError, match="Domain input"):
+        domain.analyze_domain(object(), " ", "Foundation", output)
+    with pytest.raises(ValueError, match="FEP-ActInf input"):
+        domain.analyze_domain(object(), "Learning", " ", output)
+    with pytest.raises(ValueError, match="Output directory"):
+        domain.analyze_domain(object(), "Learning", "Foundation", " ")
+    assert not list(tmp_path.iterdir())
+
+
+def test_invalid_curriculum_does_not_leave_partial_release_files(tmp_path: Path) -> None:
+    from src.perplexity.curriculum import (
+        extract_sections,
+        process_research_file,
+        save_complete_curriculum,
+        save_section,
+    )
+
+    output = str(tmp_path / "release")
+    source = tmp_path / "research.md"
+    foundation = tmp_path / "foundation.md"
+    with pytest.raises(FileNotFoundError, match="Research file"):
+        process_research_file(object(), str(source), str(foundation), output)
+    source.write_text("## Beliefs\nToo short.", encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="FEP-ActInf file"):
+        process_research_file(object(), str(source), str(foundation), output)
+    foundation.write_text("Foundation", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Research content validation failed"):
+        process_research_file(object(), str(source), str(foundation), output)
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        extract_sections(" ")
+    with pytest.raises(ValueError, match="No valid sections"):
+        extract_sections("## First\n## Last\n")
+    with pytest.raises(ValueError, match="Duplicate section"):
+        extract_sections("## Same\nOne\n## Same\nTwo\n## Different\nThree")
+    with pytest.raises(ValueError, match="entity_name"):
+        save_section(output, " ", "Beliefs", "Content")
+    for title, content in [("", "Content"), ("Beliefs", " ")]:
+        with pytest.raises(ValueError, match="cannot be empty"):
+            save_section(output, "Reader", title, content)
+        with pytest.raises(ValueError, match="non-empty"):
+            save_complete_curriculum(output, "Reader", {title: content})
+    assert not Path(output).exists()

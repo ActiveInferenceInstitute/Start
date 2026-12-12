@@ -268,25 +268,34 @@ def process_translations_detailed(
     jobs: list[tuple[str, str, str]] = []
     skipped_items: list[dict[str, Any]] = []
 
-    def translation_fresh(existing: list[Path], current_hash: str) -> bool:
-        """True when an existing translation provably matches the source hash.
-
-        Legacy files without a recorded source_sha256 are treated as fresh so
-        skip_existing does not force a full re-translation, but a verifiable
-        mismatch (source changed after the translation was made) is never
-        silently reused.
-        """
-        for path in existing:
+    def reusable_paths(existing: list[Path], current_hash: str) -> list[Path]:
+        """Prefer exact source matches. Reuse legacy files only without a recorded hash."""
+        matches: list[Path] = []
+        legacy: list[Path] = []
+        recorded = False
+        for path in sorted(existing):
             try:
-                prefix = path.read_text(encoding="utf-8")[:4000]
-            except OSError:
+                with path.open(encoding="utf-8") as stream:
+                    prefix = stream.read(4000)
+            except (OSError, UnicodeError):
                 continue
-            for line in prefix.splitlines():
+            lines = prefix.splitlines()
+            if lines and lines[0] == "---":
+                # A source hash quoted in the translated lesson is not provenance.
+                lines = lines[1:]
+                if "---" in lines:
+                    lines = lines[: lines.index("---")]
+            for line in lines:
                 if line.startswith("source_sha256:"):
-                    recorded = line.split(":", 1)[1].strip()
-                    if recorded:
-                        return recorded == current_hash
-        return True
+                    digest = line.split(":", 1)[1].strip()
+                    if digest:
+                        recorded = True
+                        if digest == current_hash:
+                            matches.append(path)
+                        break
+            else:
+                legacy.append(path)
+        return matches if recorded else legacy
 
     for curr_file in curriculum_files:
         entity_name = curr_file.parent.name
@@ -303,12 +312,13 @@ def process_translations_detailed(
                 else []
             )
             source_hash = input_record(content, label="source")["sha256"]
-            if existing and skip_existing and translation_fresh(existing, source_hash):
+            reusable = reusable_paths(existing, source_hash) if skip_existing else []
+            if reusable:
                 skipped_items.append(
                     {
                         "item_id": f"{normalized_entity}:{normalized_language}",
                         "status": "skipped",
-                        "output_paths": [str(path) for path in existing],
+                        "output_paths": [str(path) for path in reusable],
                         "provenance": {"mode": "existing_output"},
                         "input_hashes": {"source": source_hash},
                     }
