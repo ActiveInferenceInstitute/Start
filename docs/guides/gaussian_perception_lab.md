@@ -49,6 +49,11 @@ approximately `2.455` for those inputs. The extra free energy is the KL
 divergence from the manual belief to the exact posterior. In this case the
 variances match, so the gap is `0.5 × 3 × (1 - 4/3)² = 1/6`.
 
+## Continue to discrete perception
+
+Practice with new Gaussian inputs, then compare what changes when the sensor
+reports a category instead of a continuous observation. [Active Inference Skills learning path (v0.2.0)](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection)
+
 ## Glossary
 
 | Term | Meaning in the lab |
