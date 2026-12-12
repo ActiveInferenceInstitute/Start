@@ -29,7 +29,7 @@ empty `examples/package-lock.json`, the duplicate `examples/vfe.jsx`, the stale
   file and `src/repos/cloning.py` move together, then `start-gate gnn` and
   `start-gate gnn-exemplar` (the exemplar arm needs network) are re-run.
 - **`pymdp` carries no version pin, and is not on 1.0.5.** `pymdp` is only a
-  clone target (`src/repos/cloning.py`: `docxology/pymdp`, branch `textbook`);
+  clone target (`src/repos/cloning.py`: `ActiveInferenceInstitute/pymdp`, branch `master`);
   it is absent from `pyproject.toml` dependencies and from `uv.lock`, and no
   module under `src/`, `scripts/`, or `learning/` imports it (only generated
   curriculum text under `data/` mentions it). Owner: repository maintainer, if
