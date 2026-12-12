@@ -51,8 +51,12 @@ variances match, so the gap is `0.5 × 3 × (1 - 4/3)² = 1/6`.
 
 ## Continue to discrete perception
 
-Practice with new Gaussian inputs, then compare what changes when the sensor
-reports a category instead of a continuous observation. [Active Inference Skills learning path (v0.2.0)](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection)
+For a second Gaussian example, use a fresh set of inputs. Predict how increasing
+sensory precision will change the posterior mean and standard deviation, then
+calculate both at each precision. [Gaussian transfer exercise and rubric](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/evidence/learning-v02/README.md#give-the-exercise-before-the-answers)
+
+Then compare what changes when the sensor reports a category instead of a
+continuous observation. [Active Inference Skills learning path (v0.2.0)](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection)
 
 ## Glossary
 
