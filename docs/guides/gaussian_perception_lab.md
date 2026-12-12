@@ -49,6 +49,8 @@ approximately `2.455` for those inputs. The extra free energy is the KL
 divergence from the manual belief to the exact posterior. In this case the
 variances match, so the gap is `0.5 × 3 × (1 - 4/3)² = 1/6`.
 
+For a second Gaussian example, predict how the posterior mean and uncertainty will change before calculating them. Then check your predictions with the [perception and policy exercises](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/evidence/learning-v02/README.md#replay-the-independent-calculations).
+
 ## Glossary
 
 | Term | Meaning in the lab |
