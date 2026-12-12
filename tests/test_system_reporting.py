@@ -107,3 +107,64 @@ def test_cpu_frequency_failure_keeps_other_cpu_details(monkeypatch, error_type) 
     assert info["cpu_freq"] is None
     assert info["cpu_freq_error"] == f"{error_type.__name__}: frequency unavailable"
     assert "cpu_percent" in info
+
+
+def test_release_report_handles_an_unborn_branch_without_a_remote(tmp_path, monkeypatch):
+    import subprocess
+
+    from src.system import reporting
+
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "absent"))
+    subprocess.run(["git", "init", "-q", "-b", "release"], cwd=tmp_path, check=True, timeout=5)
+    (tmp_path / "release-notes.md").write_text("Draft\n", encoding="utf-8")
+    monkeypatch.setattr(reporting.paths, "repo_root", lambda: tmp_path)
+    info = reporting.get_git_info()
+    assert info["branch"] == "release"
+    assert info["uncommitted_changes"] is True
+    assert "remote_url" not in info
+    assert "last_commit_hash" not in info and "last_commit_message" not in info
+
+
+def test_offline_release_report_includes_memory_and_environment_without_psutil(monkeypatch):
+    import subprocess
+    import sys
+
+    from src.system import reporting
+
+    monkeypatch.setitem(sys.modules, "psutil", None)
+    monkeypatch.setattr(reporting.platform, "system", lambda: "Darwin")
+    monkeypatch.setenv("CONDA_DEFAULT_ENV", "release-tools")
+    values = {"hw.memsize": 8 * 1024**3, "hw.pagesize": 16384, "vm.page_free_count": 131072}
+
+    def read_sysctl(argv, *, capture_output, text, timeout):
+        assert argv[:2] == ["sysctl", "-n"]
+        assert capture_output and text and timeout > 0
+        return subprocess.CompletedProcess(argv, 0, stdout=f"{values[argv[2]]}\n")
+
+    monkeypatch.setattr(reporting.subprocess, "run", read_sysctl)
+    assert reporting.get_memory_info() == {
+        "total_gb": 8.0,
+        "available_gb": 2.0,
+        "used_gb": 6.0,
+        "percent_used": 75.0,
+    }
+    assert get_python_environment_info()["virtual_env"] == "release-tools"
+    values["hw.memsize"] = 0
+    assert reporting.get_memory_info()["percent_used"] == 0.0
+
+
+def test_unavailable_load_samples_do_not_break_release_report(monkeypatch):
+    import sys
+
+    from src.system import reporting
+
+    def unavailable():
+        raise OSError("load statistics unavailable")
+
+    monkeypatch.setitem(sys.modules, "psutil", None)
+    monkeypatch.setattr(reporting.os, "getloadavg", unavailable, raising=False)
+    cpu = get_cpu_info()
+    assert cpu["logical_cores"] == reporting.os.cpu_count()
+    assert cpu["load_average"] == []
+    assert get_resource_usage().load_average == []

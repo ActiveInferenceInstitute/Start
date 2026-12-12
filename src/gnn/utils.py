@@ -99,6 +99,11 @@ def parse_step_selection(value: str | Iterable[int] | None) -> tuple[int, ...]:
     return tuple(steps)
 
 
+def process_text(text: str | bytes) -> str:
+    """Decode partial process output even if a timeout split a UTF-8 character."""
+    return text.decode("utf-8", errors="replace") if isinstance(text, bytes) else text
+
+
 def tail_lines(text: str | bytes, limit: int) -> list[str]:
     """Last ``limit`` non-empty lines of process output.
 
@@ -106,9 +111,7 @@ def tail_lines(text: str | bytes, limit: int) -> list[str]:
     None`` regardless of how the child was started, so both text forms are
     accepted here and bytes are decoded with replacement rather than guessed at.
     """
-    if isinstance(text, bytes):
-        text = text.decode("utf-8", errors="replace")
-    lines = [line for line in text.splitlines() if line.strip()]
+    lines = [line for line in process_text(text).splitlines() if line.strip()]
     return lines[-limit:] if limit > 0 else []
 
 
