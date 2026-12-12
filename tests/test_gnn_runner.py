@@ -607,3 +607,100 @@ def test_exemplar_accepts_literal_true_and_reports_verified(tmp_path, monkeypatc
         "result": "verified",
     }
     assert calls == [["static_perception.md"]]
+
+
+def test_timeout_preserves_partial_diagnostics_and_replaces_receipt_index(tmp_path):
+    checkout = _make_checkout(tmp_path)
+    entry = checkout / config.PIPELINE_SCRIPT
+    entry.write_text(
+        "import sys, time\n"
+        "print('early output', flush=True)\n"
+        "sys.stderr.buffer.write(b'partial: \\xe2')\n"
+        "sys.stderr.flush()\n"
+        "time.sleep(30)\n",
+        encoding="utf-8",
+    )
+    run = run_pipeline(checkout, timeout=2, interpreter_override=sys.executable)
+    assert run["status"] == "failed" and "timeout" in run["reason"]
+    assert run["execution"]["exit_code"] is None
+    assert run["execution"]["stdout_tail"] == ["early output"]
+    assert run["execution"]["stderr_tail"] == ["partial: \ufffd"]
+    paths = run["receipts"]
+    assert json.loads(Path(paths["summary"]).read_text(encoding="utf-8")) == run
+    assert Path(paths["stdout"]).read_text(encoding="utf-8").strip() == "early output"
+    assert Path(paths["stderr"]).read_text(encoding="utf-8") == "partial: \ufffd"
+
+    entry.write_text("print('next run')\n", encoding="utf-8")
+    fresh = run_pipeline(checkout, interpreter_override=sys.executable)
+    assert set(fresh["receipts"]) == {"summary", "stdout"}
+    assert json.loads(Path(paths["summary"]).read_text(encoding="utf-8")) == fresh
+
+
+def test_missing_interpreter_is_a_launch_failure(tmp_path):
+    checkout = _make_checkout(tmp_path)
+    failed = run_pipeline(checkout, interpreter_override=str(tmp_path / "absent"))
+    assert failed["status"] == "failed"
+    assert "could not start" in failed["reason"]
+    assert not failed["receipts"] and not failed["execution"]
+
+
+def test_clone_requests_cannot_materialize_unrelated_or_preview_trees(tmp_path):
+    root = tmp_path / "clones"
+    preview = run_pipeline(base_dir=root, clone_missing=True, dry_run=True)
+    custom = run_pipeline(tmp_path / "custom", clone_missing=True, base_dir=root)
+    assert "dry run" in preview["reason"]
+    assert "registered destination" in custom["reason"]
+    for result in (preview, custom):
+        assert result["status"] == "refused" and result["clone"] is None
+    assert not root.exists() and not (tmp_path / "custom").exists()
+
+
+def test_checkout_must_be_a_working_tree_with_a_pipeline(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert "not a git working tree" in run_pipeline(empty)["reason"]
+    checkout = _make_checkout(tmp_path)
+    (checkout / config.PIPELINE_SCRIPT).unlink()
+    assert "entry point missing" in run_pipeline(checkout)["reason"]
+
+
+def test_replace_local_checkout_reports_results_and_keeps_old_tree_on_failure(tmp_path):
+    from src.repos.cloning import RepoInfo, clone_repository
+
+    source = _make_checkout(tmp_path)
+    destination = tmp_path / "copy"
+    destination.mkdir()
+    sentinel = destination / "prior"
+    sentinel.write_text("retained", encoding="utf-8")
+    events = []
+    for branch, success in [("missing", False), ("main", True)]:
+        result = clone_repository(
+            RepoInfo("gnn", source.as_uri(), branch=branch),
+            destination,
+            force=True,
+            progress_callback=events.append,
+            allow_unsafe_sources=True,
+        )
+        assert result.success is success
+        if not success:
+            assert "Git clone failed" in result.error_message
+            assert sentinel.read_text(encoding="utf-8") == "retained"
+        else:
+            assert checkout_status(destination)["has_pipeline_script"]
+            assert not sentinel.exists()
+        assert not list(tmp_path.glob(".copy.*"))
+    assert any("Failed" in event for event in events)
+    assert any("Replaced" in event for event in events)
+
+
+@pytest.mark.parametrize("branch", ["--quiet", "main\nother"])
+def test_bad_branch_leaves_destination_alone(tmp_path, branch):
+    from src.repos.cloning import RepoInfo, clone_repository
+
+    events = []
+    dest = tmp_path / "copy"
+    info = RepoInfo("gnn", "https://example.invalid/upstream", branch=branch)
+    result = clone_repository(info, dest, progress_callback=events.append)
+    assert not result.success and "Unsafe branch" in result.error_message
+    assert not dest.exists()
+    assert len(events) == 1 and "Unsafe branch" in events[0]
