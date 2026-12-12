@@ -25,10 +25,10 @@ clone-cognitive:
 	uv run start-clone --url https://github.com/ActiveInferenceInstitute/cognitive --dest _clones/cognitive --shallow
 
 clone-rxinfer:
-	uv run start-clone --url https://github.com/docxology/RxInferExamples.jl --dest _clones/RxInferExamples.jl --shallow
+	uv run start-clone --url https://github.com/ActiveInferenceInstitute/ActiveInferenceImplementations --dest _clones/rxinfer --branch main --shallow
 
 clone-activeinference:
-	uv run start-clone --url https://github.com/docxology/ActiveInference.jl --dest _clones/ActiveInference.jl --branch textbook --shallow
+	uv run start-clone --url https://github.com/ActiveInferenceInstitute/ActInf_RxInfer --dest _clones/activeinference --branch main --shallow
 
 clone-pymdp:
-	uv run start-clone --url https://github.com/docxology/pymdp --dest _clones/pymdp --branch textbook --shallow
+	uv run start-clone --url https://github.com/ActiveInferenceInstitute/pymdp --dest _clones/pymdp --branch master --shallow
