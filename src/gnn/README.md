@@ -70,8 +70,15 @@ checkout's own `.venv` when present, then `uv run --frozen --no-sync python`
 (which never mutates the checkout's environment), then the interpreter running
 START.
 
-Pass `--output-dir <path>` to keep a run outside the checkout. Every run writes
-three receipts beside the pipeline artifacts:
+Pass `--output-dir <path>` to keep a run outside the checkout. A dry run
+requires an existing checkout. Automatic cloning only targets the registered
+destination. A missing custom checkout is refused before any network access.
+
+A completed or timed-out process writes the following receipts. A timeout
+preserves the captured portion of each stream and has a null exit code.
+An interpreter that fails to start produces no process receipts. When reusing
+an output directory, read the current report's `receipts` field. A file from
+an earlier run may still be present. Use a fresh directory to isolate artifacts.
 
 | Receipt | Content |
 |---------|---------|

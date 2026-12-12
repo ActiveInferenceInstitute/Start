@@ -235,32 +235,18 @@ def model_selection(artifacts: Mapping[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _receipt_paths(output_dir: Path) -> dict[str, str]:
-    if not output_dir.is_dir():
-        return {}
-    return {
-        "summary": str(output_dir / config.SUMMARY_RECEIPT_NAME),
-        "stdout": str(output_dir / config.STDOUT_RECEIPT_NAME),
-        "stderr": str(output_dir / config.STDERR_RECEIPT_NAME),
-    }
-
-
-def _write_receipts(
-    output_dir: Path, report: dict[str, Any], stdout: str, stderr: str
-) -> dict[str, str]:
-    """Write the run report and raw pipeline output beside the pipeline artifacts."""
-    receipts = report.get("receipts") or {}
-    if not receipts:
-        return {}
-    Path(receipts["summary"]).write_text(
-        json.dumps(report, indent=2, sort_keys=True), encoding="utf-8"
-    )
-    Path(receipts["stdout"]).write_text(stdout, encoding="utf-8")
-    written = {"summary": receipts["summary"], "stdout": receipts["stdout"]}
+def _write_receipts(output_dir: Path, report: dict[str, Any], stdout: str, stderr: str) -> None:
+    """Publish the same file list in memory and on disk, including on timeout."""
+    summary = output_dir / config.SUMMARY_RECEIPT_NAME
+    stdout_path = output_dir / config.STDOUT_RECEIPT_NAME
+    stdout_path.write_text(stdout, encoding="utf-8")
+    receipts = {"summary": str(summary), "stdout": str(stdout_path)}
     if stderr:
-        Path(receipts["stderr"]).write_text(stderr, encoding="utf-8")
-        written["stderr"] = receipts["stderr"]
-    return written
+        stderr_path = output_dir / config.STDERR_RECEIPT_NAME
+        stderr_path.write_text(stderr, encoding="utf-8")
+        receipts["stderr"] = str(stderr_path)
+    report["receipts"] = receipts
+    summary.write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def run_pipeline(
@@ -314,6 +300,12 @@ def run_pipeline(
     }
 
     if clone_missing and not resolved_checkout.is_dir():
+        if dry_run:
+            report["reason"] = "dry run requires an existing checkout and cannot clone"
+            return report
+        if checkout and resolved_checkout != resolve_gnn_checkout(base_dir=base_dir):
+            report["reason"] = "automatic cloning is limited to the registered destination"
+            return report
         repo_info = get_predefined_repositories().get(config.GNN_REPO_NAME)
         if repo_info is None:
             report["reason"] = f"no registered repository named {config.GNN_REPO_NAME!r}"
@@ -389,17 +381,20 @@ def run_pipeline(
             env={**os.environ, **_GIT_SAFE_ENV},
         )
     except subprocess.TimeoutExpired as exc:
+        stdout = utils.process_text(exc.stdout or "")
+        stderr = utils.process_text(exc.stderr or "")
         report["status"] = "failed"
         report["execution"] = {
             "exit_code": None,
             "duration_seconds": round(time.time() - started, 3),
-            "stdout_tail": utils.tail_lines(exc.stdout or "", config.STDOUT_TAIL_LINES),
-            "stderr_tail": utils.tail_lines(exc.stderr or "", config.STDERR_TAIL_LINES),
+            "stdout_tail": utils.tail_lines(stdout, config.STDOUT_TAIL_LINES),
+            "stderr_tail": utils.tail_lines(stderr, config.STDERR_TAIL_LINES),
         }
         report["reason"] = (
             f"pipeline exceeded timeout of {timeout or config.DEFAULT_TIMEOUT_SECONDS}s"
         )
         report["artifacts"] = summarize_outputs(output_path)
+        _write_receipts(output_path, report, stdout, stderr)
         return report
     except OSError as exc:
         report["status"] = "failed"
@@ -429,8 +424,7 @@ def run_pipeline(
     else:
         report["status"] = "ok"
 
-    report["receipts"] = _receipt_paths(output_path)
-    report["receipts"] = _write_receipts(output_path, report, completed.stdout, completed.stderr)
+    _write_receipts(output_path, report, completed.stdout, completed.stderr)
     return report
 
 
