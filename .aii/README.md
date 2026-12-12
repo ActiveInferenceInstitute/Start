@@ -1,11 +1,9 @@
-# .aii — InstituteOS sidecar
+# .aii — repository sidecar
 
-This folder is the committed [InstituteOS](https://github.com/ActiveInferenceInstitute/InstituteOS)
-sidecar for **`ActiveInferenceInstitute/Start`**. It records curated institutional metadata that the GitHub
-API cannot provide — identity, category, maturity, ecosystem relations, key artifacts,
-provenance, and portable tasks — so InstituteOS can federate a unified view across
-Institute repositories without touching this project's own content. The schema is
-`aii-sidecar/v1`.
+The [tracked configuration](config.yaml) defines the `aii-sidecar/v1` record for
+[START](../README.md). It carries curated metadata about the project's identity,
+category, maturity, ecosystem relations, key artifacts, provenance, and portable
+tasks. The [sidecar guide](docs/README.md) explains each tracked file.
 
 ## Contents
 
