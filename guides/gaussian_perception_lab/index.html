@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/guides/gaussian_perception_lab/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Gaussian Perception Lab - START Documentation</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/environment/" class="nav-link">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/methods/" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/TESTING/" class="nav-link">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../clones/" class="nav-link">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="../learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="../../reference/learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="../curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../../other/inferant_stream_015-1/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../learning_usage_guide/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/guides/gaussian_perception_lab.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#how-sensory-precision-shapes-perception" class="nav-link">How sensory precision shapes perception</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#learning-objectives" class="nav-link">Learning objectives</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#learner-plan" class="nav-link">Learner plan</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#check-your-results" class="nav-link">Check your results</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#continue-to-discrete-perception" class="nav-link">Continue to discrete perception</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#glossary" class="nav-link">Glossary</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="how-sensory-precision-shapes-perception">How sensory precision shapes perception<a class="headerlink" href="#how-sensory-precision-shapes-perception" title="Permanent link">&para;</a></h1>
+<p>This 20-minute lab uses START's Gaussian perception simulator. You will need
+basic familiarity with means and variances. Open <code>examples/vfe/vfe-compiled.html</code>
+from a local checkout in a browser. The bundled example needs no provider account,
+build step, or network access. <a href="https://github.com/ActiveInferenceInstitute/Start/blob/52f1180982f68fc0c3a70f05e4e66039f92f2136/examples/vfe/README.md">Simulator files and controls</a></p>
+<h2 id="learning-objectives">Learning objectives<a class="headerlink" href="#learning-objectives" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Calculate the posterior mean and standard deviation from a Gaussian prior,
+  an observation, and two precisions.</li>
+<li>Predict how changing sensory precision affects the posterior mean and width
+  when the prior and observation stay fixed.</li>
+<li>Explain the difference between changing a belief and changing the model's
+  evidence for a fixed observation.</li>
+</ul>
+<h2 id="learner-plan">Learner plan<a class="headerlink" href="#learner-plan" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Calculate the reference posterior (5 min).</strong> Set the observation to <code>2.0</code>,
+   prior mean to <code>0.0</code>, prior precision to <code>1.0</code>, and sensory precision to <code>2.0</code>.
+   Leave <strong>Override optimal belief</strong> off. Add the precisions to find posterior
+   precision. Divide the precision-weighted sum of the prior mean and
+   observation by that total to find the posterior mean. Compare both the mean
+   and standard deviation with <strong>Probability Distributions</strong>.</li>
+<li><strong>Change the observation model (5 min).</strong> Raise sensory precision to <code>4.0</code>
+   while holding the other values fixed. Predict the change in the mean and
+   standard deviation before moving the slider. Record both numbers.</li>
+<li><strong>Change the belief alone (5 min).</strong> Restore sensory precision to <code>2.0</code>.
+   In <strong>Manual Exploration</strong>, enable <strong>Override optimal belief</strong> and set the
+   manual mean to <code>1.0</code>. Compare free energy and surprise with the automatic
+   posterior. The simulator holds the belief's standard deviation fixed in
+   manual mode, so only its mean changes.</li>
+<li><strong>Explain the observations (5 min).</strong> Use your measurements to explain
+   why the belief follows a more precise observation more strongly and why
+   surprise stays fixed when you move only the manual mean.</li>
+</ol>
+<h2 id="check-your-results">Check your results<a class="headerlink" href="#check-your-results" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align: right;">Belief mean</th>
+<th style="text-align: right;">Belief standard deviation</th>
+<th style="text-align: right;">Free energy minus surprise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensory precision 2, automatic</td>
+<td style="text-align: right;">1.333</td>
+<td style="text-align: right;">0.577</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>Sensory precision 4, automatic</td>
+<td style="text-align: right;">1.600</td>
+<td style="text-align: right;">0.447</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+<tr>
+<td>Sensory precision 2, manual mean 1</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.577</td>
+<td style="text-align: right;">0.167</td>
+</tr>
+</tbody>
+</table>
+<p>At precision <code>4</code>, the likelihood contributes <code>4/5</code> of the weight in the
+posterior mean, compared with <code>2/3</code> at precision <code>2</code>. When only the manual mean
+moves, neither the prior nor the likelihood changes. Surprise remains
+approximately <code>2.455</code> for those inputs. The extra free energy is the KL
+divergence from the manual belief to the exact posterior. In this case the
+variances match, so the gap is <code>0.5 × 3 × (1 - 4/3)² = 1/6</code>.</p>
+<h2 id="continue-to-discrete-perception">Continue to discrete perception<a class="headerlink" href="#continue-to-discrete-perception" title="Permanent link">&para;</a></h2>
+<p>Practice with new Gaussian inputs, then compare what changes when the sensor
+reports a category instead of a continuous observation. <a href="https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/docs/guides/learning-paths.md#from-perception-to-policy-selection">Active Inference Skills learning path (v0.2.0)</a></p>
+<h2 id="glossary">Glossary<a class="headerlink" href="#glossary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in the lab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prior</td>
+<td>Distribution over the hidden state before conditioning on the observation.</td>
+</tr>
+<tr>
+<td>Likelihood</td>
+<td>Observation density conditional on a candidate hidden state.</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>Inverse variance. Larger sensory precision means less observation noise in the model.</td>
+</tr>
+<tr>
+<td>Posterior</td>
+<td>Distribution over the hidden state after conditioning on the observation.</td>
+</tr>
+<tr>
+<td>Surprise</td>
+<td>Negative log marginal observation density under the generative model.</td>
+</tr>
+<tr>
+<td>Variational free energy</td>
+<td>Surprise plus the KL divergence from a proposed belief to the exact posterior.</td>
+</tr>
+</tbody>
+</table></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/development/TESTING/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Testing - START Documentation</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/environment/" class="nav-link">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/methods/" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/clones/" class="nav-link">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/gaussian_perception_lab/" class="dropdown-item">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="../../reference/learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../ROADMAP/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../guides/examples/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/development/TESTING.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#testing-guide" class="nav-link">Testing Guide</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#core-principles" class="nav-link">Core Principles</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#test-structure" class="nav-link">Test Structure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#running-tests" class="nav-link">Running Tests</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#offline-first-testing" class="nav-link">Offline-First Testing</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#environment-setup-for-tests" class="nav-link">Environment Setup for Tests</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#coverage" class="nav-link">Coverage</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#repository-validation" class="nav-link">Repository Validation</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#best-practices" class="nav-link">Best Practices</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="testing-guide">Testing Guide<a class="headerlink" href="#testing-guide" title="Permanent link">&para;</a></h1>
+<p>This document defines the testing policy and workflows for the START project.</p>
+<h2 id="core-principles">Core Principles<a class="headerlink" href="#core-principles" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Real I/O, local protocol servers, and local Git repositories in tests</li>
+<li>No external provider or network dependency by default</li>
+<li>Deterministic, portable, and fast</li>
+</ul>
+<p>Flow
+- Developer runs <code>uv run pytest -q</code>
+- Local HTTP and filesystem integration tests run in every environment
+- Live provider probes require explicit credentials and an explicit invocation</p>
+<h2 id="test-structure">Test Structure<a class="headerlink" href="#test-structure" title="Permanent link">&para;</a></h2>
+<h3 id="unit-tests">Unit Tests<a class="headerlink" href="#unit-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Common utilities: <code>test_common_*.py</code></li>
+<li>Core modules: <code>test_domain.py</code>, <code>test_entity.py</code></li>
+<li>Configuration: <code>test_config.py</code>, <code>test_languages_config.py</code></li>
+<li>System components: <code>test_system_*.py</code></li>
+</ul>
+<h3 id="script-integration-tests">Script &amp; Integration Tests<a class="headerlink" href="#script-integration-tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Curriculum entry points: <code>test_curriculum_entrypoints.py</code></li>
+<li>Hardening and transactional behavior: <code>test_core_hardening.py</code></li>
+<li>Full source execution coverage: <code>test_remaining_source.py</code></li>
+<li>GUI behavior: <code>test_generate_curriculum_gui.py</code></li>
+<li>Repository management: <code>test_repos_*.py</code></li>
+</ul>
+<h2 id="running-tests">Running Tests<a class="headerlink" href="#running-tests" title="Permanent link">&para;</a></h2>
+<p>Use the gate rather than retyping a command: <code>uv run start-gate &lt;arm&gt;</code> runs
+exactly what CI runs. See <a href="../gate/">Gate entry point</a> for the arm list and
+generated numbers.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Default arm: tests not marked slow, network, or integration</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate
+
+<span class="c1"># One arm at a time (each is also a CI step)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>fast
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>full
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>docs
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>gnn
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>artifacts
+
+<span class="c1"># Every arm with its exact argv</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>--list
+
+<span class="c1"># Focused local runs (not gate arms)</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-k<span class="w"> </span><span class="s2">"domain"</span>
+uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>tests/test_domain.py
+</code></pre></div>
+
+<h3 id="markers">Markers<a class="headerlink" href="#markers" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>@pytest.mark.integration</code>: end-to-end or cross-module behavior</li>
+<li><code>@pytest.mark.slow</code>: long-running</li>
+<li><code>@pytest.mark.network</code>: reserved for explicitly invoked external connectivity checks</li>
+</ul>
+<h2 id="offline-first-testing">Offline-First Testing<a class="headerlink" href="#offline-first-testing" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Use real files, temporary repositories, and local HTTP endpoints</li>
+<li>Prefer <code>tmp_path</code> for writable temp dirs</li>
+<li>Store canonical inputs/outputs under <code>data/domain_research</code>, <code>data/audience_research</code>, and the output directories</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test_file_processing</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">):</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">tmp_path</span> <span class="o">/</span> <span class="s2">"input.json"</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s1">'{"a": 1}'</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">process_file</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
+</code></pre></div>
+
+<h2 id="environment-setup-for-tests">Environment Setup for Tests<a class="headerlink" href="#environment-setup-for-tests" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Non-GUI matplotlib backend</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MPLBACKEND</span><span class="o">=</span>Agg
+
+<span class="c1"># Optional: keys for an explicitly invoked live provider probe</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PERPLEXITY_API_KEY</span><span class="o">=</span><span class="s2">"..."</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OPENROUTER_API_KEY</span><span class="o">=</span><span class="s2">"..."</span>
+</code></pre></div>
+
+<h2 id="coverage">Coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
+<p>The <code>full</code> arm enforces the 80% branch-aware working baseline and is the only
+coverage pass in CI; the measurement is recorded in
+<a href="../../_generated/gate-timings/"><code>_generated/gate-timings.md</code></a>. The manual release
+workflow is fail-closed at the 90% branch-aware floor and adds the publication
+output gate. Linux runs cover Python 3.11–3.12 (<code>fast</code> on 3.11, <code>full</code> on 3.12);
+the macOS smoke job uses the locked Python 3.12 environment and runs the
+<code>smoke-macos</code> arm.</p>
+<p>The Linux matrix explicitly passes its Python version to both <code>uv sync</code> and
+<code>uv run</code>; installing an interpreter alone does not override the repository's
+Python 3.12 pin. Before the selected gate runs, CI checks the actual version,
+virtual-environment prefix and executable directory. The required <code>test</code> rollup
+still requires every existing CI job to succeed; failed, cancelled or skipped
+jobs cannot satisfy it.</p>
+<p>Real installer and CLI tests bind <code>UV_PYTHON</code> and <code>UV_PROJECT_ENVIRONMENT</code> to
+the running pytest interpreter and prefix. They check the actual executable,
+prefix and version after setup, so the default 3.12 pin cannot replace a live
+3.11 test environment mid-suite. CLI or dependency failures are test failures,
+not an alternative successful result.</p>
+<h2 id="repository-validation">Repository Validation<a class="headerlink" href="#repository-validation" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>docs<span class="w">      </span><span class="c1"># strict MkDocs build + repository validation</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>numbers<span class="w">   </span><span class="c1"># generated gate numbers match scripts/gate.py</span>
+</code></pre></div>
+
+<p>The repository validator parses tracked JSON/YAML/TOML files, rejects duplicate
+YAML keys, checks authored Markdown links, rejects references to retired
+language-layout paths, and blocks project-authored terminology that would imply
+non-real provider or test behavior. Generated curriculum/research snapshots and
+vendored third-party artifacts are excluded from authored-text terminology
+checks while remaining subject to structural config parsing when applicable.</p>
+<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Isolate tests; keep them small and readable</li>
+<li>Assert on behavior and artifacts (files, return values)</li>
+<li>Keep runtime low; mark slow cases with <code>@pytest.mark.slow</code></li>
+<li>Avoid brittle coupling to implementation details</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

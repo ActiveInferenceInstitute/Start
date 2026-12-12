@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="None">
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/">
+        <link rel="shortcut icon" href="img/favicon.ico">
+        <title>START Documentation</title>
+        <link href="css/bootstrap.min.css" rel="stylesheet">
+        <link href="css/fontawesome.min.css" rel="stylesheet">
+        <link href="css/brands.min.css" rel="stylesheet">
+        <link href="css/solid.min.css" rel="stylesheet">
+        <link href="css/v4-font-face.min.css" rel="stylesheet">
+        <link href="css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body class="homepage">
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href=".">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="." class="nav-link active" aria-current="page">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="guides/getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="reference/environment/" class="nav-link">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="architecture/pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="architecture/methods/" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="reference/configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="architecture/data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="architecture/visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="architecture/translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="reference/FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/TESTING/" class="nav-link">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="guides/examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="guides/clones/" class="nav-link">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="development/conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="guides/gaussian_perception_lab/" class="dropdown-item">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="guides/learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="reference/learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="guides/curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" class="nav-link disabled">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="documentation-index/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/index.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#start-project-documentation-hub" class="nav-link">START Project Documentation Hub</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#what-is-start" class="nav-link">🚀 What is START?</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#documentation-structure" class="nav-link">📚 Documentation Structure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#quick-start-paths" class="nav-link">🎯 Quick Start Paths</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#external-resources" class="nav-link">🌐 External Resources</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#system-capabilities" class="nav-link">📋 System Capabilities</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#configuration-overview" class="nav-link">🔧 Configuration Overview</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#project-structure" class="nav-link">📊 Project Structure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#development-workflow" class="nav-link">🔄 Development Workflow</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#getting-help" class="nav-link">📞 Getting Help</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#institute-shortlinks-email-friendly" class="nav-link">Institute Shortlinks (email-friendly)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="start-project-documentation-hub">START Project Documentation Hub<a class="headerlink" href="#start-project-documentation-hub" title="Permanent link">&para;</a></h1>
+<p>Welcome to the comprehensive documentation for the START (Scalable, Tailored Active-inference Research &amp; Training) project - an advanced AI-powered system for creating personalized Active Inference and Free Energy Principle curricula.</p>
+<h2 id="what-is-start">🚀 <strong>What is START?</strong><a class="headerlink" href="#what-is-start" title="Permanent link">&para;</a></h2>
+<p>START is a complete educational content generation pipeline that combines:</p>
+<ul>
+<li><strong>Real-time research</strong> using Perplexity API for current domain insights</li>
+<li><strong>Advanced LLM-based content generation</strong> via OpenRouter for professional-quality curricula</li>
+<li><strong>Comprehensive personalization</strong> tailored to specific learners and professional domains</li>
+<li><strong>Multilingual capabilities</strong> with full cultural adaptation</li>
+<li><strong>Rich visualizations</strong> including charts, diagrams, and interactive elements</li>
+</ul>
+<h2 id="documentation-structure">📚 <strong>Documentation Structure</strong><a class="headerlink" href="#documentation-structure" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Environment &amp; Setup: <a href="reference/environment/">Environment Setup</a></li>
+<li>System Architecture: <a href="architecture/pipeline/">Pipeline Overview</a></li>
+<li>Methods: <a href="architecture/methods/">Methods and Evidence Protocol</a></li>
+<li>Manuscript Note: <a href="manuscript/">Reviewable Learning Artifacts</a></li>
+<li>Operations: <a href="development/operations/">Operations and Release Evidence</a></li>
+<li>Getting Started: <a href="guides/getting_started/">Quickstart</a></li>
+<li>Configuration: <a href="reference/configuration/">Reference</a></li>
+<li>Data &amp; Outputs: <a href="architecture/data_outputs/">Locations and artifacts</a></li>
+<li>Visualizations: <a href="architecture/visualizations/">Gallery and regeneration</a></li>
+<li>Translations: <a href="architecture/translations/">Multilingual outputs</a></li>
+<li>Docs &amp; Deployment: <a href="development/docs_and_deployment/">Local + GitHub Pages</a></li>
+<li>Gate: <a href="development/gate/">One entry point, one command per arm</a></li>
+<li>Testing: <a href="development/TESTING/">Policy and workflows</a></li>
+<li>GNN Conformance: <a href="development/gnn_conformance/">Pin, pointer, and job</a></li>
+<li>Documentation Index: <a href="documentation-index/">Every long-lived page</a></li>
+<li>Examples: <a href="guides/examples/">Examples &amp; outputs</a></li>
+<li>Clone Management: <a href="guides/clones/">External repos</a></li>
+<li>Curriculum GUI: <a href="guides/curriculum_gui/">Browser-based generator</a></li>
+<li>Conventions: <a href="development/conventions/">Documentation conventions</a></li>
+<li>Contributing: <a href="development/CONTRIBUTING/">Contributing guide</a></li>
+<li>FAQ: <a href="reference/FAQ/">Frequently asked questions</a></li>
+<li>Learning Guides:</li>
+<li>Usage Guide: <a href="guides/learning_usage_guide/">Learning Usage Guide</a></li>
+<li>API Integration: <a href="reference/learning_api_integration/">Learning API Integration</a></li>
+</ul>
+<h3 id="core-guides">Core Guides<a class="headerlink" href="#core-guides" title="Permanent link">&para;</a></h3>
+<h4 id="setup-development">🛠️ <strong>Setup &amp; Development</strong><a class="headerlink" href="#setup-development" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="reference/environment/">Environment Setup</a></strong> - Complete installation, configuration, and development guide</li>
+<li>Prerequisites, API setup, dependency management</li>
+<li>Development workflow, testing, troubleshooting</li>
+<li>IDE integration and advanced configuration</li>
+</ul>
+<h4 id="system-architecture">🔄 <strong>System Architecture</strong><a class="headerlink" href="#system-architecture" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="architecture/pipeline/">Pipeline Overview</a></strong> - Comprehensive system architecture and workflow</li>
+<li>acquire → prepare → process → parse → render curriculum pipeline</li>
+<li>Configuration-driven research approach</li>
+<li>API integration and content generation standards</li>
+</ul>
+<h4 id="methods-and-publication">🧪 <strong>Methods and Publication</strong><a class="headerlink" href="#methods-and-publication" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="architecture/methods/">Methods and Evidence Protocol</a></strong> - First-principles
+  constraints, hypotheses, quality gates, and reproducibility protocol</li>
+<li><strong><a href="manuscript/">Manuscript Note</a></strong> - Publication-facing scope, evidence
+  boundary, and limitations</li>
+</ul>
+<h4 id="external-integrations">🔗 <strong>External Integrations</strong><a class="headerlink" href="#external-integrations" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="guides/clones/">Repository &amp; Clone Management</a></strong> - External resource integration</li>
+<li>Active Inference Institute ecosystem integration</li>
+<li>Knowledge graph and implementation repositories</li>
+<li>Educational resource enhancement strategies</li>
+</ul>
+<h3 id="specialized-documentation">Specialized Documentation<a class="headerlink" href="#specialized-documentation" title="Permanent link">&para;</a></h3>
+<h4 id="user-guides">📖 <strong>User Guides</strong><a class="headerlink" href="#user-guides" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/learning/curriculum_creation/USAGE_GUIDE.md">Usage Guide</a></strong></li>
+<li><strong><a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/learning/curriculum_creation/README.md">API Integration Guide</a></strong></li>
+</ul>
+<h4 id="configuration-reference">🔧 <strong>Configuration Reference</strong><a class="headerlink" href="#configuration-reference" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Entity Configuration</strong>: <code>data/config/entities.yaml</code> - Target learner profiles</li>
+<li><strong>Domain Configuration</strong>: <code>data/config/domains.yaml</code> - Professional domain definitions</li>
+<li><strong>Language Configuration</strong>: <code>data/config/languages.yaml</code> - Translation targets</li>
+</ul>
+<h4 id="data-outputs">📦 <strong>Data &amp; Outputs</strong><a class="headerlink" href="#data-outputs" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="architecture/data_outputs/">Data &amp; Outputs</a></strong> - Where artifacts are written and how to use them</li>
+</ul>
+<h4 id="visualizations">📊 <strong>Visualizations</strong><a class="headerlink" href="#visualizations" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="architecture/visualizations/">Visualizations</a></strong> - Diagram and chart gallery with regeneration steps</li>
+</ul>
+<h4 id="translations">🌍 <strong>Translations</strong><a class="headerlink" href="#translations" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="architecture/translations/">Translations &amp; Localization</a></strong> - Multilingual outputs and structure</li>
+</ul>
+<h4 id="docs-deployment">🧭 <strong>Docs &amp; Deployment</strong><a class="headerlink" href="#docs-deployment" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong><a href="development/docs_and_deployment/">Docs &amp; Deployment</a></strong> - Local serve, build, and GitHub Pages</li>
+</ul>
+<h4 id="prompt-engineering">📝 <strong>Prompt Engineering</strong><a class="headerlink" href="#prompt-engineering" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Domain Analysis Templates</strong>: <code>data/prompts/research_domain_analysis.md</code></li>
+<li><strong>Curriculum Generation Templates</strong>: <code>data/prompts/research_domain_curriculum.md</code></li>
+<li><strong>Personalization Templates</strong>: <code>data/prompts/research_entity.md</code></li>
+<li><strong>Translation Framework</strong>: <code>data/prompts/translation.md</code></li>
+</ul>
+<h2 id="quick-start-paths">🎯 <strong>Quick Start Paths</strong><a class="headerlink" href="#quick-start-paths" title="Permanent link">&para;</a></h2>
+<h3 id="for-new-users">For New Users<a class="headerlink" href="#for-new-users" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong><a href="reference/environment/">Environment Setup</a></strong> - Get up and running</li>
+<li><strong><a href="architecture/pipeline/">Pipeline Overview</a></strong> - Understand the system</li>
+<li><strong><a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/learning/curriculum_creation/USAGE_GUIDE.md">Usage Guide (GitHub)</a></strong></li>
+</ol>
+<h3 id="for-developers">For Developers<a class="headerlink" href="#for-developers" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong><a href="reference/environment/">Environment Setup</a></strong> - Development environment</li>
+<li><strong><a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/learning/curriculum_creation/README.md">API Docs (GitHub)</a></strong></li>
+<li><strong><a href="https://github.com/ActiveInferenceInstitute/Start/tree/main/tests">Tests (GitHub)</a></strong></li>
+</ol>
+<h3 id="for-researchers">For Researchers<a class="headerlink" href="#for-researchers" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong><a href="architecture/pipeline/">Pipeline Overview</a></strong> - Research capabilities</li>
+<li><strong><a href="guides/clones/">Clone Management</a></strong> - Access research repositories</li>
+<li><strong>Configuration Files</strong> - Customize research targets</li>
+</ol>
+<h2 id="external-resources">🌐 <strong>External Resources</strong><a class="headerlink" href="#external-resources" title="Permanent link">&para;</a></h2>
+<h3 id="active-inference-institute-ecosystem">Active Inference Institute Ecosystem<a class="headerlink" href="#active-inference-institute-ecosystem" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Website</strong>: <a href="https://www.activeinference.institute/">activeinference.institute</a></li>
+<li><strong>Activities</strong>: <a href="https://activities.activeinference.institute/">activities.activeinference.institute</a></li>
+<li><strong>X (Twitter)</strong>: <a href="https://x.com/InferenceActive">x.com/InferenceActive</a></li>
+<li><strong>Discord</strong>: <a href="https://discord.activeinference.institute/">discord.activeinference.institute</a></li>
+<li><strong>Donate</strong>: <a href="http://donate.activeinference.institute/">donate.activeinference.institute</a></li>
+<li><strong>YouTube</strong>: <a href="https://www.youtube.com/c/ActiveInference/">youtube.com/c/ActiveInference</a></li>
+<li><strong>Livestreams</strong>: <a href="https://video.activeinference.institute/">video.activeinference.institute</a></li>
+</ul>
+<h3 id="math-programming-resources">Math &amp; Programming Resources<a class="headerlink" href="#math-programming-resources" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>pymdp (official)</strong>: <a href="https://github.com/infer-actively/pymdp">infer-actively/pymdp</a></li>
+<li><strong>Active Inference Tutorial Scripts</strong>: <a href="https://github.com/rssmith33/Active-Inference-Tutorial-Scripts">rssmith33/Active-Inference-Tutorial-Scripts</a></li>
+<li><strong>Free Energy Principle papers</strong>: <a href="https://activeinference.github.io/">activeinference.github.io</a></li>
+<li><strong>Active Inference: Demystified and Compared</strong>: <a href="https://arxiv.org/abs/1909.10863">arXiv:1909.10863</a></li>
+<li><strong>Step-by-Step Tutorial</strong>: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8956124/">PMC</a></li>
+</ul>
+<h3 id="in-repo-entry-points">In-Repo Entry Points<a class="headerlink" href="#in-repo-entry-points" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Top-level landing page</strong>: <a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/here.md">Here — starting at start/here</a></li>
+<li><strong>Other materials</strong>: <a href="other/">Other materials index</a></li>
+<li><strong>Inferant Stream 015-1</strong>: <a href="other/inferant_stream_015-1/">Inferant Stream 015-1</a></li>
+</ul>
+<h2 id="system-capabilities">📋 <strong>System Capabilities</strong><a class="headerlink" href="#system-capabilities" title="Permanent link">&para;</a></h2>
+<h3 id="research-analysis">Research &amp; Analysis<a class="headerlink" href="#research-analysis" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Professional Domains</strong>: Life sciences, technology, business, healthcare, education, and whatever you prefer. </li>
+<li><strong>Configurable Target Entities</strong>: Political figures, scientists, tech leaders, educators, and other explicitly configured audiences</li>
+<li><strong>Live Research</strong>: Current industry insights and professional analysis when explicitly enabled</li>
+<li><strong>Comprehensive Analysis</strong>: Prompt-targeted domain reports with explicit quality and evidence status</li>
+</ul>
+<h3 id="content-generation">Content Generation<a class="headerlink" href="#content-generation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Structured Curricula</strong>: Prompt-defined learning programs with manifest-backed quality and provenance</li>
+<li><strong>Personalized Learning</strong>: Tailored strategies whose generated structure and evidence status are validated</li>
+<li><strong>Modular Design</strong>: Prompt-defined learning units whose actual scope is recorded for review</li>
+<li><strong>Assessment Integration</strong>: Built-in evaluation and progress tracking</li>
+</ul>
+<h3 id="visualization-media">Visualization &amp; Media<a class="headerlink" href="#visualization-media" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Data Visualizations</strong>: PNG charts with curriculum metrics and analysis</li>
+<li><strong>Process Diagrams</strong>: Mermaid diagrams for structure and flow</li>
+<li><strong>Interactive Elements</strong>: Visual learning aids and conceptual frameworks</li>
+</ul>
+<h3 id="multilingual-support">Multilingual Support<a class="headerlink" href="#multilingual-support" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Configured Languages</strong>: Language and script mappings are loaded from <code>data/config/languages.yaml</code></li>
+<li><strong>Cultural Adaptation</strong>: Full localization beyond literal translation</li>
+<li><strong>Review Boundary</strong>: Structural and script checks are automated; language fluency and technical accuracy require human review</li>
+</ul>
+<h2 id="configuration-overview">🔧 <strong>Configuration Overview</strong><a class="headerlink" href="#configuration-overview" title="Permanent link">&para;</a></h2>
+<h3 id="research-configuration">Research Configuration<a class="headerlink" href="#research-configuration" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># data/config/entities.yaml</span>
+<span class="nt">entities</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"karl_friston"</span>
+<span class="w">    </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="s">"scientist"</span>
+<span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="s">"high"</span>
+
+<span class="c1"># data/config/domains.yaml</span>
+<span class="nt">domains</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"biochemistry"</span>
+<span class="w">    </span><span class="nt">category</span><span class="p">:</span><span class="w"> </span><span class="s">"life_sciences"</span>
+<span class="w">    </span><span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="s">"high"</span>
+</code></pre></div>
+
+<h3 id="command-line-interface">Command-Line Interface<a class="headerlink" href="#command-line-interface" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># From repository root; installed commands use the locked uv environment</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--dev
+
+<span class="c1"># Research high-priority entities</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-curriculum<span class="w"> </span>--non-interactive<span class="w"> </span>--stages<span class="w"> </span>entity-research<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--entity-priority<span class="w"> </span>high<span class="w"> </span>--json
+
+<span class="c1"># Generate domain-specific curricula</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-curriculum<span class="w"> </span>--non-interactive<span class="w"> </span>--stages<span class="w"> </span>domain-research<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--domains<span class="w"> </span>biochemistry<span class="w"> </span>--json
+
+<span class="c1"># Create multilingual content</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-curriculum<span class="w"> </span>--non-interactive<span class="w"> </span>--stages<span class="w"> </span>translations<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--languages<span class="w"> </span>Spanish<span class="w"> </span>French<span class="w"> </span>--json
+
+<span class="c1"># Inspect generated output contracts and deterministic offline fixtures</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-validate-outputs<span class="w"> </span>--check
+uv<span class="w"> </span>run<span class="w"> </span>start-regenerate-offline<span class="w"> </span>--output-dir<span class="w"> </span>/tmp/start-fixtures<span class="w"> </span>--json
+</code></pre></div>
+
+<h2 id="project-structure">📊 <strong>Project Structure</strong><a class="headerlink" href="#project-structure" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code>START/
+├── src/                      # Core system implementation
+├── learning/                 # Curriculum creation scripts
+├── data/                     # Generated content and configuration
+├── docs/                     # Comprehensive documentation
+├── tests/                    # Test suite and validation
+└── README.md                 # Project overview and quick start
+</code></pre></div>
+
+<h2 id="development-workflow">🔄 <strong>Development Workflow</strong><a class="headerlink" href="#development-workflow" title="Permanent link">&para;</a></h2>
+<h3 id="standard-development-cycle">Standard Development Cycle<a class="headerlink" href="#standard-development-cycle" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Configure targets</strong> in <code>data/config/</code> YAML files</li>
+<li><strong>Run research</strong> using domain and entity scripts</li>
+<li><strong>Generate curricula</strong> with comprehensive content creation</li>
+<li><strong>Create visualizations</strong> for enhanced learning</li>
+<li><strong>Translate content</strong> for multilingual accessibility</li>
+</ol>
+<h3 id="quality-assurance">Quality Assurance<a class="headerlink" href="#quality-assurance" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Comprehensive testing</strong> with pytest and TDD approach</li>
+<li><strong>Code quality</strong> with ruff linting and black formatting</li>
+<li><strong>API integration testing</strong> for Perplexity and OpenRouter</li>
+<li><strong>Content validation</strong> against Active Inference standards</li>
+</ul>
+<h2 id="getting-help">📞 <strong>Getting Help</strong><a class="headerlink" href="#getting-help" title="Permanent link">&para;</a></h2>
+<h3 id="documentation-resources">Documentation Resources<a class="headerlink" href="#documentation-resources" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>This documentation hub</strong> for comprehensive guides</li>
+<li><strong>Inline code documentation</strong> with detailed docstrings</li>
+<li><strong>Example usage</strong> in test files and usage guides</li>
+<li><strong>Configuration examples</strong> in YAML files</li>
+</ul>
+<h3 id="community-support">Community &amp; Support<a class="headerlink" href="#community-support" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Active Inference Institute</strong> for research questions</li>
+<li><strong>GitHub Issues</strong> for technical problems and feature requests</li>
+<li><strong>Test Suite</strong> for usage examples and validation patterns</li>
+</ul>
+<hr />
+<p><strong>START</strong> represents a new paradigm in educational content creation, combining cutting-edge AI research capabilities with comprehensive pedagogical design to produce world-class Active Inference curricula tailored to any professional domain or individual learner.</p>
+<h2 id="institute-shortlinks-email-friendly">Institute Shortlinks (email-friendly)<a class="headerlink" href="#institute-shortlinks-email-friendly" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2025: <a href="https://2025.activeinference.institute/">2025.activeinference.institute</a></li>
+<li>Active Blockference: <a href="https://active-blockference.activeinference.institute">active-blockference.activeinference.institute</a></li>
+<li>Activities: <a href="https://activities.activeinference.institute">activities.activeinference.institute</a></li>
+<li>Affordances: <a href="https://affordances.activeinference.institute/">affordances.activeinference.institute</a></li>
+<li>Board of Directors (BoD): <a href="https://bod.activeinference.institute">bod.activeinference.institute</a></li>
+<li>Discord: <a href="https://discord.activeinference.institute">discord.activeinference.institute</a></li>
+<li>Donate: <a href="http://donate.activeinference.institute">donate.activeinference.institute</a></li>
+<li>Ecosystem: <a href="https://ecosystem.activeinference.institute">ecosystem.activeinference.institute</a></li>
+<li>EduActive: <a href="https://eduactive.activeinference.institute">eduactive.activeinference.institute</a></li>
+<li>Fellows: <a href="https://fellows.activeinference.institute">fellows.activeinference.institute</a></li>
+<li>Fellowship: <a href="https://fellowship.activeinference.institute">fellowship.activeinference.institute</a></li>
+<li>Internships: <a href="https://intern.activeinference.institute">intern.activeinference.institute</a></li>
+<li>Knowledge Engineering: <a href="https://knowledge-engineering.activeinference.institute">knowledge-engineering.activeinference.institute</a></li>
+<li>Measure: <a href="https://measure.activeinference.institute">measure.activeinference.institute</a></li>
+<li>Mentorship: <a href="https://mentorship.activeinference.institute/">mentorship.activeinference.institute</a></li>
+<li>Newsletter: <a href="https://newsletter.activeinference.institute">newsletter.activeinference.institute</a></li>
+<li>Obsidian (Knowledge Graph): <a href="https://obsidian.activeinference.institute">obsidian.activeinference.institute</a></li>
+<li>Ontology: <a href="https://ontology.activeinference.institute">ontology.activeinference.institute</a></li>
+<li>Partnership: <a href="https://partnership.activeinference.institute">partnership.activeinference.institute</a></li>
+<li>Partnerships: <a href="https://partnerships.activeinference.institute">partnerships.activeinference.institute</a></li>
+<li>PayPal: <a href="https://paypal.activeinference.institute">paypal.activeinference.institute</a></li>
+<li>Prepare: <a href="https://prepare.activeinference.institute">prepare.activeinference.institute</a></li>
+<li>Projects: <a href="https://projects.activeinference.institute">projects.activeinference.institute</a></li>
+<li>ReInference: <a href="https://reinference.activeinference.institute">reinference.activeinference.institute</a></li>
+<li>RxInfer: <a href="https://rxinfer.activeinference.institute">rxinfer.activeinference.institute</a></li>
+<li>SAB: <a href="https://sab.activeinference.institute">sab.activeinference.institute</a></li>
+<li>Strategy: <a href="https://strategy.activeinference.institute">strategy.activeinference.institute</a></li>
+<li>Support: <a href="https://support.activeinference.institute">support.activeinference.institute</a></li>
+<li>Symposium: <a href="https://symposium.activeinference.institute/">symposium.activeinference.institute</a></li>
+<li>Textbook Group: <a href="https://textbook-group.activeinference.institute">textbook-group.activeinference.institute</a></li>
+<li>TNB: <a href="https://tnb.activeinference.institute/">tnb.activeinference.institute</a></li>
+<li>Video: <a href="https://video.activeinference.institute">video.activeinference.institute</a></li>
+<li>Volunteer: <a href="https://volunteer.activeinference.institute">volunteer.activeinference.institute</a></li>
+<li>Wave Hypothesis: <a href="https://wave-hypothesis.activeinference.institute/">wave-hypothesis.activeinference.institute</a></li>
+<li>Weekly: <a href="https://weekly.activeinference.institute/">weekly.activeinference.institute</a></li>
+<li>
+<p>Welcome: <a href="https://welcome.activeinference.institute">welcome.activeinference.institute</a></p>
+</li>
+<li>
+<p>Community &amp; Project</p>
+</li>
+<li>Contributing: ./CONTRIBUTING.md</li>
+<li>FAQ: ./FAQ.md</li>
+<li>Roadmap: ./ROADMAP.md</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = ".",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="js/base.js"></script>
+        <script src="search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-12 01:03:57+00:00
+-->

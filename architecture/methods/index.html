@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/architecture/methods/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Methods - START Documentation</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/environment/" class="nav-link">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/TESTING/" class="nav-link">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/clones/" class="nav-link">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/gaussian_perception_lab/" class="dropdown-item">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="../../reference/learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../pipeline/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../manuscript/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/architecture/methods.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#methods-and-evidence-protocol" class="nav-link">Methods and Evidence Protocol</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#research-question" class="nav-link">Research question</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#first-principles-reconstruction" class="nav-link">First-principles reconstruction</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#pre-registered-engineering-goals" class="nav-link">Pre-registered engineering goals</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#hypotheses-and-falsification-tests" class="nav-link">Hypotheses and falsification tests</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#data-and-provenance-model" class="nav-link">Data and provenance model</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#analysis-and-review-protocol" class="nav-link">Analysis and review protocol</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#reproducibility" class="nav-link">Reproducibility</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#limitations-and-ethics" class="nav-link">Limitations and ethics</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#iteration-record" class="nav-link">Iteration record</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="methods-and-evidence-protocol">Methods and Evidence Protocol<a class="headerlink" href="#methods-and-evidence-protocol" title="Permanent link">&para;</a></h1>
+<p>This document defines how START turns configured inputs into research,
+curriculum, translation, and visualization artifacts. It is an engineering
+methods record, not a claim that generated prose is independently verified
+scholarship.</p>
+<h2 id="research-question">Research question<a class="headerlink" href="#research-question" title="Permanent link">&para;</a></h2>
+<p>Can a small, filesystem-first pipeline produce useful learning materials while
+keeping execution state, evidence status, provenance, quality checks, and
+reproducibility visible enough for a human to review before publication?</p>
+<p>The answer is treated as an empirical engineering question. A successful run
+is not the same thing as a true research claim: provider output still requires
+source inspection and human judgment.</p>
+<h2 id="first-principles-reconstruction">First-principles reconstruction<a class="headerlink" href="#first-principles-reconstruction" title="Permanent link">&para;</a></h2>
+<h3 id="hard-constraints">Hard constraints<a class="headerlink" href="#hard-constraints" title="Permanent link">&para;</a></h3>
+<p>Only these constraints are treated as immutable:</p>
+<ol>
+<li>Bytes that are published must be identifiable, retrievable, and hashable.</li>
+<li>A published artifact must not be presented as stronger evidence than its
+   source and provenance support.</li>
+<li>A failed required prerequisite must not produce a valid downstream bundle.</li>
+<li>A resumed run must be able to distinguish an intact artifact from a changed
+   or partial artifact.</li>
+<li>A user-controlled path, URL, or provider response is untrusted input.</li>
+</ol>
+<p>Policies such as “use a particular provider,” “keep timestamps in names,” and
+“always render a PNG” are soft choices. START keeps them replaceable when they
+conflict with the function being optimized.</p>
+<h3 id="function">Function<a class="headerlink" href="#function" title="Permanent link">&para;</a></h3>
+<p>The function is: <strong>make reviewable learning artifacts from explicit inputs with
+an inspectable evidence chain</strong>. The implementation form is a modular,
+filesystem-first pipeline because the current scale does not require a
+database or a multi-user service.</p>
+<h3 id="reconstructed-operating-loop">Reconstructed operating loop<a class="headerlink" href="#reconstructed-operating-loop" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="n">flowchart</span><span class="w"> </span><span class="n">LR</span>
+<span class="w">    </span><span class="n">A</span><span class="p">[</span><span class="n">Configured</span><span class="w"> </span><span class="n">inputs</span><span class="p">]</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">Acquire</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">hash</span><span class="p">]</span>
+<span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">C</span><span class="p">[</span><span class="n">Prepare</span><span class="w"> </span><span class="n">typed</span><span class="w"> </span><span class="n">contracts</span><span class="p">]</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">D</span><span class="p">[</span><span class="n">Process</span><span class="w"> </span><span class="n">with</span><span class="w"> </span><span class="n">bounded</span><span class="w"> </span><span class="n">providers</span><span class="p">]</span>
+<span class="w">    </span><span class="n">D</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">E</span><span class="p">[</span><span class="n">Parse</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">quality</span><span class="o">-</span><span class="n">check</span><span class="p">]</span>
+<span class="w">    </span><span class="n">E</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">F</span><span class="p">[</span><span class="n">Render</span><span class="w"> </span><span class="n">derived</span><span class="w"> </span><span class="n">artifacts</span><span class="p">]</span>
+<span class="w">    </span><span class="n">F</span><span class="w"> </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">G</span><span class="p">[</span><span class="n">Manifest</span><span class="w"> </span><span class="n">and</span><span class="w"> </span><span class="n">human</span><span class="w"> </span><span class="n">review</span><span class="p">]</span>
+<span class="w">    </span><span class="n">G</span><span class="w"> </span><span class="o">-</span><span class="p">.</span><span class="w"> </span><span class="n">feedback</span><span class="w"> </span><span class="p">.</span><span class="o">-&gt;</span><span class="w"> </span><span class="n">A</span>
+</code></pre></div>
+
+<p>Each stage records item identifiers, status, dependencies, errors, output
+paths, hashes, usage, and provenance. Required-stage failure is fail-closed;
+optional-stage failure remains visible rather than being silently discarded.</p>
+<h2 id="pre-registered-engineering-goals">Pre-registered engineering goals<a class="headerlink" href="#pre-registered-engineering-goals" title="Permanent link">&para;</a></h2>
+<p>Before a release claim, the following criteria are fixed:</p>
+<ul>
+<li>[ ] <code>uv run start-gate full</code> completes with no unexpected failures.</li>
+<li>[ ] Branch-aware coverage reaches the floor recorded in the generated gate
+      numbers page.</li>
+<li>[ ] Repository, type, dependency, shell, and strict documentation gates pass.</li>
+<li>[ ] Offline regeneration produces equivalent artifact content and manifest
+      structure across two clean output directories.</li>
+<li>[ ] Every publication candidate has evidence status, source/provenance
+      metadata, quality status, and a human-review decision.</li>
+<li>[ ] A bounded live pilot, if authorized, records its budget and is reviewed
+      before any live output is published.</li>
+</ul>
+<p>The checkboxes are release criteria, not evidence that the criteria have
+already been met. Run the commands in <a href="../../development/TESTING/">Testing</a> to update them.</p>
+<h2 id="hypotheses-and-falsification-tests">Hypotheses and falsification tests<a class="headerlink" href="#hypotheses-and-falsification-tests" title="Permanent link">&para;</a></h2>
+<p>The project uses multiple hypotheses rather than optimizing around one favored
+explanation:</p>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Falsification test</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1: provenance metadata improves release decisions</td>
+<td>Remove metadata from a fixture and require the publication validator to reject it</td>
+<td>validator disposition and error class</td>
+</tr>
+<tr>
+<td>H2: one canonical runner reduces behavior drift</td>
+<td>Run a staged entrypoint and the canonical command on the same offline input</td>
+<td>stage graph, item IDs, and manifest equivalence</td>
+</tr>
+<tr>
+<td>H3: content-addressed artifact records make resume safe</td>
+<td>Change or replace one output between attempts</td>
+<td>resume must invalidate the affected stage and refuse stale publication</td>
+</tr>
+<tr>
+<td>H4: stable IDs prevent naming collisions</td>
+<td>Supply display names that normalize to the same slug</td>
+<td>configuration validation must reject duplicate IDs or preserve distinct safe IDs</td>
+</tr>
+<tr>
+<td>H5: visualization provenance improves interpretation</td>
+<td>Change one curriculum input without changing the output directory</td>
+<td>visualization manifest must show the changed input hash and derived artifacts</td>
+</tr>
+</tbody>
+</table>
+<p>These tests can disprove the implementation claims. They cannot establish that
+generated educational prose is factually correct.</p>
+<h2 id="data-and-provenance-model">Data and provenance model<a class="headerlink" href="#data-and-provenance-model" title="Permanent link">&para;</a></h2>
+<p>START distinguishes at least these evidence states:</p>
+<ul>
+<li><code>live</code>: obtained from an explicitly enabled provider request;</li>
+<li><code>source_material</code>: copied or transformed from a named source artifact;</li>
+<li><code>synthetic_foundation</code>: authored fixture material, including
+  <code>Synthetic_FEP-ActInf.md</code>;</li>
+<li><code>offline_fixture</code>: deterministic local test data;</li>
+<li><code>derived_visualization</code>: computed from identified input artifacts;</li>
+<li><code>unverified</code>: exploratory output without sufficient source evidence.</li>
+</ul>
+<p>Every state is carried with the artifact or run manifest. Synthetic and
+fallback material is never silently promoted to live evidence.</p>
+<h2 id="analysis-and-review-protocol">Analysis and review protocol<a class="headerlink" href="#analysis-and-review-protocol" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Validate YAML and stable identifiers before provider calls.</li>
+<li>Hash every source file and record provider/model/prompt metadata when a
+   provider is used.</li>
+<li>Parse provider responses into stage-specific contracts before writing the
+   Markdown representation for review.</li>
+<li>Apply structural quality checks: required sections, citations, language and
+   script, translation parity, duplicate-content warnings, and length bounds.</li>
+<li>Publish only regular files through atomic writes and record their hashes.</li>
+<li>Review the run manifest and representative artifacts before publication.</li>
+<li>Preserve raw inputs; archive or remove generated duplicates only through an
+   explicit reviewed curation manifest.</li>
+</ol>
+<h2 id="reproducibility">Reproducibility<a class="headerlink" href="#reproducibility" title="Permanent link">&para;</a></h2>
+<p>The minimal offline experiment is:</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>start-regenerate-offline<span class="w"> </span>--output-dir<span class="w"> </span>/tmp/start-offline-a<span class="w"> </span>--run-id<span class="w"> </span>protocol-a<span class="w"> </span>--json
+uv<span class="w"> </span>run<span class="w"> </span>start-regenerate-offline<span class="w"> </span>--output-dir<span class="w"> </span>/tmp/start-offline-b<span class="w"> </span>--run-id<span class="w"> </span>protocol-b<span class="w"> </span>--json
+uv<span class="w"> </span>run<span class="w"> </span>start-validate-outputs<span class="w"> </span>--root<span class="w"> </span>/tmp/start-offline-a<span class="w"> </span>--check
+uv<span class="w"> </span>run<span class="w"> </span>start-validate-outputs<span class="w"> </span>--root<span class="w"> </span>/tmp/start-offline-b<span class="w"> </span>--check
+</code></pre></div>
+
+<p>Run directories are intentionally separate from publishable outputs. The
+visualization stage also writes <code>visualization_manifest.json</code>, which binds
+derived charts and diagrams to input hashes and states the semantic limit of
+the visual summaries.</p>
+<h2 id="limitations-and-ethics">Limitations and ethics<a class="headerlink" href="#limitations-and-ethics" title="Permanent link">&para;</a></h2>
+<p>This tool does not independently verify provider claims, guarantee translation
+quality, infer learner consent, or certify pedagogical effectiveness. Provider
+content may be incomplete, biased, or wrong. A human remains responsible for
+source review, publication, audience suitability, licensing, and any live
+spend. The GUI is a convenience surface, not an authorization boundary.</p>
+<h2 id="iteration-record">Iteration record<a class="headerlink" href="#iteration-record" title="Permanent link">&para;</a></h2>
+<p>The improvement loop follows <code>OBSERVE → THINK → PLAN → BUILD → EXECUTE →
+VERIFY → LEARN</code>. Each cycle must leave tests, documentation, generated
+artifacts, or a bounded backlog change that another operator can inspect.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

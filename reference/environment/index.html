@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/reference/environment/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Environment - START Documentation</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/methods/" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/TESTING/" class="nav-link">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../guides/clones/" class="nav-link">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../guides/gaussian_perception_lab/" class="dropdown-item">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="../learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="../../guides/curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../../guides/getting_started/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../architecture/pipeline/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/reference/environment.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#environment-setup-development-guide" class="nav-link">Environment Setup &amp; Development Guide</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#prerequisites" class="nav-link">Prerequisites</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#quick-installation" class="nav-link">Quick Installation</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#configuration" class="nav-link">Configuration</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#development-workflow" class="nav-link">Development Workflow</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#project-structure" class="nav-link">Project Structure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#advanced-setup" class="nav-link">Advanced Setup</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#troubleshooting" class="nav-link">Troubleshooting</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#continuous-integration-ci" class="nav-link">Continuous Integration (CI)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="environment-setup-development-guide">Environment Setup &amp; Development Guide<a class="headerlink" href="#environment-setup-development-guide" title="Permanent link">&para;</a></h1>
+<p>START supports Python 3.11 and 3.12 (<code>requires-python = "&gt;=3.11"</code>). Use the locked <code>uv</code> environment
+for local commands, CI, and documentation builds so dependency resolution does
+not vary between surfaces. The repo pins the interpreter with
+<a href="https://github.com/ActiveInferenceInstitute/Start/blob/main/.python-version"><code>.python-version</code></a> (<code>3.12</code>) because key dependencies (e.g.
+<code>spacy</code>) publish no wheel for newer CPythons; without the pin a cold <code>uv run</code>
+on a 3.14-default machine fails at install time.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--dev
+uv<span class="w"> </span>run<span class="w"> </span>start-curriculum<span class="w"> </span>--help
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>docs
+</code></pre></div>
+
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<h3 id="system-requirements">System Requirements<a class="headerlink" href="#system-requirements" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Python 3.11+</strong></li>
+<li><strong>uv</strong> package manager (<a href="https://astral.sh/uv">astral.sh/uv</a>)</li>
+<li><strong>Git</strong> for repository management and cloning external resources</li>
+<li><strong>Network access</strong> for installing uncached dependencies, downloading spaCy language models, and explicitly enabled live provider runs</li>
+</ul>
+<h3 id="api-access-requirements">API Access Requirements<a class="headerlink" href="#api-access-requirements" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Perplexity API</strong> account and key for live research (optional for offline/dry-run work)</li>
+<li><strong>OpenRouter API</strong> account and key for live content generation (optional for offline/dry-run work)</li>
+<li><strong>Optional</strong>: OpenAI API key for alternative LLM access</li>
+</ul>
+<h2 id="quick-installation">Quick Installation<a class="headerlink" href="#quick-installation" title="Permanent link">&para;</a></h2>
+<p>Steps
+- Install uv
+- Clone repository
+- <code>uv sync --all-extras --dev</code>
+- Configure <code>.env</code>
+- Download spaCy models
+- Verify the installed package and console entry points
+- Run tests, lint, format</p>
+<p>Links
+- <a href="../../development/TESTING/">Testing Guide</a>
+- <a href="../../">Docs Hub</a></p>
+<h3 id="1-install-uv-package-manager">1. Install uv Package Manager<a class="headerlink" href="#1-install-uv-package-manager" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+<span class="c1"># or on macOS: brew install uv</span>
+</code></pre></div>
+
+<h3 id="2-install-project-dependencies">2. Install Project Dependencies<a class="headerlink" href="#2-install-project-dependencies" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Install all dependencies including development tools</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--dev
+</code></pre></div>
+
+<h3 id="3-download-required-models">3. Download Required Models<a class="headerlink" href="#3-download-required-models" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># spaCy model for natural language processing</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>spacy<span class="w"> </span>download<span class="w"> </span>en_core_web_sm
+
+<span class="c1"># Additional language models for multilingual support (optional)</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>spacy<span class="w"> </span>download<span class="w"> </span>fr_core_news_sm<span class="w">  </span><span class="c1"># French</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>spacy<span class="w"> </span>download<span class="w"> </span>es_core_news_sm<span class="w">  </span><span class="c1"># Spanish</span>
+</code></pre></div>
+
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<h3 id="1-environment-variables-setup">1. Environment Variables Setup<a class="headerlink" href="#1-environment-variables-setup" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Copy the example environment file</span>
+cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+
+<span class="c1"># Edit with your API keys and configuration</span>
+<span class="nv">$EDITOR</span><span class="w"> </span>.env
+</code></pre></div>
+
+<h3 id="2-required-environment-variables">2. Required Environment Variables<a class="headerlink" href="#2-required-environment-variables" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Required API Keys</span>
+<span class="nv">PERPLEXITY_API_KEY</span><span class="o">=</span>your_perplexity_api_key_here
+<span class="nv">OPENROUTER_API_KEY</span><span class="o">=</span>your_openrouter_api_key_here
+
+<span class="c1"># Optional API Keys</span>
+<span class="nv">OPENAI_API_KEY</span><span class="o">=</span>your_openai_api_key_here
+
+<span class="c1"># Default Model Configuration (built-in defaults if unset)</span>
+<span class="nv">PERPLEXITY_MODEL</span><span class="o">=</span>llama-3.1-sonar-small-128k-online
+<span class="nv">OPENROUTER_MODEL</span><span class="o">=</span>anthropic/claude-3.5-sonnet
+</code></pre></div>
+
+<h3 id="3-configuration-files">3. Configuration Files<a class="headerlink" href="#3-configuration-files" title="Permanent link">&para;</a></h3>
+<p>The system uses YAML configuration files in <code>data/config/</code>:
+- <code>entities.yaml</code> - Target learner profiles and research subjects
+- <code>domains.yaml</code> - Professional domains for curriculum development<br />
+- <code>languages.yaml</code> - Translation targets and language mappings</p>
+<h2 id="development-workflow">Development Workflow<a class="headerlink" href="#development-workflow" title="Permanent link">&para;</a></h2>
+<h3 id="code-quality-testing">Code Quality &amp; Testing<a class="headerlink" href="#code-quality-testing" title="Permanent link">&para;</a></h3>
+<p><code>uv run start-gate &lt;arm&gt;</code> is the single gate; each arm is the command CI runs.</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>fast<span class="w">     </span><span class="c1"># tests not marked slow/network/integration</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>full<span class="w">     </span><span class="c1"># full suite + branch-aware coverage floor</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>lint<span class="w">     </span><span class="c1"># ruff, black, shell syntax</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>types<span class="w">    </span><span class="c1"># mypy over src, scripts, learning</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>audit<span class="w">    </span><span class="c1"># dependency vulnerability audit</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>--list<span class="w">   </span><span class="c1"># every arm with its exact command</span>
+
+<span class="c1"># Auto-formatting is a local convenience command, not a gate arm</span>
+uv<span class="w"> </span>run<span class="w"> </span>black<span class="w"> </span>.
+</code></pre></div>
+
+<h3 id="curriculum-pipeline-development">Curriculum Pipeline Development<a class="headerlink" href="#curriculum-pipeline-development" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Use the canonical installed orchestrator in the locked environment</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-curriculum<span class="w"> </span>--help
+uv<span class="w"> </span>run<span class="w"> </span>start-validate-outputs<span class="w"> </span>--check
+</code></pre></div>
+
+<h3 id="testing-api-integration">Testing API Integration<a class="headerlink" href="#testing-api-integration" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Test Perplexity API connection</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<span class="s2">from src.perplexity.clients import build_perplexity_client</span>
+<span class="s2">client = build_perplexity_client()</span>
+<span class="s2">print('Perplexity API connection successful')</span>
+<span class="s2">"</span>
+
+<span class="c1"># Test OpenRouter API connection  </span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<span class="s2">from src.perplexity.clients import build_openrouter_client</span>
+<span class="s2">client = build_openrouter_client()</span>
+<span class="s2">print('OpenRouter API connection successful')</span>
+<span class="s2">"</span>
+</code></pre></div>
+
+<h2 id="project-structure">Project Structure<a class="headerlink" href="#project-structure" title="Permanent link">&para;</a></h2>
+<h3 id="core-development-directories">Core Development Directories<a class="headerlink" href="#core-development-directories" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>src/
+├── common/                    # Shared utilities and infrastructure
+│   ├── config.py             # Configuration management
+│   ├── io.py                 # File I/O operations
+│   ├── logging_utils.py      # Structured logging
+│   ├── paths.py              # Path management
+│   └── prompts.py            # Prompt template system
+├── perplexity/               # Perplexity API integration
+│   ├── clients.py            # API client management
+│   ├── domain.py             # Domain research
+│   ├── entity.py             # Entity/audience research
+│   ├── curriculum.py         # Curriculum generation
+│   └── translation.py        # Multilingual content
+├── config/                   # Configuration utilities
+└── visualization/            # Chart and diagram generation
+</code></pre></div>
+
+<h3 id="data-and-configuration">Data and Configuration<a class="headerlink" href="#data-and-configuration" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>data/
+├── config/                   # YAML configuration files
+├── prompts/                  # LLM prompt templates
+├── audience_research/        # Generated entity research
+├── domain_research/          # Generated domain analysis
+├── written_curriculums/      # Generated curriculum content
+├── translated_curriculums/   # Multilingual versions
+└── visualizations/           # Charts and diagrams
+</code></pre></div>
+
+<h3 id="learning-and-documentation">Learning and Documentation<a class="headerlink" href="#learning-and-documentation" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>learning/curriculum_creation/ # Main curriculum creation scripts
+docs/                        # Comprehensive documentation
+tests/                       # Test suite and fixtures
+</code></pre></div>
+
+<h2 id="advanced-setup">Advanced Setup<a class="headerlink" href="#advanced-setup" title="Permanent link">&para;</a></h2>
+<h3 id="optional-tooling">Optional Tooling<a class="headerlink" href="#optional-tooling" title="Permanent link">&para;</a></h3>
+<p>These tools are not required by the locked environment and are not declared
+in <code>pyproject.toml</code>. Install them only if you want them for your own workflow:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Notebook editing (not a project dependency)</span>
+uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>jupyter<span class="w"> </span>jupyter<span class="w"> </span>lab
+
+<span class="c1"># Faster JSON parsing (optional; the project uses the standard library)</span>
+uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>orjson<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import orjson; print(orjson.__version__)"</span>
+</code></pre></div>
+
+<p>Avoid installing extra packages into the locked environment with bare <code>pip</code>;
+use <code>uv run --with ...</code> so dependency resolution stays reproducible.</p>
+<h3 id="ide-integration">IDE Integration<a class="headerlink" href="#ide-integration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>VS Code</strong>: Install the Python, Pylance, and Ruff extensions</li>
+<li><strong>PyCharm</strong>: Configure the interpreter to use the uv virtual environment</li>
+<li><strong>Jupyter</strong>: Use <code>uv run --with jupyter jupyter lab</code> for notebook development</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h3 id="common-issues">Common Issues<a class="headerlink" href="#common-issues" title="Permanent link">&para;</a></h3>
+<h4 id="api-key-issues">API Key Issues<a class="headerlink" href="#api-key-issues" title="Permanent link">&para;</a></h4>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Verify API keys are loaded</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import os; print('PERPLEXITY_API_KEY:', bool(os.getenv('PERPLEXITY_API_KEY')))"</span>
+</code></pre></div>
+
+<h4 id="import-errors">Import Errors<a class="headerlink" href="#import-errors" title="Permanent link">&para;</a></h4>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Verify the installed package</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import src.common.paths; print('Import successful')"</span>
+</code></pre></div>
+
+<h4 id="dependency-issues">Dependency Issues<a class="headerlink" href="#dependency-issues" title="Permanent link">&para;</a></h4>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Force reinstall dependencies</span>
+uv<span class="w"> </span>sync<span class="w"> </span>--reinstall
+
+<span class="c1"># Check for conflicts</span>
+uv<span class="w"> </span>tree
+</code></pre></div>
+
+<h3 id="performance-considerations">Performance Considerations<a class="headerlink" href="#performance-considerations" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>API Rate Limits</strong>: Respect Perplexity and OpenRouter rate limits</li>
+<li><strong>Memory Usage</strong>: Large curriculum generation may require 4GB+ RAM</li>
+<li><strong>Storage</strong>: Generated content can be substantial; ensure adequate disk space</li>
+</ul>
+<h3 id="getting-help">Getting Help<a class="headerlink" href="#getting-help" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Documentation</strong>: Check <code>docs/</code> directory for detailed guides</li>
+<li><strong>Tests</strong>: Review <code>tests/</code> for usage examples</li>
+<li><strong>Issues</strong>: Check project issues for known problems and solutions</li>
+</ul>
+<h2 id="continuous-integration-ci">Continuous Integration (CI)<a class="headerlink" href="#continuous-integration-ci" title="Permanent link">&para;</a></h2>
+<p><code>.github/workflows/ci.yml</code> calls the same <code>start-gate</code> arms a developer runs, so
+emulating CI locally is running the affected arms:</p>
+<div class="codehilite"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--all-extras<span class="w"> </span>--dev<span class="w"> </span>--locked
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>lint
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>full
+uv<span class="w"> </span>run<span class="w"> </span>start-gate<span class="w"> </span>docs
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">sequenceDiagram</span>
+<span class="w">  </span><span class="n">participant</span><span class="w"> </span><span class="n">Dev</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="n">Developer</span>
+<span class="w">  </span><span class="n">participant</span><span class="w"> </span><span class="n">Gate</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="n">start</span><span class="o">-</span><span class="n">gate</span>
+<span class="w">  </span><span class="n">participant</span><span class="w"> </span><span class="n">CI</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="n">CI</span><span class="w"> </span><span class="n">Runner</span>
+<span class="w">  </span><span class="n">Dev</span><span class="o">-&gt;&gt;</span><span class="n">Gate</span><span class="o">:</span><span class="w"> </span><span class="n">uv</span><span class="w"> </span><span class="n">run</span><span class="w"> </span><span class="n">start</span><span class="o">-</span><span class="n">gate</span><span class="w"> </span><span class="o">&lt;</span><span class="n">arm</span><span class="o">&gt;</span>
+<span class="w">  </span><span class="n">CI</span><span class="o">-&gt;&gt;</span><span class="n">Gate</span><span class="o">:</span><span class="w"> </span><span class="n">uv</span><span class="w"> </span><span class="n">run</span><span class="w"> </span><span class="n">start</span><span class="o">-</span><span class="n">gate</span><span class="w"> </span><span class="o">&lt;</span><span class="n">arm</span><span class="o">&gt;</span>
+<span class="w">  </span><span class="n">Gate</span><span class="o">--&gt;&gt;</span><span class="n">Dev</span><span class="o">:</span><span class="w"> </span><span class="n">arm</span><span class="w"> </span><span class="kr">output</span>
+<span class="w">  </span><span class="n">Gate</span><span class="o">--&gt;&gt;</span><span class="n">CI</span><span class="o">:</span><span class="w"> </span><span class="n">arm</span><span class="w"> </span><span class="kr">output</span>
+</code></pre></div>
+
+<p>Job-to-arm mapping is in <a href="../../development/gate/">Gate entry point</a>; markers in
+<code>TESTING.md</code>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

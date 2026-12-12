@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://activeinferenceinstitute.github.io/Start/guides/clones/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Clone Management - START Documentation</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">START Documentation</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../documentation-index/" class="nav-link">Documentation Index</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gate/" class="nav-link">Gate</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/gnn_conformance/" class="nav-link">GNN Conformance</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Generated</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../_generated/gate-timings/" class="dropdown-item">Gate numbers</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../getting_started/" class="nav-link">Getting Started</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/environment/" class="nav-link">Environment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/pipeline/" class="nav-link">Pipeline</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/methods/" class="nav-link">Methods</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Manuscript</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../manuscript/" class="dropdown-item">Source and render</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/00_abstract/" class="dropdown-item">Abstract</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/01_contribution_and_scope/" class="dropdown-item">Contribution and scope</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/02_method/" class="dropdown-item">Method</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/03_evidence_boundary/" class="dropdown-item">Evidence boundary</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/04_results_reporting/" class="dropdown-item">Results reporting</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/05_limitations_and_next_study/" class="dropdown-item">Limitations and next study</a>
+</li>
+                                    
+<li>
+    <a href="../../manuscript/99_references/" class="dropdown-item">References</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/operations/" class="nav-link">Operations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/configuration/" class="nav-link">Configuration</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/data_outputs/" class="nav-link">Data & Outputs</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/visualizations/" class="nav-link">Visualizations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../architecture/translations/" class="nav-link">Translations</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/docs_and_deployment/" class="nav-link">Docs & Deployment</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/CONTRIBUTING/" class="nav-link">Contributing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../reference/FAQ/" class="nav-link">FAQ</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/ROADMAP/" class="nav-link">Roadmap</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/TESTING/" class="nav-link">Testing</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Clone Management</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../../development/conventions/" class="nav-link">Conventions</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Other</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../other/" class="dropdown-item">Overview</a>
+</li>
+                                    
+<li>
+    <a href="../../other/inferant_stream_015-1/" class="dropdown-item">Inferant Stream 015-1</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Learning Guides</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../gaussian_perception_lab/" class="dropdown-item">Gaussian Perception Lab</a>
+</li>
+                                    
+<li>
+    <a href="../learning_usage_guide/" class="dropdown-item">Usage Guide</a>
+</li>
+                                    
+<li>
+    <a href="../../reference/learning_api_integration/" class="dropdown-item">API Integration</a>
+</li>
+                                    
+<li>
+    <a href="../curriculum_gui/" class="dropdown-item">Curriculum GUI</a>
+</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../examples/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../development/conventions/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/ActiveInferenceInstitute/Start/edit/master/docs/guides/clones.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#external-repositories-clone-management" class="nav-link">External Repositories &amp; Clone Management</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#repository-ecosystem" class="nav-link">Repository Ecosystem</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#clone-management" class="nav-link">Clone Management</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#running-the-gnn-pipeline" class="nav-link">Running the GNN Pipeline</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#integration-with-curriculum-pipeline" class="nav-link">Integration with Curriculum Pipeline</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#repository-structure-after-cloning" class="nav-link">Repository Structure After Cloning</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#usage-in-curriculum-development" class="nav-link">Usage in Curriculum Development</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#verification-maintenance" class="nav-link">Verification &amp; Maintenance</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="external-repositories-clone-management">External Repositories &amp; Clone Management<a class="headerlink" href="#external-repositories-clone-management" title="Permanent link">&para;</a></h1>
+<p>The START project can optionally clone several Active Inference and
+computational neuroscience repositories into <code>src/_clones/</code> for local
+inspection and curriculum development. Cloned content is reference material
+only: it is not automatically treated as verified evidence, imported into
+generated curricula, or included in the release bundle.</p>
+<h2 id="repository-ecosystem">Repository Ecosystem<a class="headerlink" href="#repository-ecosystem" title="Permanent link">&para;</a></h2>
+<h3 id="core-knowledge-resources">Core Knowledge Resources<a class="headerlink" href="#core-knowledge-resources" title="Permanent link">&para;</a></h3>
+<h4 id="cognitive-active-inference-institute-knowledge-graph"><strong>cognitive</strong> (Active Inference Institute Knowledge Graph)<a class="headerlink" href="#cognitive-active-inference-institute-knowledge-graph" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/ActiveInferenceInstitute/cognitive">github.com/ActiveInferenceInstitute/cognitive</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/cognitive</code></li>
+<li><strong>Purpose</strong>: Knowledge graph backing for curriculum development, providing structured Active Inference concepts and relationships</li>
+<li><strong>Integration</strong>: Optional reference material; any use in a published artifact must be cited and reviewed</li>
+</ul>
+<h4 id="gnn-generalized-notation-notation"><strong>gnn</strong> (Generalized Notation Notation)<a class="headerlink" href="#gnn-generalized-notation-notation" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/">github.com/ActiveInferenceInstitute/Generalized_Notation_Notation</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/gnn</code></li>
+<li><strong>Revision</strong>: <code>574a43ed25670d52e1e6c0a8418ab25cb2f47041</code> (v6.0.0) — the registered revision recorded in <code>src/repos/cloning.py</code></li>
+<li><strong>Purpose</strong>: Generalized Notation Notation (GNN) project by the Active Inference Institute</li>
+<li><strong>Integration</strong>: Optional reference material; generated claims require independent source review. <code>start-gnn</code> runs the pipeline in this checkout and reports the artifacts it produced.</li>
+</ul>
+<h4 id="cerebrum-cerebrum"><strong>cerebrum</strong> (CEREBRUM)<a class="headerlink" href="#cerebrum-cerebrum" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/ActiveInferenceInstitute/CEREBRUM">github.com/ActiveInferenceInstitute/CEREBRUM</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/cerebrum</code></li>
+<li><strong>Purpose</strong>: CEREBRUM project by the Active Inference Institute</li>
+<li><strong>Integration</strong>: Optional reference material; generated claims require independent source review</li>
+</ul>
+<h4 id="rxinfer-rxinferjl-examples"><strong>rxinfer</strong> (RxInfer.jl Examples)<a class="headerlink" href="#rxinfer-rxinferjl-examples" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/docxology/RxInferExamples.jl/">github.com/docxology/RxInferExamples.jl</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/rxinfer</code></li>
+<li><strong>Purpose</strong>: Practical examples of Bayesian inference and probabilistic programming</li>
+<li><strong>Integration</strong>: Optional source of examples; copied material requires licensing and technical review</li>
+</ul>
+<h3 id="implementation-resources">Implementation Resources<a class="headerlink" href="#implementation-resources" title="Permanent link">&para;</a></h3>
+<h4 id="activeinference-activeinferencejl"><strong>activeinference</strong> (ActiveInference.jl)<a class="headerlink" href="#activeinference-activeinferencejl" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/docxology/ActiveInference.jl/tree/textbook">github.com/docxology/ActiveInference.jl/tree/textbook</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/activeinference</code></li>
+<li><strong>Branch</strong>: <code>textbook</code> (educational focus)</li>
+<li><strong>Purpose</strong>: Julia-based Active Inference implementation with educational documentation</li>
+<li><strong>Integration</strong>: Optional technical reference; generated claims require independent source review</li>
+</ul>
+<h4 id="pymdp-python-active-inference"><strong>pymdp</strong> (Python Active Inference)<a class="headerlink" href="#pymdp-python-active-inference" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/docxology/pymdp/tree/textbook">github.com/docxology/pymdp/tree/textbook</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/pymdp</code></li>
+<li><strong>Branch</strong>: <code>textbook</code> (educational focus)</li>
+<li><strong>Purpose</strong>: Python implementation of Active Inference and Free Energy Principle</li>
+<li><strong>Integration</strong>: Optional implementation reference; generated examples require execution and review</li>
+</ul>
+<h4 id="lean_niche-lean-theorem-proving-verification"><strong>lean_niche</strong> (Lean Theorem Proving &amp; Verification)<a class="headerlink" href="#lean_niche-lean-theorem-proving-verification" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/docxology/lean_niche">github.com/docxology/lean_niche</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/lean_niche</code></li>
+<li><strong>Purpose</strong>: Lean environment for formal methods, proofs, and verification</li>
+<li><strong>Integration</strong>: Formal verification examples and references for rigorous curricula</li>
+</ul>
+<h4 id="template-thin-orchestrator-research-template"><strong>template</strong> (Thin Orchestrator Research Template)<a class="headerlink" href="#template-thin-orchestrator-research-template" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/docxology/template">github.com/docxology/template</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/template</code></li>
+<li><strong>Purpose</strong>: Research manuscript utilities using thin orchestrator pattern</li>
+<li><strong>Integration</strong>: Reference for TDD-first pipelines and PDF generation</li>
+</ul>
+<h4 id="axiom-verses-axiom"><strong>axiom</strong> (VERSES AXIOM)<a class="headerlink" href="#axiom-verses-axiom" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>URL</strong>: <a href="https://github.com/VersesTech/axiom">github.com/VersesTech/axiom</a></li>
+<li><strong>Destination</strong>: <code>src/_clones/axiom</code></li>
+<li><strong>Purpose</strong>: Knowledge operating system components and interfaces</li>
+<li><strong>Integration</strong>: Reference architecture and potential data integration</li>
+</ul>
+<h2 id="clone-management">Clone Management<a class="headerlink" href="#clone-management" title="Permanent link">&para;</a></h2>
+<p>Steps</p>
+<ul>
+<li>Select repository (knowledge, implementation, examples)</li>
+<li>If not present, run clone utility</li>
+<li>If present, update via <code>git pull</code></li>
+<li>Verify destination and integration</li>
+<li>Use in pipeline (concept validation, examples, exercises)</li>
+</ul>
+<p>Links</p>
+<ul>
+<li>Clone utility: <code>uv run start-clone</code> (the module is also importable as a Python API)</li>
+<li>GNN pipeline runner: <code>uv run start-gnn</code> (see <a href="#running-the-gnn-pipeline">Running the GNN Pipeline</a>)</li>
+</ul>
+<h3 id="interactive-recommended">Interactive (recommended)<a class="headerlink" href="#interactive-recommended" title="Permanent link">&para;</a></h3>
+<p>Use the Repository Manager from the main runner for a guided flow:</p>
+<div class="codehilite"><pre><span></span><code>./run.sh
+<span class="c1"># Choose: "Repository Manager"</span>
+</code></pre></div>
+
+<h3 id="automated-cloning">Automated Cloning<a class="headerlink" href="#automated-cloning" title="Permanent link">&para;</a></h3>
+<p>Use the integrated clone utility for consistent repository management:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Core knowledge graph</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/ActiveInferenceInstitute/cognitive<span class="w"> </span>--dest<span class="w"> </span>src/_clones/cognitive<span class="w"> </span>--shallow
+
+<span class="c1"># Generalized Notation Notation (GNN)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation<span class="w"> </span>--dest<span class="w"> </span>src/_clones/gnn<span class="w"> </span>--shallow
+
+<span class="c1"># CEREBRUM</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/ActiveInferenceInstitute/CEREBRUM<span class="w"> </span>--dest<span class="w"> </span>src/_clones/cerebrum<span class="w"> </span>--shallow
+
+<span class="c1"># Bayesian inference examples (RxInfer.jl)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/RxInferExamples.jl<span class="w"> </span>--dest<span class="w"> </span>src/_clones/rxinfer<span class="w"> </span>--shallow
+
+<span class="c1"># Julia Active Inference (textbook branch)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/ActiveInference.jl<span class="w"> </span>--dest<span class="w"> </span>src/_clones/activeinference<span class="w"> </span>--branch<span class="w"> </span>textbook<span class="w"> </span>--shallow
+
+<span class="c1"># Python Active Inference (textbook branch)  </span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/pymdp<span class="w"> </span>--dest<span class="w"> </span>src/_clones/pymdp<span class="w"> </span>--branch<span class="w"> </span>textbook<span class="w"> </span>--shallow
+
+<span class="c1"># Lean theorem proving (LeanNiche)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/lean_niche<span class="w"> </span>--dest<span class="w"> </span>src/_clones/lean_niche<span class="w"> </span>--shallow
+
+<span class="c1"># Research manuscript template (Thin Orchestrator)</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/template<span class="w"> </span>--dest<span class="w"> </span>src/_clones/template<span class="w"> </span>--shallow
+
+<span class="c1"># VERSES AXIOM</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/VersesTech/axiom<span class="w"> </span>--dest<span class="w"> </span>src/_clones/axiom<span class="w"> </span>--shallow
+</code></pre></div>
+
+<h3 id="manual-repository-management">Manual Repository Management<a class="headerlink" href="#manual-repository-management" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Clone with specific options</span>
+git<span class="w"> </span>clone<span class="w"> </span>--shallow-since<span class="o">=</span><span class="s2">"2023-01-01"</span><span class="w"> </span>--branch<span class="w"> </span>textbook<span class="w"> </span>https://github.com/docxology/ActiveInference.jl<span class="w"> </span>src/_clones/activeinference
+
+<span class="c1"># Update existing clones</span>
+<span class="nb">cd</span><span class="w"> </span>src/_clones/cognitive<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull<span class="w"> </span>origin<span class="w"> </span>main
+<span class="nb">cd</span><span class="w"> </span>src/_clones/pymdp<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>pull<span class="w"> </span>origin<span class="w"> </span>textbook
+</code></pre></div>
+
+<h2 id="running-the-gnn-pipeline">Running the GNN Pipeline<a class="headerlink" href="#running-the-gnn-pipeline" title="Permanent link">&para;</a></h2>
+<p>The GNN checkout contains its own 25-step pipeline. <code>start-gnn</code> runs a bounded
+selection (default steps 3, 5, 11, 12: parse, type-check, render, execute) and
+reports what it produced: per-step statuses, artifact counts, artifact hashes,
+and the models the pipeline recorded as consumed.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Default: steps 3,5,11,12 over input/gnn_files/basics</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gnn
+
+<span class="c1"># Full exemplar corpus, with a machine-readable report</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gnn<span class="w"> </span>--target<span class="w"> </span>input/gnn_files<span class="w"> </span>--json
+
+<span class="c1"># Print the command without executing it</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gnn<span class="w"> </span>--dry-run
+
+<span class="c1"># Clone the registered repository first when the checkout is missing</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gnn<span class="w"> </span>--clone
+
+<span class="c1"># Fail closed when the checkout is not the registered revision</span>
+uv<span class="w"> </span>run<span class="w"> </span>start-gnn<span class="w"> </span>--require-pin
+</code></pre></div>
+
+<p>Behaviour</p>
+<ul>
+<li>The interpreter is the checkout's own <code>.venv</code> when present, then
+  <code>uv run --frozen --no-sync python</code> (no environment mutation), then the
+  interpreter running START. Override with <code>--python-executable</code>.</li>
+<li>The default output directory is the upstream default <code>&lt;checkout&gt;/output</code>;
+  <code>--output-dir &lt;path&gt;</code> keeps a run outside the checkout.</li>
+<li>Each run writes <code>start_gnn_summary.json</code>, <code>start_gnn_stdout.log</code> and (when
+  non-empty) <code>start_gnn_stderr.log</code> beside the pipeline artifacts.</li>
+<li>The report states the checkout HEAD and its relation to the registered
+  revision (<code>at_revision</code>, <code>ahead_of_revision</code>, <code>diverged</code>, or <code>unknown</code> when a
+  shallow clone cannot resolve the revision object).</li>
+<li>Exit codes: <code>0</code> pipeline ran, <code>1</code> pipeline failed, <code>2</code> run refused.</li>
+</ul>
+<h2 id="integration-with-curriculum-pipeline">Integration with Curriculum Pipeline<a class="headerlink" href="#integration-with-curriculum-pipeline" title="Permanent link">&para;</a></h2>
+<h3 id="knowledge-graph-integration">Knowledge Graph Integration<a class="headerlink" href="#knowledge-graph-integration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>cognitive</strong> repository provides structured concept relationships</li>
+<li>Available for manual inspection when explicitly cloned</li>
+<li>Does not by itself make generated content authoritative or independently verified</li>
+</ul>
+<h3 id="code-example-integration">Code Example Integration<a class="headerlink" href="#code-example-integration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>pymdp</strong> and <strong>ActiveInference.jl</strong> provide working code examples</li>
+<li>May inform hands-on sections when explicitly selected by a human</li>
+<li>Examples must be tested, attributed, and checked against their license requirements</li>
+</ul>
+<h3 id="educational-resource-enhancement">Educational Resource Enhancement<a class="headerlink" href="#educational-resource-enhancement" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>RxInferExamples.jl</strong> provides practical Bayesian inference examples</li>
+<li>Textbook branches focus on educational content and clear explanations</li>
+<li>Examples adapted for domain-specific curriculum applications</li>
+</ul>
+<h2 id="repository-structure-after-cloning">Repository Structure After Cloning<a class="headerlink" href="#repository-structure-after-cloning" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code>src/_clones/
+├── cognitive/                 # Knowledge graph and concept definitions
+│   ├── content/              # Structured Active Inference content
+│   └── ontologies/           # Formal concept relationships
+├── gnn/                       # Generalized Notation Notation
+├── cerebrum/                  # CEREBRUM
+├── rxinfer/                   # Bayesian inference examples (RxInfer.jl)
+│   ├── notebooks/            # Jupyter notebooks with examples
+│   └── scripts/              # Standalone example scripts
+├── activeinference/           # Julia Active Inference implementation
+│   ├── docs/                 # Educational documentation
+│   ├── examples/             # Code examples and tutorials
+│   └── src/                  # Core implementation
+├── pymdp/                     # Python Active Inference
+│   ├── notebooks/            # Educational notebooks
+│   ├── examples/             # Example scripts and demonstrations
+│   └── pymdp/                # Core Python package
+├── lean_niche/                # Lean theorem proving &amp; verification environment
+│   ├── src/                  # Lean and Python sources
+│   ├── docs/                 # Project docs and verification workflows
+│   └── examples/             # Example proofs and verification scripts
+├── template/                  # Thin orchestrator research manuscript template
+└── axiom/                     # VERSES AXIOM knowledge operating system
+</code></pre></div>
+
+<h2 id="usage-in-curriculum-development">Usage in Curriculum Development<a class="headerlink" href="#usage-in-curriculum-development" title="Permanent link">&para;</a></h2>
+<h3 id="content-enhancement">Content Enhancement<a class="headerlink" href="#content-enhancement" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Consult cloned repositories as candidate sources for Active Inference content</li>
+<li>Adapt examples only after checking provenance, license, version, and technical behavior</li>
+<li>Use graph structure as an organizing aid, not as independent validation</li>
+</ul>
+<h3 id="technical-integration">Technical Integration<a class="headerlink" href="#technical-integration" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Import code examples only through an explicit, reviewed workflow</li>
+<li>Generate domain-specific exercises only after executing or otherwise validating them</li>
+<li>Provide working implementations with source attribution and version metadata</li>
+</ul>
+<h3 id="quality-assurance">Quality Assurance<a class="headerlink" href="#quality-assurance" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Validate curriculum content against cited, independently reviewed sources</li>
+<li>Check technical accuracy using reference implementations without treating them as proof</li>
+<li>Maintain consistency with Active Inference Institute standards</li>
+</ul>
+<h2 id="verification-maintenance">Verification &amp; Maintenance<a class="headerlink" href="#verification-maintenance" title="Permanent link">&para;</a></h2>
+<h3 id="verify-clone-integrity">Verify Clone Integrity<a class="headerlink" href="#verify-clone-integrity" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Path exists and is a git repo</span>
+<span class="nb">test</span><span class="w"> </span>-d<span class="w"> </span>src/_clones/cognitive/.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>OK
+
+<span class="c1"># Show remote and branch</span>
+git<span class="w"> </span>-C<span class="w"> </span>src/_clones/cognitive<span class="w"> </span>remote<span class="w"> </span>-v
+git<span class="w"> </span>-C<span class="w"> </span>src/_clones/cognitive<span class="w"> </span>branch<span class="w"> </span>--show-current
+</code></pre></div>
+
+<h3 id="update-clones-safely">Update Clones Safely<a class="headerlink" href="#update-clones-safely" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>git<span class="w"> </span>-C<span class="w"> </span>src/_clones/cognitive<span class="w"> </span>fetch<span class="w"> </span>--prune
+git<span class="w"> </span>-C<span class="w"> </span>src/_clones/cognitive<span class="w"> </span>pull<span class="w"> </span>--ff-only<span class="w"> </span>origin<span class="w"> </span>main
+
+git<span class="w"> </span>-C<span class="w"> </span>src/_clones/pymdp<span class="w"> </span>fetch<span class="w"> </span>--prune
+git<span class="w"> </span>-C<span class="w"> </span>src/_clones/pymdp<span class="w"> </span>pull<span class="w"> </span>--ff-only<span class="w"> </span>origin<span class="w"> </span>textbook
+</code></pre></div>
+
+<h3 id="re-clone-when-needed">Re-clone When Needed<a class="headerlink" href="#re-clone-when-needed" title="Permanent link">&para;</a></h3>
+<div class="codehilite"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>src/_clones/activeinference
+uv<span class="w"> </span>run<span class="w"> </span>start-clone<span class="w"> </span>--url<span class="w"> </span>https://github.com/docxology/ActiveInference.jl<span class="w"> </span>--dest<span class="w"> </span>src/_clones/activeinference<span class="w"> </span>--branch<span class="w"> </span>textbook<span class="w"> </span>--shallow
+</code></pre></div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
