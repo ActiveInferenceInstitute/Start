@@ -47,4 +47,4 @@ provenance-bearing `visualization_manifest.json` bundle record.
 
 - [AGENTS.md](AGENTS.md) - File format and naming reference
 - [../README.md](../README.md) - Data directory overview
-- [../../docs/visualizations.md](../../docs/visualizations.md) - Visualization documentation
+- [../../docs/architecture/visualizations.md](../../docs/architecture/visualizations.md) - Visualization documentation

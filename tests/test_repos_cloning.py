@@ -156,3 +156,36 @@ def test_update_and_status_refuse_unsafe_repo_config(tmp_path):
     assert "refusing" in message.lower()
     status = get_repository_status(destination)
     assert status["errors"] and "refusing" in status["errors"][0].lower()
+
+
+def test_public_companion_selection_preserves_existing_destinations(tmp_path):
+    from src.repos.cloning import clone_all_repositories, get_predefined_repositories
+
+    catalog = get_predefined_repositories()
+    expected = {
+        "rxinfer": ("ActiveInferenceImplementations", "main"),
+        "activeinference": ("ActInf_RxInfer", "main"),
+        "pymdp": ("pymdp", "master"),
+    }
+    for key, (project, branch) in expected.items():
+        info = catalog[key]
+        assert info.url == f"https://github.com/ActiveInferenceInstitute/{project}"
+        assert info.branch == branch
+        assert info.category == "active_inference"
+
+    # Occupied destinations exercise the real batch selector without a network call.
+    for name in catalog:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "notes").write_text(name, encoding="utf-8")
+    for category in (None, "active_inference"):
+        results = clone_all_repositories(base_dir=tmp_path, category=category)
+        selected = {r.repo_name for r in results}
+        assert selected == {
+            key for key, info in catalog.items() if category is None or info.category == category
+        }
+        assert set(expected) <= selected
+        for result in results:
+            assert not result.success
+            assert "already exists" in (result.error_message or "")
+            notes = tmp_path / result.repo_name / "notes"
+            assert notes.read_text(encoding="utf-8") == result.repo_name
