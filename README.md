@@ -478,10 +478,9 @@ Together we're building tools to make Active Inference accessible and adaptable 
 - Weekly: [weekly.activeinference.institute](https://weekly.activeinference.institute/)
 - Welcome: [welcome.activeinference.institute](https://welcome.activeinference.institute)
 
-## InstituteOS sidecar
+## Repository sidecar
 
-This repository carries a committed [`.aii/`](.aii/README.md) sidecar with curated
-InstituteOS metadata (`aii-sidecar/v1`): category, maturity, ecosystem relations,
-key artifacts, provenance, and portable tasks. It is read by
-[InstituteOS](https://github.com/ActiveInferenceInstitute/InstituteOS) tooling and
-does not affect the project's build or runtime.
+The [repository sidecar](.aii/README.md) documents START's `aii-sidecar/v1`
+metadata. The [tracked configuration](.aii/config.yaml) records the project's
+category, maturity, ecosystem relations, key artifacts, provenance, and portable
+tasks.
