@@ -1,0 +1,51 @@
+{
+  "schema": "aii-host-skill-bundle/v1",
+  "host_repository": "ActiveInferenceInstitute/Start",
+  "host_baseline": "77924c2f2d65ad35c64d1a80c18b737a24642c90",
+  "skills_source": {
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
+    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
+  },
+  "selected_ids": [
+    "aii-choose-learning-path",
+    "aii-gaussian-perception"
+  ],
+  "selection": {
+    "repository": "ActiveInferenceInstitute/Start",
+    "revision": "01c1af532416a4519daa5186b1f609bdba87f33e",
+    "url": "https://github.com/ActiveInferenceInstitute/Start/blob/01c1af532416a4519daa5186b1f609bdba87f33e/docs/guides/getting_started.md",
+    "direct_skills": [
+      "aii-choose-learning-path",
+      "aii-gaussian-perception"
+    ],
+    "prerequisite_skills": [],
+    "routes": [
+      {
+        "route_id": "repo-903921695",
+        "revision": "01c1af532416a4519daa5186b1f609bdba87f33e",
+        "url": "https://github.com/ActiveInferenceInstitute/Start/blob/01c1af532416a4519daa5186b1f609bdba87f33e/docs/guides/getting_started.md",
+        "runtime": null,
+        "skills": [
+          "aii-choose-learning-path"
+        ],
+        "qualification": "reference",
+        "run_ids": []
+      },
+      {
+        "route_id": "start-gaussian-lab",
+        "revision": "01c1af532416a4519daa5186b1f609bdba87f33e",
+        "url": "https://github.com/ActiveInferenceInstitute/Start/blob/01c1af532416a4519daa5186b1f609bdba87f33e/docs/guides/gaussian_perception_lab.md",
+        "runtime": "no-install",
+        "skills": [
+          "aii-choose-learning-path",
+          "aii-gaussian-perception"
+        ],
+        "qualification": "pass",
+        "run_ids": [
+          "start-gaussian",
+          "learning-perception-transfer"
+        ]
+      }
+    ]
+  }
+}
