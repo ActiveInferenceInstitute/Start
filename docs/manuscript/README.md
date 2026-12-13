@@ -36,3 +36,19 @@ Read the assembled PDF at `output/pdf/${slug}_combined.pdf` in the source checko
 Its validation report and source-bound provenance receipt are in `output/reports/`.
 The build writes generated artifacts under `output/`. Use a disposable source
 checkout if the project is already using that directory for other output.
+
+## Cover and graphical abstract
+
+Acquire, prepare, process, parse and render produce files described by an artifact record in the run manifest. The [cover drawing](art/cover.svg) appears on physical page 1.
+
+One hypothetical item links a file to a particular run. See the [graphical abstract](art/graphical-abstract.svg) on page 2.
+
+The editable SVG drawings contain titles and text descriptions. The renderer
+reads their checked-in PNG exports. After editing a drawing, reproduce both
+exports from the repository root using librsvg and Arial.
+
+```sh
+for figure in cover graphical-abstract; do
+  rsvg-convert -z 2 -o "docs/manuscript/art/$figure.png" "docs/manuscript/art/$figure.svg"
+done
+```
