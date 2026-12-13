@@ -1,6 +1,13 @@
 paper:
   title: "START: A Reviewable Filesystem Pipeline for Evidence-Labeled Learning Artifacts"
   subtitle: "Typed stages, provider boundaries and publication evidence"
+  cover:
+    image: art/cover.png
+    alt: >-
+      Acquire, prepare, process, parse and render produce files described by an artifact record in the run manifest.
+
+rendering:
+  cover_height_fraction: 0.43
 
 authors:
   - name: "Daniel Ari Friedman"

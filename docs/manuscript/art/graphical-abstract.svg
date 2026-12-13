@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="1200" height="1390" viewBox="0 0 1200 1390">
+<title id="title">What can a reviewer verify?</title>
+<desc id="desc">One hypothetical item links a file to a particular run.</desc>
+<defs>
+<marker id="tip161616" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L13 7L1 13Z" fill="#161616"/></marker>
+<marker id="tipad2122" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L13 7L1 13Z" fill="#ad2122"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="1390" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M10 10H1190" stroke="#161616" stroke-width="5" fill="none"/>
+<text x="14" y="60" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="2" font-size="25" fill="#161616">GRAPHICAL ABSTRACT</text>
+<text x="1184" y="60" text-anchor="end" font-family="Arial" font-weight="700" letter-spacing="2" font-size="24" fill="#ad2122">ARTIFACT REVIEW</text>
+<text x="15" y="158" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="57" fill="#161616">What can a reviewer verify?</text>
+<text x="16" y="218" text-anchor="start" font-family="Arial" font-weight="400" letter-spacing="0" font-size="32" fill="#565656">One hypothetical item links a file to a particular run.</text>
+<path d="M12 260H1188" stroke="#161616" stroke-width="3" fill="none"/>
+<text x="57" y="350" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="32" fill="#ad2122">01</text>
+<text x="122" y="351" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="40" fill="#161616">Find the producing stage</text>
+<text x="126" y="438" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="2" font-size="26" fill="#565656">ITEM</text>
+<text x="126" y="498" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="36" fill="#161616">lesson-01</text>
+<text x="487" y="438" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="2" font-size="26" fill="#565656">STAGE</text>
+<text x="487" y="498" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="36" fill="#161616">Render</text>
+<text x="844" y="438" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="2" font-size="26" fill="#565656">FILE</text>
+<text x="844" y="498" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="36" fill="#161616">lesson.html</text>
+<text x="126" y="563" text-anchor="start" font-family="Arial" font-weight="400" letter-spacing="0" font-size="31" fill="#161616">The record ties an identifier and stage to a regular file.</text>
+<path d="M10 625H1190" stroke="#d2d2d2" stroke-width="2" fill="none"/>
+<text x="57" y="713" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="32" fill="#ad2122">02</text>
+<text x="122" y="714" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="40" fill="#161616">Compare the content digests</text>
+<text x="126" y="802" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="33" fill="#161616">Recorded</text>
+<rect x="520" y="760" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="563" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">a7</text>
+<rect x="618" y="760" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="661" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">1c</text>
+<rect x="716" y="760" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="759" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">0b</text>
+<rect x="814" y="760" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="857" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">74</text>
+<rect x="912" y="760" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="955" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">…</text>
+<rect x="1010" y="760" width="86" height="58" fill="#ad2122" stroke="none" stroke-width="2"/>
+<text x="1053" y="802" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#ffffff">3f</text>
+<text x="126" y="877" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="33" fill="#161616">Recomputed</text>
+<rect x="520" y="835" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="563" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">a7</text>
+<rect x="618" y="835" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="661" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">1c</text>
+<rect x="716" y="835" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="759" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">0b</text>
+<rect x="814" y="835" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="857" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">74</text>
+<rect x="912" y="835" width="86" height="58" fill="#f4f4f3" stroke="none" stroke-width="2"/>
+<text x="955" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#161616">…</text>
+<rect x="1010" y="835" width="86" height="58" fill="#ad2122" stroke="none" stroke-width="2"/>
+<text x="1053" y="877" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="31" fill="#ffffff">94</text>
+<text x="126" y="961" text-anchor="start" font-family="Arial" font-weight="400" letter-spacing="0" font-size="30" fill="#565656">Illustrative hashes. A changed byte requires investigation.</text>
+<path d="M10 1002H1190" stroke="#d2d2d2" stroke-width="2" fill="none"/>
+<text x="57" y="1087" text-anchor="middle" font-family="Arial" font-weight="700" letter-spacing="0" font-size="32" fill="#ad2122">03</text>
+<text x="122" y="1088" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="40" fill="#161616">Review evidence and quality</text>
+<text x="126" y="1154" text-anchor="start" font-family="Arial" font-weight="400" letter-spacing="0" font-size="31" fill="#161616">A matching hash establishes file identity. Check the provider,</text>
+<text x="126" y="1201" text-anchor="start" font-family="Arial" font-weight="400" letter-spacing="0" font-size="31" fill="#161616">evidence status and quality result before publishing.</text>
+<path d="M10 1242H1190" stroke="#161616" stroke-width="4" fill="none"/>
+<text x="16" y="1302" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="2" font-size="26" fill="#ad2122">READOUT</text>
+<text x="16" y="1364" text-anchor="start" font-family="Arial" font-weight="700" letter-spacing="0" font-size="33" fill="#161616">A successful render alone cannot verify a scientific claim.</text>
+</svg>
