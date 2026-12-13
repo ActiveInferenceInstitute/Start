@@ -204,7 +204,7 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     for key in ("evidence_status", "provider"):
                         if not frontmatter.get(key):
                             finding["warnings"].append(f"research missing {key} metadata")
-                if "translated_curriculums" in path.as_posix():
+                if relative == "data/translated_curriculums":
                     frontmatter = _frontmatter(text)
                     for key in ("language", "script", "evidence_status"):
                         if not frontmatter.get(key):
@@ -235,10 +235,16 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                             require_parity=publication,
                         )
                         finding["metrics"]["translation_quality"] = translation_quality.metrics
-                        finding["warnings"].extend(translation_quality.warnings)
+                        # Translation validation also runs the generic text checks.
+                        # Preserve their order and emit each diagnostic once per list.
+                        finding["warnings"] = list(
+                            dict.fromkeys([*finding["warnings"], *translation_quality.warnings])
+                        )
                         if not translation_quality.valid:
                             finding["valid"] = False
-                            finding["errors"].extend(translation_quality.errors)
+                            finding["errors"] = list(
+                                dict.fromkeys([*finding["errors"], *translation_quality.errors])
+                            )
                     if publication and finding["warnings"]:
                         finding["valid"] = False
                         finding["errors"].extend(finding["warnings"])
