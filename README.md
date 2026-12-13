@@ -484,3 +484,7 @@ The [repository sidecar](.aii/README.md) documents START's `aii-sidecar/v1`
 metadata. The [tracked configuration](.aii/config.yaml) records the project's
 category, maturity, ecosystem relations, key artifacts, provenance, and portable
 tasks.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
