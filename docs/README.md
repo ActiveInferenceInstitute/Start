@@ -84,3 +84,12 @@ lists every long-lived page, including the generated gate-timings document.
 - [Reference](reference/README.md)
 - [Development](development/README.md)
 - [Manuscript source and render](manuscript/README.md)
+
+## Which learning artifacts have evidence for publication?
+
+Choose a generated lesson and read the
+[evidence boundary](manuscript/03_evidence_boundary.md) for its source and provider
+metadata. Follow its status into
+[results reporting](manuscript/04_results_reporting.md). Keep the presence of a
+rendered file separate from evidence that a reviewer checked its content and
+translation.
