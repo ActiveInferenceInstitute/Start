@@ -1,5 +1,7 @@
 # START: A Reviewable Filesystem Pipeline for Evidence-Labeled Learning Artifacts
 
+**[Daniel Ari Friedman](https://orcid.org/0000-0001-6232-9096)** · Active Inference Institute
+
 This manuscript carries forward the original engineering note and records how its evidence claims can be replayed.
 
 
