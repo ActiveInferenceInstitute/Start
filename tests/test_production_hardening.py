@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -898,6 +899,58 @@ def test_output_validator_checks_json_markdown_and_publication_metadata(tmp_path
         item for item in publication_report["files"] if item["path"].endswith("spanish.md")
     )
     assert any("translation missing language" in error for error in translation["errors"])
+
+
+@pytest.mark.parametrize("publication", [False, True])
+def test_output_classification_ignores_checkout_and_audience_names(
+    tmp_path: Path, publication: bool
+) -> None:
+    reports = []
+    for name in ("checkout", "translated_curriculums_review"):
+        root = tmp_path / name
+        curricula = root / "data" / "written_curriculums"
+        for audience in ("ordinary", "translated_curriculums_team"):
+            folder = curricula / audience
+            folder.mkdir(parents=True)
+            (folder / "lesson.md").write_text("# Lesson\n\nA short example.", encoding="utf-8")
+        reports.append(validate_outputs(root, publication=publication))
+
+    assert reports[0] == reports[1]
+    assert reports[0]["summary"]["valid_count"] == 2
+    assert reports[0]["summary"]["warning_count"] == 0
+
+
+@pytest.mark.parametrize("publication", [False, True])
+def test_translation_reports_each_text_finding_once(tmp_path: Path, publication: bool) -> None:
+    source = tmp_path / "data" / "written_curriculums" / "reader"
+    target = tmp_path / "data" / "translated_curriculums" / "spanish"
+    source.mkdir(parents=True)
+    target.mkdir(parents=True)
+    (source / "complete_curriculum_1.md").write_text("# First\n# Second", encoding="utf-8")
+    path = target / "reader_curriculum_spanish_1.md"
+    path.write_text(
+        "---\nlanguage: Spanish\nscript: Latin\n---\n# Uno\n" + "Una frase. " * 9,
+        encoding="utf-8",
+    )
+
+    def translation() -> dict[str, Any]:
+        report = validate_outputs(tmp_path, publication=publication)
+        return next(
+            row for row in report["files"] if row["path"] == path.relative_to(tmp_path).as_posix()
+        )
+
+    row = translation()
+    repeated = "content may contain repetitive sentences"
+    parity = "translated heading count differs from source"
+    assert row["warnings"].count(repeated) == 1
+    assert row["errors"].count(repeated) == int(publication)
+    assert row["errors" if publication else "warnings"].count(parity) == 1
+    assert row["valid"] is not publication
+
+    path.write_text("", encoding="utf-8")
+    invalid = translation()
+    assert invalid["errors"].count("content is empty") == 1
+    assert "target language is empty" in invalid["errors"]
 
 
 def test_output_validator_checks_visualization_manifest_hashes(tmp_path: Path) -> None:

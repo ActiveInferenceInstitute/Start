@@ -72,6 +72,15 @@ The arms are the same commands the manual release workflow runs; see
 [Gate entry point](gate.md). Publication floors that only apply to a release
 stay in `.github/workflows/release-gate.yml`.
 
+Run `uv run start-validate-outputs --json --publication` to inspect individual
+findings. Translation checks apply only to Markdown under
+`data/translated_curriculums/`. A checkout or audience name containing that
+phrase has no effect. A repeated diagnostic appears once in each applicable
+list. Publication mode still promotes translation warnings to errors. When
+several source revisions exist, the validator compares headings with the
+lexicographically last matching file. Verify the actual source revision
+before treating that difference as a translation defect.
+
 The public-release gate additionally requires publication-mode content
 validation, a complete provenance review, security sign-off, and human review
 of any authorized live pilot. No local green check substitutes for those
