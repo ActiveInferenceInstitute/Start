@@ -24,7 +24,7 @@ Institute repositories without touching this project's own content. The schema i
 | Category | `research-software` |
 | Status | `active` |
 | Maturity | `released` |
-| License | `CC-BY-SA-4.0` |
+| License | `CC-BY-4.0` |
 | Default branch | `main` |
 | Homepage | https://www.activeinference.org |
 | Tags | `start`, `onboarding`, `curriculum`, `instituteos`, `python` |
