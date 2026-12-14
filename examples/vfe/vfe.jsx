@@ -56,10 +56,9 @@ THE FUNDAMENTAL RELATIONSHIP:
 
 WHY USE FREE ENERGY?
   1. Surprise is often intractable (requires marginalization)
-  2. Free Energy is always computable given Q
-  3. Minimizing F simultaneously:
-     - Minimizes Surprise (better model of observations)
-     - Makes Q closer to true posterior (better inference)
+  2. This Gaussian model permits exact evaluation of F.
+  3. With fixed data and model, minimizing over Q tightens the bound
+     on the same surprise by reducing the posterior KL divergence.
 
 IN THIS SIMULATION:
   Because we use Gaussians, we can compute both F and Surprise exactly.
@@ -120,13 +119,14 @@ const validateComputation = (computed, priorPrecision, sensoryPrecision, observa
     detail: `${computed.priorWeight.toFixed(3)} + ${computed.sensoryWeight.toFixed(3)} = ${weightsSum.toFixed(6)}`,
   });
   
-  // Check 4: Posterior mean between prior and observation
-  const muBetween = (computed.mu_q >= Math.min(priorMean, observation) - 1e-10) && 
-                    (computed.mu_q <= Math.max(priorMean, observation) + 1e-10);
+  // Tests of the analytic optimum remain valid during manual exploration.
+  const optimum = computed.optimal.mu_q;
+  const muBetween = (optimum >= Math.min(priorMean, observation) - 1e-10) &&
+                    (optimum <= Math.max(priorMean, observation) + 1e-10);
   checks.push({
-    name: 'μᵩ between μₚ and o',
+    name: 'Optimal mean between μₚ and o',
     passed: muBetween,
-    detail: `μₚ=${priorMean.toFixed(2)}, μᵩ=${computed.mu_q.toFixed(2)}, o=${observation.toFixed(2)}`,
+    detail: `μₚ=${priorMean.toFixed(2)}, optimal μ=${optimum.toFixed(2)}, o=${observation.toFixed(2)}`,
   });
   
   // Check 5: Posterior precision = sum of precisions
@@ -139,7 +139,7 @@ const validateComputation = (computed, priorPrecision, sensoryPrecision, observa
   });
   
   // Check 6: At optimal, prediction errors are precision-weighted balanced
-  const weightedPE = sensoryPrecision * computed.sensoryPE + priorPrecision * (-computed.priorPE);
+  const weightedPE = sensoryPrecision * (observation - optimum) - priorPrecision * (optimum - priorMean);
   const peBalanced = Math.abs(weightedPE) < 1e-8;
   checks.push({
     name: 'πₒ·εₒ = πₚ·εₚ (at optimal)',
@@ -147,6 +147,12 @@ const validateComputation = (computed, priorPrecision, sensoryPrecision, observa
     detail: `Balance: ${weightedPE.toFixed(6)}`,
   });
   
+  const posteriorKL = klDivergence(computed.mu_q, computed.sigma_q, optimum, computed.optimal.sigma_q);
+  checks.push({
+    name: 'Current F − Surprise = posterior KL',
+    passed: Math.abs(computed.freeEnergy - computed.surprise - posteriorKL) < 1e-8,
+    detail: `Gap = ${posteriorKL.toFixed(6)} nats`,
+  });
   return checks;
 };
 
@@ -710,7 +716,7 @@ const FvsSurpriseExplanation = ({ freeEnergy, surprise, complexity, negAccuracy,
       <div className="rounded p-3" style={{ backgroundColor: COLORS.bg }}>
         <h4 className="font-medium mb-2" style={{ color: COLORS.energy }}>What is Free Energy?</h4>
         <p style={{ color: COLORS.textMuted }}>
-          <strong>Variational Free Energy (F)</strong> is a quantity that any system can compute given:
+          <strong>Variational Free Energy (F)</strong> can be evaluated in this Gaussian example using:
         </p>
         <ul className="list-disc list-inside mt-1 space-y-1" style={{ color: COLORS.textDim }}>
           <li>Its beliefs about hidden states: <V type="posterior">Q(s)</V></li>
@@ -776,7 +782,7 @@ const FvsSurpriseExplanation = ({ freeEnergy, surprise, complexity, negAccuracy,
         </p>
         <div className="mt-2 space-y-2 font-mono text-xs">
           <div className="p-2 rounded" style={{ backgroundColor: COLORS.panel }}>
-            <div style={{ color: COLORS.textMuted }}>1. <strong>Complexity + Accuracy</strong> (tractable):</div>
+            <div style={{ color: COLORS.textMuted }}>1. <strong>Complexity − Accuracy</strong> (tractable):</div>
             <div style={{ color: COLORS.text }}>
               F = <V type="prior">D<Sub>KL</Sub>[Q||P(s)]</V> + <V type="sensory">E<Sub>Q</Sub>[−log P(o|s)]</V>
             </div>
