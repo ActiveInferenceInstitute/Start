@@ -57,7 +57,7 @@ artifacts:
   kind: code
   description: Repository validation and maintenance scripts.
 provenance:
-  license: CC-BY-SA-4.0
+  license: CC-BY-4.0
   citation:
     zenodo: https://zenodo.org/badge/latestdoi/903921695
     text: Active Inference Institute — Start.
