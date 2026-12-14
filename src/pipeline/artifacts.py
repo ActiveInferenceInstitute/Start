@@ -17,6 +17,16 @@ from typing import Any
 from src.common.io import write_text
 
 
+def has_visualization_lists(payload: object) -> bool:
+    """Check container types before inventory and validation iterate manifest records."""
+
+    return (
+        isinstance(payload, dict)
+        and isinstance(payload.get("inputs"), list)
+        and isinstance(payload.get("artifacts"), list)
+    )
+
+
 def utc_now() -> str:
     """Return an ISO-8601 UTC timestamp."""
 

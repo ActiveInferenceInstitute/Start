@@ -86,6 +86,10 @@ Lock file for dependency versions managed by uv.
   CI ratchet; fails on unprovenanced artifacts not recorded in the baseline
 - `uv run start-audit-artifacts --check --fail-on-unprovenanced`:
   release gate; fails on any unprovenanced artifact
+- `uv run start-review-artifacts --json` joins publication findings and inventory
+  hashes for [read-only review](docs/development/operations.md#artifact-review).
+  Keep the report outside generated data. Obtain a separate explicit keep list
+  for any curation and run the strict publication checks independently.
 - `uv run start-curate-artifacts`: plan-first curation with a reviewed allow-list
 - `uv run start-regenerate-offline`: deterministic synthetic fixture generation
 - `uv run start-run-history`: filesystem run-history inspection and pruning
