@@ -175,3 +175,36 @@ def test_non_object_research_is_an_invalid_row(tmp_path: Path) -> None:
     report = review_artifacts(tmp_path)
     row = next(row for row in report["artifacts"] if row["path"].endswith("untyped.json"))
     assert row["publication"] == "invalid"
+
+
+@pytest.mark.parametrize("filename", ["languages.yaml", "languages.md"])
+def test_requested_checkout_supplies_translation_config(tmp_path: Path, monkeypatch, filename):
+    from scripts.review_artifacts import review_artifacts
+
+    monkeypatch.setenv("START_REPO_ROOT", str(tmp_path / "unrelated"))
+    config = tmp_path / "data" / "config" / filename
+    config.parent.mkdir(parents=True)
+    doc = tmp_path / "data" / "translated_curriculums" / "reader" / "demo.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("---\nlanguage: Spanish\nscript: Latin\nevidence_status: test\n---\nTexto.\n")
+    for mapping in ("Latin", "Other"):
+        yaml = f"target_languages: [Spanish]\nscript_mappings:\n  Spanish: {mapping}\n"
+        config.write_text(yaml if filename.endswith("yaml") else f"---\n{yaml}---\n")
+        review = review_artifacts(tmp_path)
+        notices = review["artifacts"][0]["warnings"]
+        assert any("configured mapping" in msg for msg in notices) == (mapping != "Latin")
+        assert (
+            review["configuration"][f"data/config/{filename}"]
+            == hashlib.sha256(config.read_bytes()).hexdigest()
+        )
+
+
+def test_review_refuses_symlinked_configuration(tmp_path: Path) -> None:
+    from scripts.review_artifacts import review_artifacts
+
+    _fixture(tmp_path)
+    directory = tmp_path / "data" / "config"
+    directory.mkdir()
+    (directory / "languages.yaml").symlink_to(tmp_path / "absent")
+    with pytest.raises(ValueError, match="symlink language"):
+        review_artifacts(tmp_path)

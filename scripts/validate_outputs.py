@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from src.config.languages import get_script_mapping
+from src.config.languages import get_script_mapping, load_languages_config
 from src.pipeline import validate_generated_text, validate_translation
 from src.pipeline.artifacts import has_visualization_lists, sha256_file
 
@@ -227,7 +227,8 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     script = frontmatter.get("script")
                     if language and script:
                         try:
-                            expected_script = get_script_mapping(language)
+                            config = load_languages_config(directory=root / "data" / "config")
+                            expected_script = get_script_mapping(language, config)
                         except (OSError, ValueError, KeyError):
                             expected_script = script
                         if script != expected_script:

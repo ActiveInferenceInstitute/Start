@@ -14,6 +14,7 @@ from typing import Any
 
 from scripts.audit_artifacts import DEFAULT_ROOTS, audit_artifacts
 from scripts.validate_outputs import ROOTS, validate_outputs
+from src.pipeline.artifacts import sha256_file
 
 
 def _index(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -81,19 +82,31 @@ def combine_reports(audit: dict[str, Any], validation: dict[str, Any]) -> dict[s
     }
 
 
+def _language_sources(root: Path) -> dict[str, str]:
+    sources = {}
+    for relative in ("data/config/languages.yaml", "data/config/languages.md"):
+        path = root / relative
+        if path.is_symlink():
+            raise ValueError(f"Refusing symlink language source {relative}")
+        if path.is_file():
+            sources[relative] = sha256_file(path)
+    return sources
+
+
 def review_artifacts(root: Path) -> dict[str, Any]:
     """Require matching inventories before and after publication validation."""
     root = root.expanduser().resolve()
-    for subtree in ("data", *DEFAULT_ROOTS):
+    for subtree in ("data", "data/config", *DEFAULT_ROOTS):
         if (root / subtree).is_symlink():
             raise ValueError(f"Refusing symlink root {subtree}")
+    configuration = _language_sources(root)
     first = audit_artifacts(root)
     if first["errors"]:
         raise ValueError("Inventory failed: " + ", ".join(first["errors"]))
     validation = validate_outputs(root, publication=True)
-    if audit_artifacts(root) != first:
+    if audit_artifacts(root) != first or _language_sources(root) != configuration:
         raise ValueError("Inventory changed during validation. Retry on a stable checkout.")
-    return combine_reports(first, validation)
+    return {**combine_reports(first, validation), "configuration": configuration}
 
 
 def main(argv: list[str] | None = None) -> int:

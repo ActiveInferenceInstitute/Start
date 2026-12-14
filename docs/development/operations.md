@@ -67,6 +67,12 @@ uv run start-review-artifacts --json | jq '.summary'
 uv run start-review-artifacts --json | jq '.artifacts[] | select(.publication == "invalid")'
 ```
 
+With an installed wheel, pass `--root` and the checkout to examine. The
+review reads language settings from its `data/config` directory. The
+`configuration` field records hashes of present YAML and Markdown language
+files. An empty mapping means neither file was found. Treat the script mapping
+as unverified if its configuration is missing.
+
 Each row in the version 1.0 `artifact_review` report identifies one relative
 path and SHA-256. The `summary.by_review` counts partition the inventory.
 Read the first applicable category in this order.

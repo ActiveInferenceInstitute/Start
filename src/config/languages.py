@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from src.common.config import load_config
 from src.config.schemas import validate_languages_config
 
 
-def load_languages_config() -> Dict[str, Any]:
+def load_languages_config(*, directory: Path | None = None) -> Dict[str, Any]:
     """Load languages configuration from data/config/languages.yaml or .md.
 
     Returns:
         Dictionary containing the languages configuration
     """
-    config = load_config("languages")
+    config = load_config("languages", directory=directory)
     validate_languages_config(config)
     return config
 
