@@ -64,33 +64,22 @@ The component can be used in a React project by importing `vfe.jsx`.
 
 ## GIF Generation
 
-Automated GIF generation captures interactive demonstrations of the visualization.
+Run the [capture checks](../AGENTS.md#capture-checks) in this directory.
+They check actual frame encoding and independently compare the displayed
+energy with the calculation expected after moving a slider.
 
-### Prerequisites
-
-1. Install dependencies:
-```bash
+```sh
 npm ci
-```
-
-2. Install Playwright browsers:
-```bash
-npx playwright install
-```
-
-3. Build the HTML file (if not already built):
-```bash
 npm run build
-```
-
-### Generating GIFs
-
-Run the capture script:
-```bash
+npm run test:capture
+npx playwright install chromium
+npm run test:browser
 npm run capture-gifs
 ```
 
-This will generate animated GIFs in the `gifs/` directory:
+To capture only the walkthrough, run `npm run capture-gifs -- full-demo`.
+
+The complete run writes the following files under `gifs/`.
 - `slider-demo.gif` - Demonstrates slider movements and parameter changes
 - `sections-demo.gif` - Shows expanding/collapsing sections
 - `manual-mode-demo.gif` - Manual mode interaction and suboptimal belief exploration

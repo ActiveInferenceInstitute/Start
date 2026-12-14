@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node build-vfe.js",
-    "capture-gifs": "node capture-gifs.js"
+    "capture-gifs": "node capture-gifs.js",
+    "test:capture": "node --test ../capture.test.mjs",
+    "test:browser": "node --test ../capture.browser.test.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",
@@ -19,7 +21,9 @@
     "canvas": "^3.2.3"
   },
   "overrides": {
-    "tar": "8.0.2"
+    "gifencoder": {
+      "canvas": "$canvas"
+    }
   },
   "engines": {
     "node": ">=22"
