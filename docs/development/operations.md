@@ -56,6 +56,54 @@ START_LOG_FORMAT=json uv run start-curriculum \
 Logs redact common API-key and bearer-token forms. Prompts and provider error
 body text are not used as exception messages.
 
+## Artifact review
+
+Use a stable checkout to examine publication findings alongside the artifact
+inventory. Save any redirected output outside the data directories.
+
+```bash
+uv run start-review-artifacts
+uv run start-review-artifacts --json | jq '.summary'
+uv run start-review-artifacts --json | jq '.artifacts[] | select(.publication == "invalid")'
+```
+
+With an installed wheel, pass `--root` and the checkout to examine. The
+review reads language settings from its `data/config` directory. The
+`configuration` field records hashes of present YAML and Markdown language
+files. An empty mapping means neither file was found. Both the declared script and
+the characters in the translation use the same configuration. Missing or
+malformed language settings produce a warning on translated Markdown.
+
+Each row in the version 1.0 `artifact_review` report identifies one relative
+path and SHA-256. The `summary.by_review` counts partition the inventory.
+Read the first applicable category in this order.
+
+| Category | What to check |
+| --- | --- |
+| `invalid` | Read the publication errors and check the actual source revision. |
+| `unassessed` | The inventory covers a path outside publication validation, such as `data/entity_research`. Establish how to validate the output. |
+| `warning` | Read the diagnostics even when the structural checks pass. |
+| `duplicate` | Compare the purposes of files with the same digest before making a decision. |
+| `missing_provenance` | Recover the producer and its inputs from authentic records or review retention. |
+| `other` | Review the scientific content and evidence independently. |
+
+A row can be invalid, lack provenance and duplicate another file at the same
+time. The row keeps its `errors`, `warnings`, `has_provenance` and
+`duplicate_group` regardless of its category. A repeated digest identifies
+duplicate content. The provenance flag records markers recognized by the audit.
+Reviewers must still verify their origin and relevance. The separate counts
+for missing provenance, warnings and duplicate groups can overlap.
+
+The command writes only to standard output and standard error. A successful
+exit means the report was generated. Empty or inconsistent inventories, audit
+errors and detectable changes between the two inventory passes stop the
+review. These checks do not lock files. Recheck hashes if the checkout moves.
+
+Use an explicit reviewed list of paths, or an object containing exactly one
+of `keep` or `retained`, for curation. An explicit empty list retains nothing.
+Diagnostic reports cannot serve as that decision. The publication checks and
+human review below still apply.
+
 ## Release evidence sequence
 
 Run the following in order and preserve the outputs for review:

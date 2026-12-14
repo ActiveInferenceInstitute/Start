@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from src.common.io import ensure_parent_dir, write_text
-from src.pipeline.artifacts import sha256_file
+from src.pipeline.artifacts import has_visualization_lists, sha256_file
 
 DEFAULT_ROOTS = (
     "data/audience_research",
@@ -88,6 +88,8 @@ def audit_artifacts(root: Path) -> dict[str, Any]:
     if visual_manifest.is_file() and not visual_manifest.is_symlink():
         try:
             payload = json.loads(visual_manifest.read_text(encoding="utf-8"))
+            if not has_visualization_lists(payload):
+                raise TypeError("visualization manifest requires input and artifact lists")
             visual_manifest_paths = {
                 (Path("data/visualizations") / str(record["path"])).as_posix()
                 for record in payload.get("artifacts", [])

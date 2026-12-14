@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 from typing import Any
 
-from src.config.languages import get_script_mapping
+from src.config.languages import get_script_mapping, load_languages_config
 from src.pipeline import validate_generated_text, validate_translation
-from src.pipeline.artifacts import sha256_file
+from src.pipeline.artifacts import has_visualization_lists, sha256_file
 
 ROOTS = (
     "data/audience_research",
@@ -114,6 +114,13 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 if path.name == "visualization_manifest.json":
+                    if not has_visualization_lists(payload):
+                        finding["valid"] = False
+                        finding["errors"].append(
+                            "visualization manifest requires input and artifact lists"
+                        )
+                        files.append(finding)
+                        continue
                     if payload.get("schema_version") != "1.0":
                         finding["valid"] = False
                         finding["errors"].append(
@@ -159,7 +166,14 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 metadata = _metadata(payload)
-                if any(relative_path.startswith(root) for root in RESEARCH_ROOTS):
+                research = relative in RESEARCH_ROOTS
+                curriculum = path.name.startswith("complete_curriculum_")
+                if (research or curriculum) and not isinstance(payload, dict):
+                    finding["valid"] = False
+                    finding["errors"].append("research or curriculum JSON must be an object")
+                    files.append(finding)
+                    continue
+                if research:
                     research_text = "\n\n".join(
                         str(payload.get(key, ""))
                         for key in ("research_data", "domain_analysis", "curriculum_content")
@@ -178,7 +192,7 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                         finding["warnings"].append(
                             "research output has no citation marker or source URL"
                         )
-                if path.name.startswith("complete_curriculum_"):
+                if curriculum:
                     if not isinstance(payload.get("sections"), dict) or not payload["sections"]:
                         finding["valid"] = False
                         finding["errors"].append("curriculum JSON has no sections")
@@ -211,12 +225,13 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                             finding["warnings"].append(f"translation missing {key} metadata")
                     language = frontmatter.get("language")
                     script = frontmatter.get("script")
-                    if language and script:
-                        try:
-                            expected_script = get_script_mapping(language)
-                        except (OSError, ValueError, KeyError):
-                            expected_script = script
-                        if script != expected_script:
+                    try:
+                        config = load_languages_config(directory=root / "data" / "config")
+                    except (OSError, ValueError, KeyError):
+                        config = {}
+                        finding["warnings"].append("translation language configuration unavailable")
+                    if language and script and config:
+                        if script != get_script_mapping(language, config):
                             finding["warnings"].append(
                                 "translation script does not match configured mapping for "
                                 f"{language}"
@@ -233,6 +248,7 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                             text,
                             language or "",
                             require_parity=publication,
+                            language_config=config,
                         )
                         finding["metrics"]["translation_quality"] = translation_quality.metrics
                         # Translation validation also runs the generic text checks.

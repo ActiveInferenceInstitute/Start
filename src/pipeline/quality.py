@@ -94,6 +94,7 @@ def validate_translation(
     target_language: str,
     *,
     require_parity: bool = False,
+    language_config: dict[str, Any] | None = None,
 ) -> QualityReport:
     """Check translation completeness and structural parity."""
 
@@ -105,7 +106,7 @@ def validate_translation(
     report.metrics["source_heading_count"] = len(source_headings)
     report.metrics["translated_heading_count"] = len(translated_headings)
     try:
-        expected_script = get_script_mapping(target_language)
+        expected_script = get_script_mapping(target_language, language_config)
     except (OSError, ValueError, KeyError):
         expected_script = target_language
     report.metrics["expected_script"] = expected_script

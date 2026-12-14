@@ -8,8 +8,8 @@ Technical documentation for configuration system functions.
 
 ### Functions
 
-#### `load_languages_config() -> Dict[str, Any]`
-Loads languages configuration from `data/config/languages.yaml`.
+#### `load_languages_config(*, directory: Path | None = None) -> Dict[str, Any]`
+Loads the language definitions from YAML or Markdown. Pass a directory when reviewing a separate checkout.
 
 **Returns**: Dictionary containing languages configuration
 

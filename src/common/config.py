@@ -27,7 +27,7 @@ def config_dir() -> Path:
     return data_root() / "config"
 
 
-def load_yaml_config(name: str) -> Dict[str, Any]:
+def load_yaml_config(name: str, *, directory: Path | None = None) -> Dict[str, Any]:
     """Load a YAML configuration file from data/config/{name}.yaml.
 
     Args:
@@ -41,7 +41,7 @@ def load_yaml_config(name: str) -> Dict[str, Any]:
         yaml.YAMLError: If the YAML is invalid
     """
     name = _config_name(name)
-    config_path = config_dir() / f"{name}.yaml"
+    config_path = (directory or config_dir()) / f"{name}.yaml"
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
 
@@ -54,7 +54,7 @@ def load_yaml_config(name: str) -> Dict[str, Any]:
     return data
 
 
-def load_markdown_config(name: str) -> Dict[str, Any]:
+def load_markdown_config(name: str, *, directory: Path | None = None) -> Dict[str, Any]:
     """Load a Markdown configuration file from data/config/{name}.md.
 
     Expects YAML frontmatter between --- delimiters at the start of the file.
@@ -70,7 +70,7 @@ def load_markdown_config(name: str) -> Dict[str, Any]:
         ValueError: If no valid YAML frontmatter is found
     """
     name = _config_name(name)
-    config_path = config_dir() / f"{name}.md"
+    config_path = (directory or config_dir()) / f"{name}.md"
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
 
@@ -129,11 +129,14 @@ def validate_config_data(data: Dict[str, Any], name: str) -> Dict[str, Any]:
     return data
 
 
-def load_config(name: str, prefer_yaml: bool = True, validate: bool = True) -> Dict[str, Any]:
+def load_config(
+    name: str, prefer_yaml: bool = True, validate: bool = True, *, directory: Path | None = None
+) -> Dict[str, Any]:
     """Load configuration, trying YAML first, then Markdown fallback.
 
     Args:
         name: Name of the config file (without extension)
+        directory: Explicit read-only configuration directory for another checkout
         prefer_yaml: If True, try YAML first, then Markdown. If False, reverse order.
         validate: If True, validate the loaded configuration
 
@@ -152,7 +155,7 @@ def load_config(name: str, prefer_yaml: bool = True, validate: bool = True) -> D
     last_error = None
     for loader in loaders:
         try:
-            config_data = loader(name)
+            config_data = loader(name, directory=directory)
             if validate:
                 config_data = validate_config_data(config_data, name)
             return config_data
@@ -165,7 +168,7 @@ def load_config(name: str, prefer_yaml: bool = True, validate: bool = True) -> D
             raise ValueError(f"Failed to load configuration '{name}': {e}") from e
 
     # If we get here, no configuration could be loaded
-    config_path = config_dir()
+    config_path = directory or config_dir()
     if isinstance(last_error, FileNotFoundError):
         raise FileNotFoundError(
             f"No config file found for '{name}' in {config_path} "

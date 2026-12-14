@@ -192,7 +192,7 @@ Returns path to configuration directory.
 
 **Returns**: `data_root() / "config"`
 
-#### `load_yaml_config(name: str) -> Dict[str, Any]`
+#### `load_yaml_config(name: str, *, directory: Path | None = None) -> Dict[str, Any]`
 Loads YAML configuration file.
 
 **Parameters**:
@@ -202,7 +202,7 @@ Loads YAML configuration file.
 
 **Raises**: `FileNotFoundError`, `yaml.YAMLError`
 
-#### `load_markdown_config(name: str) -> Dict[str, Any]`
+#### `load_markdown_config(name: str, *, directory: Path | None = None) -> Dict[str, Any]`
 Loads Markdown configuration file with YAML frontmatter.
 
 **Parameters**:
@@ -223,7 +223,7 @@ Validates configuration data structure.
 
 **Raises**: `ValueError` if validation fails
 
-#### `load_config(name: str, prefer_yaml: bool = True, validate: bool = True) -> Dict[str, Any]`
+#### `load_config(name: str, prefer_yaml: bool = True, validate: bool = True, *, directory: Path | None = None) -> Dict[str, Any]`
 Loads configuration, trying YAML first, then Markdown.
 
 **Parameters**:
