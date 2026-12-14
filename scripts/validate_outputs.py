@@ -10,7 +10,7 @@ from typing import Any
 
 from src.config.languages import get_script_mapping
 from src.pipeline import validate_generated_text, validate_translation
-from src.pipeline.artifacts import sha256_file
+from src.pipeline.artifacts import has_visualization_lists, sha256_file
 
 ROOTS = (
     "data/audience_research",
@@ -114,6 +114,13 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 if path.name == "visualization_manifest.json":
+                    if not has_visualization_lists(payload):
+                        finding["valid"] = False
+                        finding["errors"].append(
+                            "visualization manifest requires input and artifact lists"
+                        )
+                        files.append(finding)
+                        continue
                     if payload.get("schema_version") != "1.0":
                         finding["valid"] = False
                         finding["errors"].append(
@@ -159,7 +166,14 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 metadata = _metadata(payload)
-                if any(relative_path.startswith(root) for root in RESEARCH_ROOTS):
+                research = relative in RESEARCH_ROOTS
+                curriculum = path.name.startswith("complete_curriculum_")
+                if (research or curriculum) and not isinstance(payload, dict):
+                    finding["valid"] = False
+                    finding["errors"].append("research or curriculum JSON must be an object")
+                    files.append(finding)
+                    continue
+                if research:
                     research_text = "\n\n".join(
                         str(payload.get(key, ""))
                         for key in ("research_data", "domain_analysis", "curriculum_content")
@@ -178,7 +192,7 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                         finding["warnings"].append(
                             "research output has no citation marker or source URL"
                         )
-                if path.name.startswith("complete_curriculum_"):
+                if curriculum:
                     if not isinstance(payload.get("sections"), dict) or not payload["sections"]:
                         finding["valid"] = False
                         finding["errors"].append("curriculum JSON has no sections")

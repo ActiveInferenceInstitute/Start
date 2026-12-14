@@ -347,7 +347,12 @@ uv run start-gate full     # full suite with the coverage floor
 uv run start-curriculum --help
 uv run start-clone --help
 uv run start-validate-outputs --check
+uv run start-review-artifacts
 ```
+
+For [publication review](docs/development/operations.md#artifact-review), the
+last command counts each artifact once. Use `--json` to retain the complete
+set of overlapping findings, including missing provenance and duplicates.
 
 ## 🧪 **Development & Testing**
 

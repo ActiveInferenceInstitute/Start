@@ -17,13 +17,23 @@ from src.common.io import ensure_directory, path_within, write_json
 from src.pipeline.artifacts import sha256_file
 
 
+def _unique_review_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("review manifest contains duplicate fields in keep instructions")
+    return fields
+
+
 def _load_keep(path: Path) -> set[str]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_review_fields)
     values: Any
     if isinstance(payload, list):
         values = payload
     elif isinstance(payload, dict):
-        values = payload.get("keep", payload.get("retained", []))
+        keys = {"keep", "retained"}.intersection(payload)
+        if len(keys) != 1:
+            raise ValueError("review manifest requires exactly one keep or retained list")
+        values = payload[keys.pop()]
     else:
         raise ValueError("review manifest must be a JSON list or an object with a keep list")
     if not isinstance(values, list) or any(not isinstance(value, str) for value in values):

@@ -47,6 +47,7 @@ Technical documentation for test files and their coverage.
 - `test_run_script_integration.py`: Run script integration
 - `test_core_hardening.py`: Configuration, provider, pipeline, and transactional behavior
 - `test_production_hardening.py`: Production-focused hardening coverage
+- `test_artifact_review.py` covers report integrity, changing inputs, duplicate content and the boundary between evidence and curation.
 - `test_release_edge_matrix.py`: Release edge-case matrix
 - `test_redteam_sweep.py`: Red-team sweep coverage
 - `test_contract_edge_cases.py`: Contract edge cases
