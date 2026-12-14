@@ -17,11 +17,12 @@ React/JSX component file demonstrating Expected Free Energy action selection in 
 - Real-time EFE computation and visualization
 
 **Framework**: React with JSX
-**Dependencies**: 
-- React 18.2.0
-- ReactDOM 18.2.0
-- lucide-react 0.294.0 (for icons)
-- Tailwind CSS (via CDN in compiled version)
+Use Node.js 22 or newer. Run `npm ci` in this directory with the committed
+[lockfile](package-lock.json) to install React, ReactDOM and Lucide icons.
+After changing dependencies, run `npm run build` and commit the rebuilt
+HTML with the lockfile. Run `uv run start-gate docs` from the repository
+root to check the embedded Lucide version. The page loads Tailwind CSS
+from a CDN and needs network access for full styling.
 
 **Key Components**:
 - `EFEDashboard` - Main component with state management
@@ -76,10 +77,8 @@ Automated GIF generation script using Playwright.
 
 **Purpose**: Captures interactive demonstrations of the EFE visualization as animated GIFs by automating browser interactions.
 
-**Dependencies**:
-- Playwright 1.40.0 (browser automation)
-- gifencoder 2.0.1 (GIF encoding)
-- canvas 2.11.2 (image processing)
+Capture uses Playwright, gifencoder and canvas from the same lockfile.
+Run `npm ls playwright gifencoder canvas` to inspect installed versions.
 
 **Process**:
 1. Launches headless Chromium browser via Playwright
