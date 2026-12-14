@@ -14819,7 +14819,7 @@
         color: contextColor = "currentColor",
         className: contextClass = ""
       } = useLucideContext() ?? {};
-      const hasAccessibleProp = Boolean(children) || hasA11yProp(rest);
+      const hasAccessibleProp = hasA11yProp(rest);
       const [name, svgAttributes, builtIconNode = []] = buildLucideIconForReact(icon, {
         color: color ?? contextColor,
         width: width ?? size ?? contextSize,
@@ -16465,7 +16465,7 @@ react-dom/cjs/react-dom-client.production.js:
 
 lucide-react/dist/esm/Icon.mjs:
   (**
-   * @license lucide-react v1.84.0 - ISC
+   * @license lucide-react v1.88.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
