@@ -190,7 +190,8 @@ def validate_compiled_examples() -> list[str]:
     The compiled files are the published artifact, so a dependency bump that stops
     short of a rebuild leaves a page running an older icon library than the lockfile
     claims. The version esbuild copies into each bundle's ``@license`` banner is
-    checked against ``package-lock.json`` without running node.
+    checked against ``package-lock.json`` without running Node. Capture uses the
+    direct native Canvas installation even when loaded through gifencoder.
     """
 
     failures: list[str] = []
@@ -204,7 +205,15 @@ def validate_compiled_examples() -> list[str]:
             failures.append(f"{compiled}: missing; run npm ci && npm run build")
             continue
         locked = json.loads((ROOT / lockfile).read_text(encoding="utf-8"))
-        version = locked.get("packages", {}).get("node_modules/lucide-react", {}).get("version")
+        packages = locked.get("packages", {})
+        canvas = [
+            path
+            for path in packages
+            if path.endswith("/node_modules/canvas") or path == "node_modules/canvas"
+        ]
+        if "node_modules/gifencoder" in packages and canvas != ["node_modules/canvas"]:
+            failures.append(f"{lockfile}: capture needs exactly one top-level Canvas installation")
+        version = packages.get("node_modules/lucide-react", {}).get("version")
         embedded = sorted(
             set(LUCIDE_LICENSE_VERSION.findall((ROOT / compiled).read_text(encoding="utf-8")))
         )

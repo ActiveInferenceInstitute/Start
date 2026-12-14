@@ -1,118 +1,60 @@
-# Examples Technical Reference
+# Checking the free energy demonstrations
 
-## Overview
+Each directory owns its mathematical model, React view, build script, capture
+scenarios and locked dependencies. Share the [capture utilities](capture.mjs)
+across both dashboards. Keep the equations, observation models and units in
+their own modules.
 
-Technical documentation for example files and demonstrations in the START project.
+| Question | Module | Quantity |
+| --- | --- | --- |
+| Which action should an agent take? | [Gridworld model](efe/model.js) | Expected free energy in bits, with a perfectly observed outcome after acting |
+| How well does a belief approximate a posterior? | [Gaussian model](vfe/model.js) | Variational free energy in nats, with the observation and model fixed during manual exploration |
 
-## Verifying the numerical examples
+Run the numerical checks from the repository root with Node alone.
 
-Run `node --test examples/efe/model.test.js examples/vfe/model.test.js`
-from the repository root. The examples use separate model modules. The
-gridworld computes one-step expected free energy in bits, while Gaussian
-perception computes variational free energy in nats. To change a model,
-update its regression cases and rebuild the corresponding browser bundle.
+```sh
+node --test examples/efe/model.test.js examples/vfe/model.test.js
+```
 
-## Directory Structure
+## Rebuilding a page
 
-Examples are organized in subfolders, each containing:
-- `README.md` - Overview and usage instructions
-- `AGENTS.md` - Technical reference for that example
-- Source files and build configuration
-- Documentation
+Follow the pinned Node version in each example's `.nvmrc`. The
+[gridworld build](efe/BUILD.md) and [perception build](vfe/BUILD.md) use
+separate lockfiles. React, ReactDOM and Lucide are bundled with esbuild.
+The page still loads Tailwind CSS from its CDN. The lockfile and the
+embedded Lucide license banner must agree. Check from the repository root
+with `uv run start-gate docs`.
 
-## Available Examples
+## Capture checks
 
-### Variational Free Energy (VFE)
+Run these commands inside each example directory. Native image encoding needs
+the Canvas binary. An install with lifecycle scripts disabled supports the
+HTML build only. Use a normal clean install for capture.
 
-**Location**: [`vfe/`](vfe/)
+```sh
+npm ci
+npm ls canvas gifencoder
+npm run build
+npm run test:capture
+npx playwright install chromium
+npm run test:browser
+npm run capture-gifs -- full-demo
+```
 
-**Type**: React/JSX interactive visualization
-
-**Purpose**: Interactive demonstration of Variational Free Energy mathematical framework for perception simulation.
-
-**Key Files**:
-- `vfe.jsx` - Main React component (1180 lines)
-- `vfe-compiled.html` - Standalone compiled version (16287 lines)
-- `build-vfe.js` - Build script using esbuild
-- `vfe-entry.jsx` - Build entry point
-
-**Dependencies**:
-- React 18.2.0
-- ReactDOM 18.2.0
-- lucide-react 0.294.0
-- esbuild (build tool)
-- Tailwind CSS (via CDN in compiled version)
-
-**Build Process**:
-1. `vfe-entry.jsx` imports component and exposes React/ReactDOM globally
-2. `build-vfe.js` uses esbuild to bundle everything
-3. Bundled code is injected into HTML template with Tailwind CSS
-4. Output: `vfe-compiled.html` (standalone, no dependencies)
-
-**Mathematical Components**:
-- Gaussian PDF calculations
-- KL divergence computations
-- Bayesian posterior inference
-- Free Energy and Surprise calculations
-- Validation checks
-
-**Visualizations**:
-- Probability distribution plots (SVG)
-- Free Energy landscape
-- Complexity vs Accuracy trade-off
-- Energy component bars
-- Dynamic equation displays
-
-**See**: [`vfe/AGENTS.md`](vfe/AGENTS.md) for detailed technical reference.
-
-### Expected Free Energy (EFE)
-
-**Location**: [`efe/`](efe/)
-
-**Type**: React/JSX interactive visualization
-
-**Purpose**: Interactive demonstration of Expected Free Energy mathematical framework for action selection in a gridworld environment.
-
-**Key Files**:
-- `efe.jsx` - Main React component
-- `efe-compiled.html` - Standalone compiled version
-- `build-efe.js` - Build script using esbuild
-- `efe-entry.jsx` - Build entry point
-
-**Dependencies**:
-- React 18.2.0
-- ReactDOM 18.2.0
-- lucide-react 0.294.0
-- esbuild (build tool)
-- Tailwind CSS (via CDN in compiled version)
-
-**Build Process**:
-1. `efe-entry.jsx` imports component and exposes React/ReactDOM globally
-2. `build-efe.js` uses esbuild to bundle everything
-3. Bundled code is injected into HTML template with Tailwind CSS
-4. Output: `efe-compiled.html` (standalone, no dependencies)
-
-**Mathematical Components**:
-- Entropy calculations
-- KL divergence computations
-- Pragmatic value (preference alignment)
-- Epistemic value (information gain)
-- EFE computation for actions
-
-**Visualizations**:
-- Gridworld display with color-coded tiles
-- Preference distribution plots
-- Action evaluation panel with EFE breakdowns
-- Uncertainty heatmap
-- Belief distribution displays
-
-**See**: [`efe/AGENTS.md`](efe/AGENTS.md) for detailed technical reference.
-
-## Cross-References
-
-- [README.md](README.md) - Examples overview
-- [vfe/README.md](vfe/README.md) - VFE example overview
-- [vfe/AGENTS.md](vfe/AGENTS.md) - VFE technical reference
-- [efe/README.md](efe/README.md) - EFE example overview
-- [efe/AGENTS.md](efe/AGENTS.md) - EFE technical reference
-- [../README.md](../README.md) - Main project README
+- The [encoder check](capture.test.mjs) exercises the native modules from
+  the current directory, frame timing, a missing output directory and a failed
+  frame. The writer stages the animation beside the destination, so a decoding
+  error leaves a prior successful GIF intact.
+- The [browser check](capture.browser.test.mjs) uses the same slider helper as
+  production. A direct assignment to the element's value can leave the React
+  calculation unchanged. Check the displayed quantity against an independent
+  calculation and compare the screenshots.
+- The npm override on gifencoder refers to the direct Canvas requirement via
+  `$canvas`. Check the installed tree as well as the lock after an update.
+  A previous nested copy can survive a lockfile refresh. If the encoder gains
+  native support for the chosen Canvas range, reevaluate whether the override
+  is still necessary.
+- The capture commands use Playwright's full Chromium channel in headless mode.
+  Omit scenario names to run all demonstrations. To review a targeted change,
+  supply the scenario names listed in [EFE](efe/README.md#gif-generation) or
+  [VFE](vfe/README.md#gif-generation) without the `.gif` suffix.

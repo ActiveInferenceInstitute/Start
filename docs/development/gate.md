@@ -40,7 +40,10 @@ pages, and rejects retired paths and prohibited authored terminology. It also
 checks that the committed `examples/efe/efe-compiled.html` and
 `examples/vfe/vfe-compiled.html` embed the `lucide-react` version their
 `package-lock.json` pins, so a dependency bump that was never rebuilt fails the
-arm instead of shipping a stale page. There is no separate Markdown link
+arm instead of shipping a stale page. For examples using gifencoder the
+same check rejects missing or duplicate native Canvas installations in the
+lock. Run the [capture checks](https://github.com/ActiveInferenceInstitute/Start/blob/main/examples/AGENTS.md#capture-checks)
+separately to test native encoding and the displayed mathematics in Chromium. There is no separate Markdown link
 checker in this repository.
 
 ## Default arm and test selection

@@ -1,102 +1,24 @@
-# Examples
+# Explore expected and variational free energy
 
-Example files and demonstrations for the START project.
+The examples answer different questions. The gridworld compares possible
+actions before their outcomes are known. The perception example evaluates
+a belief after observing a value.
 
-## Overview
+| Demonstration | Try this | What to look for |
+| --- | --- | --- |
+| [Expected free energy](efe/README.md) | Move the temperature preference mean while keeping the grid unexplored. | The preference cost changes. The information gain stays fixed for a uniform prediction under perfect observation. The score is in bits. |
+| [Variational free energy](vfe/README.md) | Open Manual Exploration, override the optimum and move the posterior mean. | Surprise stays fixed. The gap above surprise is the divergence from the exact posterior. The score is in nats. |
 
-This directory contains example implementations demonstrating various concepts, visualizations, and usage patterns. Each example is organized in its own subfolder for clarity and maintainability.
+Open [the EFE page](efe/efe-compiled.html) or [the VFE page](vfe/vfe-compiled.html)
+in a browser from a local checkout. Full styling requires the Tailwind CDN.
+For reproducible builds, mathematical checks and generating GIFs, follow
+the [technical guide](AGENTS.md).
 
-## Structure
+## Adding an example
 
-```
-examples/
-  ├── README.md          # This file - general examples overview
-  ├── AGENTS.md          # Technical reference for examples
-  ├── vfe/               # Variational Free Energy perception simulation
-  │   ├── README.md      # VFE-specific documentation
-  │   ├── AGENTS.md      # VFE technical reference
-  │   ├── BUILD.md       # Build instructions
-  │   ├── vfe.jsx        # React component source
-  │   ├── vfe-entry.jsx  # Build entry point
-  │   ├── vfe-compiled.html  # Compiled standalone HTML
-  │   ├── build-vfe.js   # Build script
-  │   ├── package.json   # Node.js dependencies
-  │   └── node_modules/  # Dependencies
-  └── efe/               # Expected Free Energy gridworld action selection
-      ├── README.md      # EFE-specific documentation
-      ├── AGENTS.md      # EFE technical reference
-      ├── BUILD.md       # Build instructions
-      ├── efe.jsx        # React component source
-      ├── efe-entry.jsx  # Build entry point
-      ├── efe-compiled.html  # Compiled standalone HTML
-      ├── build-efe.js   # Build script
-      ├── package.json   # Node.js dependencies
-      └── node_modules/  # Dependencies
-```
+Give the model its own equations, assumptions, units and numerical tests.
+Keep the browser entry point, lockfile and build instructions together.
+Use the shared [capture helpers](capture.mjs) when recording interactions.
+Link the example here and add its build checks to the technical guide.
 
-## Available Examples
-
-### Variational Free Energy (VFE)
-
-Interactive visualization of the Variational Free Energy mathematical framework for perception.
-
-**Location**: [`vfe/`](vfe/)
-
-**Description**: A complete React-based interactive simulation demonstrating:
-- Gaussian generative model (prior and likelihood)
-- Recognition model (approximate posterior)
-- Free Energy vs Surprise relationship
-- Interactive parameter adjustment
-- Real-time visualization updates
-
-**Quick Start**:
-```bash
-cd vfe
-npm install
-npm run build
-# Open vfe-compiled.html in browser
-```
-
-See [`vfe/README.md`](vfe/README.md) for detailed documentation.
-
-### Expected Free Energy (EFE)
-
-Interactive visualization of the Expected Free Energy mathematical framework for action selection in a gridworld.
-
-**Location**: [`efe/`](efe/)
-
-**Description**: A complete React-based interactive simulation demonstrating:
-- Gridworld environment with Temperature and pH attributes per tile
-- Agent with probabilistic beliefs about tile values
-- Action evaluation using Expected Free Energy
-- Pragmatic Value: alignment with preference distributions
-- Epistemic Value: expected information gain
-- Interactive parameter adjustment
-- Real-time visualization updates
-
-**Quick Start**:
-```bash
-cd efe
-npm install
-npm run build
-# Open efe-compiled.html in browser
-```
-
-See [`efe/README.md`](efe/README.md) for detailed documentation.
-
-## Adding New Examples
-
-When adding new examples:
-
-1. Create a new subfolder: `examples/your-example/`
-2. Include a `README.md` with overview and usage instructions
-3. Include an `AGENTS.md` with technical documentation
-4. Update this README to reference the new example
-5. Update `AGENTS.md` to include the new example
-
-## Navigation
-
-- [AGENTS.md](AGENTS.md) - Technical reference for all examples
-- [vfe/](vfe/) - Variational Free Energy example
-- [efe/](efe/) - Expected Free Energy example
-- [../README.md](../README.md) - Main project overview
+[Start overview](../README.md)
