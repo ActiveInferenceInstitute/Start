@@ -4,13 +4,13 @@
     "aii-choose-learning-path": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "e12d45056624eef6949ed859896c143b0be1b4d5c03955491a8f916f552828f5",
-      "references/first-lesson.md": "f7219214f8365df2e49db3d8e8056eb7fa849d9fcc528b5882dbe85b4aa8ac68",
+      "references/first-lesson.md": "3723c27a104af015a08f5420c7cd6520d2d3f3a46193512be9bc53959f5f84e7",
       "references/perception-to-action.md": "8a633469df00b4534b0bc1cdbee41d66b9d237d553ccab9aa6c328a455dc1fdb"
     },
     "aii-gaussian-perception": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "ac2cf6bf820e76d079f537873c21f6f7148422f91af13e915c4b6a723d1baf47",
-      "references/precision-fixture.md": "1ecb19250ce910a6a5b82f02a2ff59a77a6524d08a9e0394922a21d98defe821"
+      "references/precision-fixture.md": "71e2c85af0798a02f9641e3d690a798dd95ff031fb312207f25a3edbbdb5897f"
     }
   },
   "target": "portable"
