@@ -140,3 +140,25 @@ def test_main_rejects_an_unindexed_documentation_page(tmp_path, monkeypatch, cap
 
     assert validate_repository.main() == 1
     assert "missing documentation page: new.md" in capsys.readouterr().err
+
+
+def test_capture_examples_reject_a_nested_canvas(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(validate_repository, "ROOT", tmp_path)
+    monkeypatch.setattr(validate_repository, "EXAMPLE_BUILDS", {"example": "index.html"})
+    example = tmp_path / "example"
+    example.mkdir()
+    (example / "index.html").write_text("/* @license lucide-react v1.0.0 */", encoding="utf-8")
+    packages = {
+        "node_modules/lucide-react": {"version": "1.0.0"},
+        "node_modules/canvas": {"version": "3.2.3"},
+        "node_modules/gifencoder": {"version": "2.0.1"},
+        "node_modules/gifencoder/node_modules/canvas": {"version": "2.11.2"},
+    }
+    lock = example / "package-lock.json"
+    lock.write_text(json.dumps({"packages": packages}), encoding="utf-8")
+    assert validate_repository.validate_compiled_examples() == [
+        "example/package-lock.json: capture needs exactly one top-level Canvas installation"
+    ]
+    del packages["node_modules/gifencoder/node_modules/canvas"]
+    lock.write_text(json.dumps({"packages": packages}), encoding="utf-8")
+    assert validate_repository.validate_compiled_examples() == []

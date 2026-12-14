@@ -51,12 +51,11 @@ from a CDN and needs network access for full styling.
 ### `vfe-compiled.html`
 Standalone HTML file compiled from `vfe.jsx`.
 
-**Purpose**: Self-contained demonstration that can be opened directly in a browser without build tools or dependencies.
+**Purpose**: Open the bundled page in a browser. Tailwind styling requires the CDN.
 
 **Format**: Single HTML file with:
 - Embedded JavaScript (bundled React, ReactDOM, component code)
 - Tailwind CSS via CDN
-- All dependencies included
 
 **Usage**: Open directly in web browser
 
@@ -84,21 +83,10 @@ Automated GIF generation script using Playwright.
 
 **Purpose**: Captures interactive demonstrations of the VFE visualization as animated GIFs by automating browser interactions.
 
-Capture uses Playwright, gifencoder and canvas from the same lockfile.
-Run `npm ls playwright gifencoder canvas` to inspect installed versions.
-
-**Process**:
-1. Launches headless Chromium browser via Playwright
-2. Opens `vfe-compiled.html` from file system
-3. Waits for React app to fully render
-4. Performs automated interactions:
-   - Slider movements (gradual value changes)
-   - Section toggles (expand/collapse)
-   - Manual mode activation and adjustment
-   - Parameter combinations
-5. Captures screenshots at intervals (100-200ms)
-6. Converts screenshot sequences to animated GIFs
-7. Saves GIFs to `gifs/` directory
+Follow the [shared capture checks](../AGENTS.md#capture-checks). Playwright
+fills the range controls through the browser. Each PNG remains in memory
+until its scenario finishes. The shared writer creates `gifs/` if needed
+and saves a GIF after the last frame encodes successfully.
 
 **Scenarios Captured**:
 - `slider-demo.gif` - Animated slider movements showing parameter changes
@@ -113,13 +101,12 @@ Run `npm ls playwright gifencoder canvas` to inspect installed versions.
 - GIF quality: 10 (default)
 - Uses `file://` protocol to load local HTML
 - Waits for React state updates after interactions
-- Cleans up temporary screenshot files after GIF creation
 
 **Usage**: `npm run capture-gifs`
 
 **Requirements**: 
 - `vfe-compiled.html` must exist (run `npm run build` first)
-- Playwright browsers installed (`npx playwright install`)
+- Playwright Chromium installed (`npx playwright install chromium`)
 
 ## Cross-References
 
