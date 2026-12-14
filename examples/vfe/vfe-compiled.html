@@ -14624,6 +14624,49 @@
     }
   });
 
+  // model.js
+  var gaussianPDF = (x, mu, sigma) => {
+    if (sigma <= 0) return 0;
+    const coef = 1 / (sigma * Math.sqrt(2 * Math.PI));
+    const exponent = -0.5 * Math.pow((x - mu) / sigma, 2);
+    return coef * Math.exp(exponent);
+  };
+  var klDivergence = (mu_q, sigma_q, mu_p, sigma_p) => {
+    if (sigma_q <= 0 || sigma_p <= 0) return Infinity;
+    const logRatio = Math.log(sigma_p / sigma_q);
+    const varianceTerm = sigma_q * sigma_q;
+    const meanDiffSq = Math.pow(mu_q - mu_p, 2);
+    const denominator = 2 * sigma_p * sigma_p;
+    return logRatio + (varianceTerm + meanDiffSq) / denominator - 0.5;
+  };
+  var negLogLikelihood = (o, mu_q, sigma_q, sigma_o) => {
+    if (sigma_o <= 0 || sigma_q < 0) return Infinity;
+    const constTerm = 0.5 * Math.log(2 * Math.PI);
+    const logSigma = Math.log(sigma_o);
+    const predErrorSq = Math.pow(mu_q - o, 2);
+    const varianceTerm = sigma_q * sigma_q;
+    const denominator = 2 * sigma_o * sigma_o;
+    return constTerm + logSigma + (varianceTerm + predErrorSq) / denominator;
+  };
+  var computeOptimalPosterior = (o, mu_p, pi_p, pi_o) => {
+    if (pi_p <= 0 || pi_o <= 0) return { mu_q: o, sigma_q: 1, pi_q: 1 };
+    const pi_q = pi_p + pi_o;
+    const mu_q = (pi_p * mu_p + pi_o * o) / pi_q;
+    const sigma_q = 1 / Math.sqrt(pi_q);
+    return { mu_q, sigma_q, pi_q };
+  };
+  var computeSurprise = (o, mu_p, sigma_p, sigma_o) => {
+    const totalVariance = sigma_p * sigma_p + sigma_o * sigma_o;
+    const constTerm = 0.5 * Math.log(2 * Math.PI * totalVariance);
+    const predErrorSq = Math.pow(o - mu_p, 2);
+    return constTerm + predErrorSq / (2 * totalVariance);
+  };
+  var computeFAtMu = (mu_q, sigma_q, o, mu_p, sigma_p, sigma_o) => {
+    const complexity = klDivergence(mu_q, sigma_q, mu_p, sigma_p);
+    const negAccuracy = negLogLikelihood(o, mu_q, sigma_q, sigma_o);
+    return { complexity, negAccuracy, freeEnergy: complexity + negAccuracy };
+  };
+
   // vfe.jsx
   var import_react4 = __toESM(require_react(), 1);
 
@@ -14931,47 +14974,6 @@
     textDim: "#6B7280"
     // gray-500
   };
-  var gaussianPDF = (x, mu, sigma) => {
-    if (sigma <= 0) return 0;
-    const coef = 1 / (sigma * Math.sqrt(2 * Math.PI));
-    const exponent = -0.5 * Math.pow((x - mu) / sigma, 2);
-    return coef * Math.exp(exponent);
-  };
-  var klDivergence = (mu_q, sigma_q, mu_p, sigma_p) => {
-    if (sigma_q <= 0 || sigma_p <= 0) return Infinity;
-    const logRatio = Math.log(sigma_p / sigma_q);
-    const varianceTerm = sigma_q * sigma_q;
-    const meanDiffSq = Math.pow(mu_q - mu_p, 2);
-    const denominator = 2 * sigma_p * sigma_p;
-    return logRatio + (varianceTerm + meanDiffSq) / denominator - 0.5;
-  };
-  var negLogLikelihood = (o, mu_q, sigma_q, sigma_o) => {
-    if (sigma_o <= 0 || sigma_q < 0) return Infinity;
-    const constTerm = 0.5 * Math.log(2 * Math.PI);
-    const logSigma = Math.log(sigma_o);
-    const predErrorSq = Math.pow(mu_q - o, 2);
-    const varianceTerm = sigma_q * sigma_q;
-    const denominator = 2 * sigma_o * sigma_o;
-    return constTerm + logSigma + (varianceTerm + predErrorSq) / denominator;
-  };
-  var computeOptimalPosterior = (o, mu_p, pi_p, pi_o) => {
-    if (pi_p <= 0 || pi_o <= 0) return { mu_q: o, sigma_q: 1, pi_q: 1 };
-    const pi_q = pi_p + pi_o;
-    const mu_q = (pi_p * mu_p + pi_o * o) / pi_q;
-    const sigma_q = 1 / Math.sqrt(pi_q);
-    return { mu_q, sigma_q, pi_q };
-  };
-  var computeSurprise = (o, mu_p, sigma_p, sigma_o) => {
-    const totalVariance = sigma_p * sigma_p + sigma_o * sigma_o;
-    const constTerm = 0.5 * Math.log(2 * Math.PI * totalVariance);
-    const predErrorSq = Math.pow(o - mu_p, 2);
-    return constTerm + predErrorSq / (2 * totalVariance);
-  };
-  var computeFAtMu = (mu_q, sigma_q, o, mu_p, sigma_p, sigma_o) => {
-    const complexity = klDivergence(mu_q, sigma_q, mu_p, sigma_p);
-    const negAccuracy = negLogLikelihood(o, mu_q, sigma_q, sigma_o);
-    return { complexity, negAccuracy, freeEnergy: complexity + negAccuracy };
-  };
   var validateComputation = (computed, priorPrecision, sensoryPrecision, observation, priorMean) => {
     const checks = [];
     const boundHolds = computed.freeEnergy >= computed.surprise - 1e-10;
@@ -14993,11 +14995,12 @@
       passed: weightsSumTo1,
       detail: `${computed.priorWeight.toFixed(3)} + ${computed.sensoryWeight.toFixed(3)} = ${weightsSum.toFixed(6)}`
     });
-    const muBetween = computed.mu_q >= Math.min(priorMean, observation) - 1e-10 && computed.mu_q <= Math.max(priorMean, observation) + 1e-10;
+    const optimum = computed.optimal.mu_q;
+    const muBetween = optimum >= Math.min(priorMean, observation) - 1e-10 && optimum <= Math.max(priorMean, observation) + 1e-10;
     checks.push({
-      name: "\u03BC\u1D69 between \u03BC\u209A and o",
+      name: "Optimal mean between \u03BC\u209A and o",
       passed: muBetween,
-      detail: `\u03BC\u209A=${priorMean.toFixed(2)}, \u03BC\u1D69=${computed.mu_q.toFixed(2)}, o=${observation.toFixed(2)}`
+      detail: `\u03BC\u209A=${priorMean.toFixed(2)}, optimal \u03BC=${optimum.toFixed(2)}, o=${observation.toFixed(2)}`
     });
     const piSum = priorPrecision + sensoryPrecision;
     const piCorrect = Math.abs(computed.optimal.pi_q - piSum) < 1e-10;
@@ -15006,12 +15009,18 @@
       passed: piCorrect,
       detail: `${priorPrecision.toFixed(2)} + ${sensoryPrecision.toFixed(2)} = ${piSum.toFixed(2)}`
     });
-    const weightedPE = sensoryPrecision * computed.sensoryPE + priorPrecision * -computed.priorPE;
+    const weightedPE = sensoryPrecision * (observation - optimum) - priorPrecision * (optimum - priorMean);
     const peBalanced = Math.abs(weightedPE) < 1e-8;
     checks.push({
       name: "\u03C0\u2092\xB7\u03B5\u2092 = \u03C0\u209A\xB7\u03B5\u209A (at optimal)",
       passed: peBalanced,
       detail: `Balance: ${weightedPE.toFixed(6)}`
+    });
+    const posteriorKL = klDivergence(computed.mu_q, computed.sigma_q, optimum, computed.optimal.sigma_q);
+    checks.push({
+      name: "Current F \u2212 Surprise = posterior KL",
+      passed: Math.abs(computed.freeEnergy - computed.surprise - posteriorKL) < 1e-8,
+      detail: `Gap = ${posteriorKL.toFixed(6)} nats`
     });
     return checks;
   };
@@ -15621,7 +15630,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { className: "font-medium mb-2", style: { color: COLORS.energy }, children: "What is Free Energy?" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: { color: COLORS.textMuted }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Variational Free Energy (F)" }),
-          " is a quantity that any system can compute given:"
+          " can be evaluated in this Gaussian example using:"
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "list-disc list-inside mt-1 space-y-1", style: { color: COLORS.textDim }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
@@ -15679,7 +15688,7 @@
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "mt-1", style: { color: COLORS.textDim }, children: [
             "F is an ",
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "upper bound" }),
-            " on Surprise. Minimizing F implicitly minimizes Surprise."
+            " on Surprise. For fixed data and model, changing Q leaves Surprise unchanged. Minimizing F over Q closes the gap when Q can represent the exact posterior."
           ] })
         ] })
       ] }),
@@ -15715,7 +15724,7 @@
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "p-2 rounded", style: { backgroundColor: COLORS.panel }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { color: COLORS.textMuted }, children: [
               "1. ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Complexity + Accuracy" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Complexity \u2212 Accuracy" }),
               " (tractable):"
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { color: COLORS.text }, children: [
@@ -16182,7 +16191,7 @@
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "rounded p-2", style: { backgroundColor: COLORS.bg }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { color: COLORS.energy }, children: "Energies" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { color: COLORS.energy }, children: "Energies (nats)" }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
                 "F = ",
                 computed.freeEnergy.toFixed(4)
