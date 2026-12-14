@@ -558,7 +558,7 @@ const ActionEvaluationPanel = ({ actions, efeValues, optimalAction, actionPrior,
                 </span>
                 <span className="w-20 ml-auto" style={{ color: COLORS.textDim }}>Posterior:</span>
                 <span className="font-mono text-xs font-bold" style={{ color: COLORS.efe }}>
-                  {actionPosterior[i] > 0 && actionPosterior[i] < 0.01 
+                  {!actionPosterior ? 'undefined' : actionPosterior[i] > 0 && actionPosterior[i] < 0.01
                     ? actionPosterior[i].toExponential(2) 
                     : actionPosterior[i]?.toFixed(3) || '0.00'}
                 </span>
@@ -865,7 +865,7 @@ export default function EFEDashboard() {
     console.log('Action Posterior:', actions.map((action, i) => ({
       action,
       prior: actionPrior[action] || 0,
-      posterior: actionPosterior[i]
+      posterior: actionPosterior?.[i] ?? null
     })));
   }, [actionPosterior, actionPrior, actions]);
   
@@ -996,7 +996,7 @@ export default function EFEDashboard() {
               </div>
             </Section>
             
-            <Section title="Action Prior" defaultOpen={true} hint="P(a)">
+            <Section title="Action Prior" defaultOpen={true} hint="relative weights">
               <div className="space-y-2 mb-3">
                 {actions.map(action => (
                   <div key={action} className="flex items-center gap-2">
@@ -1007,7 +1007,11 @@ export default function EFEDashboard() {
                       max={1}
                       step={0.01}
                       value={actionPrior[action] || 0}
-                      onChange={(e) => setActionPrior(prev => ({ ...prev, [action]: parseFloat(e.target.value) }))}
+                      aria-label={`Prior weight for ${action}`}
+                      onChange={(e) => {
+                        const weight = Number(e.target.value);
+                        setActionPrior(prev => ({ ...prev, [action]: weight }));
+                      }}
                       className="flex-1 h-2 rounded-lg appearance-none cursor-pointer"
                       style={{ accentColor: COLORS.action, backgroundColor: COLORS.border }}
                     />
@@ -1028,7 +1032,7 @@ export default function EFEDashboard() {
                 className="w-full px-2 py-1 rounded text-xs transition-colors mb-2"
                 style={{ backgroundColor: COLORS.border, color: COLORS.text }}
               >
-                Reset to Uniform (0.25)
+                Reset to equal movement weights
               </button>
               <div className="text-xs mb-2" style={{ color: COLORS.textDim }}>
                 Sum: {Object.values(actionPrior).reduce((a, b) => a + b, 0).toFixed(2)}
@@ -1036,7 +1040,7 @@ export default function EFEDashboard() {
               <ActionDistributionPlot
                 actions={actions}
                 distribution={actions.map(a => actionPrior[a] || 0)}
-                title="Prior Distribution"
+                title="Prior weights"
                 color={COLORS.action}
                 width={300}
                 height={120}
@@ -1053,7 +1057,7 @@ export default function EFEDashboard() {
                 </div>
                 <input
                   type="range"
-                  min={0.1}
+                  min={0}
                   max={5}
                   step={0.1}
                   value={beta}
@@ -1062,22 +1066,28 @@ export default function EFEDashboard() {
                   style={{ accentColor: COLORS.efe, backgroundColor: COLORS.border }}
                 />
                 <div className="text-xs mt-1 space-y-1" style={{ color: COLORS.textDim }}>
-                  <div>Higher β = more deterministic (focus on low EFE actions)</div>
-                  <div>Lower β = more exploratory (more uniform distribution)</div>
+                  <div>Increasing β favors lower EFE relative to the prior.</div>
+                  <div>At β = 0, the posterior equals the normalized supported prior.</div>
                 </div>
               </div>
-              <ActionDistributionPlot
-                actions={actions}
-                distribution={actionPosterior}
-                title="Posterior: P(a) = softmax(log(P_prior(a)) - β × EFE(a))"
-                color={COLORS.efe}
-                width={300}
-                height={120}
-              />
-              <div className="text-xs mt-2 p-2 rounded" style={{ backgroundColor: COLORS.bg, color: COLORS.textMuted }}>
-                <div>Sum: {actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)}</div>
-                <div className="mt-1">Non-zero actions: {actionPosterior.filter(p => p > 0).length} / {actions.length}</div>
-              </div>
+              {actionPosterior ? <>
+                <ActionDistributionPlot
+                  actions={actions}
+                  distribution={actionPosterior}
+                  title="Posterior: P(a) = softmax(log(P_prior(a)) - β × EFE(a))"
+                  color={COLORS.efe}
+                  width={300}
+                  height={120}
+                />
+                <div className="text-xs mt-2 p-2 rounded" style={{ backgroundColor: COLORS.bg, color: COLORS.textMuted }}>
+                  <div>Sum: {actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)}</div>
+                  <div className="mt-1">Non-zero actions: {actionPosterior.filter(p => p > 0).length} / {actions.length}</div>
+                </div>
+              </> : (
+                <div role="status">
+                  No supported action. Give at least one finite-cost action positive weight to sample.
+                </div>
+              )}
             </Section>
             
             <Section title="Actions" defaultOpen={true}>
@@ -1088,7 +1098,7 @@ export default function EFEDashboard() {
                 actionPrior={actionPrior}
                 actionPosterior={actionPosterior}
                 onActionClick={executeAction}
-                onSampleAction={sampleAndExecuteAction}
+                onSampleAction={actionPosterior ? sampleAndExecuteAction : null}
               />
             </Section>
             

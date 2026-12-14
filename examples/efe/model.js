@@ -337,8 +337,7 @@ export const computeEFE = (action, agentPos, beliefs, preferences, gridworld) =>
  * P(a) = softmax(log(P_prior(a)) - β * EFE(a))
  * where β is a temperature parameter (inverse temperature)
  *
- * This ensures that actions with non-zero prior get non-zero posterior probability
- * (unless EFE is infinite, which we handle separately)
+ * Only supported finite costs enter the posterior. Empty support returns null.
  *
  * Uses log-space computation for numerical stability (log-sum-exp trick)
  */
@@ -362,8 +361,7 @@ export const computeActionPosterior = (actions, efeValues, actionPrior, beta = 1
   // Find maximum logit for numerical stability (log-sum-exp trick)
   const finiteLogits = logits.filter(x => isFinite(x));
   if (finiteLogits.length === 0) {
-    // All actions have zero prior or infinite EFE - return uniform
-    return actions.map(() => 1 / actions.length);
+    return null;
   }
 
   const maxLogit = Math.max(...finiteLogits);
@@ -378,8 +376,7 @@ export const computeActionPosterior = (actions, efeValues, actionPrior, beta = 1
 
   // Normalize to get proper probability distribution
   if (sum === 0 || !isFinite(sum)) {
-    // Fallback: uniform distribution
-    return actions.map(() => 1 / actions.length);
+    return null;
   }
 
   const posterior = unnormalized.map(p => p / sum);
@@ -397,14 +394,17 @@ export const computeActionPosterior = (actions, efeValues, actionPrior, beta = 1
 /**
  * Sample action from posterior distribution
  */
-export const sampleAction = (actions, posterior) => {
-  const rand = Math.random();
+export const sampleAction = (actions, posterior, rand = Math.random()) => {
+  if (!posterior) throw new RangeError('no supported action');
+  let lastSupported = -1;
   let cumsum = 0;
   for (let i = 0; i < actions.length; i++) {
     cumsum += posterior[i];
-    if (rand <= cumsum) {
+    if (posterior[i] > 0) lastSupported = i;
+    if (rand < cumsum) {
       return actions[i];
     }
   }
-  return actions[actions.length - 1];
+  if (lastSupported < 0) throw new RangeError('no supported action');
+  return actions[lastSupported]; // rounding at the upper endpoint
 };

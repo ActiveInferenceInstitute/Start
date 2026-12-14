@@ -113,7 +113,9 @@ The grid starts with 12 equiprobable outcomes. For flat preferences both
 cost and gain are log₂(12), giving zero EFE. Once observed, the same tile
 offers zero gain. The minimum shown on the board uses G alone. Sampling uses
 weights proportional to `prior(a) exp(−β G(a))`, with β in inverse bits.
-A zero prior excludes an action when at least one allowed action has finite G.
+At β = 0 the posterior is the normalized prior over actions with finite
+cost. With no supported action, the board hides sampling until the user
+restores positive weight. Manual action buttons still allow exploration.
 
 ## Navigation
 

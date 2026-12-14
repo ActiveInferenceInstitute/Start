@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  computeEFE, computeActionPosterior, preferenceCost, initializeBeliefs,
+  computeEFE, computeActionPosterior, sampleAction, preferenceCost, initializeBeliefs,
   updateBeliefs, preferenceToCategoryDist, TEMPERATURE_CATEGORIES, PH_CATEGORIES
 } from './model.js';
 
@@ -71,4 +71,23 @@ test('double subtraction would reverse which prediction is preferred', () => {
   assert.ok(score(certain) < score(uniform));
   assert.ok(score(certain) - preferenceCost(certain, certain) >
     score(uniform) - preferenceCost(uniform, uniform));
+});
+
+test('zero precision respects an unequal prior and empty support has no posterior', () => {
+  const actions = ['Up', 'Right'];
+  const g = [{ efe: 1 }, { efe: 0 }];
+  const p = computeActionPosterior(actions, g, { Up: 0.9, Right: 0.1 }, 0);
+  close(p[0], 0.9);
+  close(p[1], 0.1);
+  assert.equal(computeActionPosterior(actions, g, {}), null);
+  assert.equal(computeActionPosterior(actions, [{ efe: Infinity }, g[1]], { Up: 1 }), null);
+});
+
+test('sampling skips unsupported actions even at interval endpoints', () => {
+  const actions = ['Up', 'Right', 'Down', 'Left'];
+  const p = [0, 0.25, 0.75, 0];
+  assert.equal(sampleAction(actions, p, 0), 'Right');
+  assert.equal(sampleAction(actions, p, 0.25), 'Down');
+  assert.equal(sampleAction(actions, p, 1 - Number.EPSILON), 'Down');
+  assert.throws(() => sampleAction(actions, null), RangeError);
 });

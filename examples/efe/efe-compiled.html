@@ -14785,7 +14785,7 @@
     });
     const finiteLogits = logits.filter((x) => isFinite(x));
     if (finiteLogits.length === 0) {
-      return actions.map(() => 1 / actions.length);
+      return null;
     }
     const maxLogit = Math.max(...finiteLogits);
     const unnormalized = logits.map((logit) => {
@@ -14794,7 +14794,7 @@
     });
     const sum = unnormalized.reduce((a, b) => a + b, 0);
     if (sum === 0 || !isFinite(sum)) {
-      return actions.map(() => 1 / actions.length);
+      return null;
     }
     const posterior = unnormalized.map((p) => p / sum);
     const posteriorSum = posterior.reduce((a, b) => a + b, 0);
@@ -14803,16 +14803,19 @@
     }
     return posterior;
   };
-  var sampleAction = (actions, posterior) => {
-    const rand = Math.random();
+  var sampleAction = (actions, posterior, rand = Math.random()) => {
+    if (!posterior) throw new RangeError("no supported action");
+    let lastSupported = -1;
     let cumsum = 0;
     for (let i = 0; i < actions.length; i++) {
       cumsum += posterior[i];
-      if (rand <= cumsum) {
+      if (posterior[i] > 0) lastSupported = i;
+      if (rand < cumsum) {
         return actions[i];
       }
     }
-    return actions[actions.length - 1];
+    if (lastSupported < 0) throw new RangeError("no supported action");
+    return actions[lastSupported];
   };
 
   // efe.jsx
@@ -15608,7 +15611,7 @@
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Prior:" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs", style: { color: COLORS.textMuted }, children: actionPrior[action]?.toFixed(2) || "0.00" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20 ml-auto", style: { color: COLORS.textDim }, children: "Posterior:" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs font-bold", style: { color: COLORS.efe }, children: actionPosterior[i] > 0 && actionPosterior[i] < 0.01 ? actionPosterior[i].toExponential(2) : actionPosterior[i]?.toFixed(3) || "0.00" })
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs font-bold", style: { color: COLORS.efe }, children: !actionPosterior ? "undefined" : actionPosterior[i] > 0 && actionPosterior[i] < 0.01 ? actionPosterior[i].toExponential(2) : actionPosterior[i]?.toFixed(3) || "0.00" })
                 ] })
               ] })
             ]
@@ -15874,7 +15877,7 @@
       console.log("Action Posterior:", actions.map((action, i) => ({
         action,
         prior: actionPrior[action] || 0,
-        posterior: actionPosterior[i]
+        posterior: actionPosterior?.[i] ?? null
       })));
     }, [actionPosterior, actionPrior, actions]);
     const executeAction = (action) => {
@@ -16000,7 +16003,7 @@
               )
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { title: "Action Prior", defaultOpen: true, hint: "P(a)", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { title: "Action Prior", defaultOpen: true, hint: "relative weights", children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "space-y-2 mb-3", children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex items-center gap-2", children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "text-xs w-16", style: { color: COLORS.textMuted }, children: [
                 action,
@@ -16014,7 +16017,11 @@
                   max: 1,
                   step: 0.01,
                   value: actionPrior[action] || 0,
-                  onChange: (e) => setActionPrior((prev) => ({ ...prev, [action]: parseFloat(e.target.value) })),
+                  "aria-label": `Prior weight for ${action}`,
+                  onChange: (e) => {
+                    const weight = Number(e.target.value);
+                    setActionPrior((prev) => ({ ...prev, [action]: weight }));
+                  },
                   className: "flex-1 h-2 rounded-lg appearance-none cursor-pointer",
                   style: { accentColor: COLORS.action, backgroundColor: COLORS.border }
                 }
@@ -16033,7 +16040,7 @@
                 },
                 className: "w-full px-2 py-1 rounded text-xs transition-colors mb-2",
                 style: { backgroundColor: COLORS.border, color: COLORS.text },
-                children: "Reset to Uniform (0.25)"
+                children: "Reset to equal movement weights"
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mb-2", style: { color: COLORS.textDim }, children: [
@@ -16045,7 +16052,7 @@
               {
                 actions,
                 distribution: actions.map((a) => actionPrior[a] || 0),
-                title: "Prior Distribution",
+                title: "Prior weights",
                 color: COLORS.action,
                 width: 300,
                 height: 120
@@ -16062,7 +16069,7 @@
                 "input",
                 {
                   type: "range",
-                  min: 0.1,
+                  min: 0,
                   max: 5,
                   step: 0.1,
                   value: beta,
@@ -16072,33 +16079,35 @@
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-1 space-y-1", style: { color: COLORS.textDim }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Higher \u03B2 = more deterministic (focus on low EFE actions)" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Lower \u03B2 = more exploratory (more uniform distribution)" })
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Increasing \u03B2 favors lower EFE relative to the prior." }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "At \u03B2 = 0, the posterior equals the normalized supported prior." })
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              ActionDistributionPlot,
-              {
-                actions,
-                distribution: actionPosterior,
-                title: "Posterior: P(a) = softmax(log(P_prior(a)) - \u03B2 \xD7 EFE(a))",
-                color: COLORS.efe,
-                width: 300,
-                height: 120
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-2 p-2 rounded", style: { backgroundColor: COLORS.bg, color: COLORS.textMuted }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-                "Sum: ",
-                actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-1", children: [
-                "Non-zero actions: ",
-                actionPosterior.filter((p) => p > 0).length,
-                " / ",
-                actions.length
+            actionPosterior ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                ActionDistributionPlot,
+                {
+                  actions,
+                  distribution: actionPosterior,
+                  title: "Posterior: P(a) = softmax(log(P_prior(a)) - \u03B2 \xD7 EFE(a))",
+                  color: COLORS.efe,
+                  width: 300,
+                  height: 120
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-2 p-2 rounded", style: { backgroundColor: COLORS.bg, color: COLORS.textMuted }, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+                  "Sum: ",
+                  actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-1", children: [
+                  "Non-zero actions: ",
+                  actionPosterior.filter((p) => p > 0).length,
+                  " / ",
+                  actions.length
+                ] })
               ] })
-            ] })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { role: "status", children: "No supported action. Give at least one finite-cost action positive weight to sample." })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { title: "Actions", defaultOpen: true, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             ActionEvaluationPanel,
@@ -16109,7 +16118,7 @@
               actionPrior,
               actionPosterior,
               onActionClick: executeAction,
-              onSampleAction: sampleAndExecuteAction
+              onSampleAction: actionPosterior ? sampleAndExecuteAction : null
             }
           ) }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { title: "Gridworld Controls", defaultOpen: false, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(

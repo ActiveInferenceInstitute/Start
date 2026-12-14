@@ -14995,11 +14995,12 @@
       passed: weightsSumTo1,
       detail: `${computed.priorWeight.toFixed(3)} + ${computed.sensoryWeight.toFixed(3)} = ${weightsSum.toFixed(6)}`
     });
-    const muBetween = computed.mu_q >= Math.min(priorMean, observation) - 1e-10 && computed.mu_q <= Math.max(priorMean, observation) + 1e-10;
+    const optimum = computed.optimal.mu_q;
+    const muBetween = optimum >= Math.min(priorMean, observation) - 1e-10 && optimum <= Math.max(priorMean, observation) + 1e-10;
     checks.push({
-      name: "\u03BC\u1D69 between \u03BC\u209A and o",
+      name: "Optimal mean between \u03BC\u209A and o",
       passed: muBetween,
-      detail: `\u03BC\u209A=${priorMean.toFixed(2)}, \u03BC\u1D69=${computed.mu_q.toFixed(2)}, o=${observation.toFixed(2)}`
+      detail: `\u03BC\u209A=${priorMean.toFixed(2)}, optimal \u03BC=${optimum.toFixed(2)}, o=${observation.toFixed(2)}`
     });
     const piSum = priorPrecision + sensoryPrecision;
     const piCorrect = Math.abs(computed.optimal.pi_q - piSum) < 1e-10;
@@ -15008,12 +15009,18 @@
       passed: piCorrect,
       detail: `${priorPrecision.toFixed(2)} + ${sensoryPrecision.toFixed(2)} = ${piSum.toFixed(2)}`
     });
-    const weightedPE = sensoryPrecision * computed.sensoryPE + priorPrecision * -computed.priorPE;
+    const weightedPE = sensoryPrecision * (observation - optimum) - priorPrecision * (optimum - priorMean);
     const peBalanced = Math.abs(weightedPE) < 1e-8;
     checks.push({
       name: "\u03C0\u2092\xB7\u03B5\u2092 = \u03C0\u209A\xB7\u03B5\u209A (at optimal)",
       passed: peBalanced,
       detail: `Balance: ${weightedPE.toFixed(6)}`
+    });
+    const posteriorKL = klDivergence(computed.mu_q, computed.sigma_q, optimum, computed.optimal.sigma_q);
+    checks.push({
+      name: "Current F \u2212 Surprise = posterior KL",
+      passed: Math.abs(computed.freeEnergy - computed.surprise - posteriorKL) < 1e-8,
+      detail: `Gap = ${posteriorKL.toFixed(6)} nats`
     });
     return checks;
   };
@@ -15623,7 +15630,7 @@
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { className: "font-medium mb-2", style: { color: COLORS.energy }, children: "What is Free Energy?" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { style: { color: COLORS.textMuted }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Variational Free Energy (F)" }),
-          " is a quantity that any system can compute given:"
+          " can be evaluated in this Gaussian example using:"
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "list-disc list-inside mt-1 space-y-1", style: { color: COLORS.textDim }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
@@ -15717,7 +15724,7 @@
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "p-2 rounded", style: { backgroundColor: COLORS.panel }, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { color: COLORS.textMuted }, children: [
               "1. ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Complexity + Accuracy" }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Complexity \u2212 Accuracy" }),
               " (tractable):"
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { color: COLORS.text }, children: [
