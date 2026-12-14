@@ -2,6 +2,10 @@
 
 Generated curriculum outputs organized by entity/domain.
 
+For the September 2025 Coffee Roasting lesson, use the
+[reader corrections](<Coffee Roasting/README.md>) for the computational psychiatry
+course and the Python software repository.
+
 ## Overview
 
 This directory contains complete generated curricula, organized into entity/domain-specific subdirectories.
