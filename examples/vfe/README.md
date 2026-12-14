@@ -11,13 +11,31 @@ This directory contains a complete React-based interactive simulation demonstrat
 - Interactive parameter adjustment with real-time visualization updates
 - Multiple visualization types (distributions, landscapes, trade-off plots)
 
+Run `node --test model.test.js` in this directory to exercise the same
+[model](model.js) used by the dashboard. The tests require no npm packages.
+
+## What changes when you move the posterior mean
+
+For fixed observation and Gaussian model, the negative log evidence is
+constant. The dashboard uses natural logarithms and reports nats.
+
+```text
+F(q) = −log p(o) + KL(q(s) || p(s|o))
+```
+
+Open **Manual Exploration** and switch on **Override optimal belief**.
+Moving the mean by one posterior standard deviation adds exactly 0.5
+nat to F with the posterior variance held at its optimum. Compare the
+unchanged surprise with the growing gap. The complexity term uses the
+prior as its reference, while the gap uses the exact posterior.
+
 ## Files
 
 ### `vfe.jsx`
 React/JSX component file with the complete VFE simulation. Uses React hooks, Tailwind CSS, and Lucide React icons.
 
 ### `vfe-compiled.html`
-Standalone HTML file compiled from `vfe.jsx`. Includes all dependencies bundled and can be opened directly in a browser without a build step.
+Standalone HTML file compiled from `vfe.jsx`. React and the model are bundled. Full styling requires access to the Tailwind CDN.
 
 ### `vfe-entry.jsx`
 Entry point for the build process. Imports the main component and makes React/ReactDOM globally available.

@@ -4,6 +4,12 @@
 
 Technical documentation for the Variational Free Energy (VFE) perception simulation example.
 
+## Checking the mathematics
+
+The JSX dashboard imports [model.js](model.js). Run `node --test model.test.js`
+to exercise the numerical identities before rebuilding the HTML. Run
+`npm run build` after edits to either the model or the dashboard.
+
 ## Files
 
 ### `vfe.jsx`
