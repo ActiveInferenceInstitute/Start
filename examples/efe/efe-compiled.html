@@ -14626,6 +14626,198 @@
     }
   });
 
+  // model.js
+  var GRID_SIZE = 10;
+  var TEMPERATURE_CATEGORIES = ["Cold", "Cool", "Warm", "Hot"];
+  var PH_CATEGORIES = ["Acidic", "Neutral", "Basic"];
+  var entropy = (probs) => {
+    if (!Array.isArray(probs) || probs.length === 0) {
+      console.warn("entropy: invalid input, returning 0");
+      return 0;
+    }
+    let h = 0;
+    for (const p of probs) {
+      if (p > 0) {
+        h -= p * Math.log2(p);
+      }
+    }
+    if (h < 0) {
+      console.warn("entropy: computed negative value, clamping to 0", h);
+      return 0;
+    }
+    return h;
+  };
+  var normalize = (probs) => {
+    const sum = probs.reduce((a, b) => a + b, 0);
+    if (sum === 0) return probs.map(() => 1 / probs.length);
+    return probs.map((p) => p / sum);
+  };
+  var gaussianPDF = (x, mu, sigma) => {
+    if (sigma <= 0) return 0;
+    const coef = 1 / (sigma * Math.sqrt(2 * Math.PI));
+    const exponent = -0.5 * Math.pow((x - mu) / sigma, 2);
+    return coef * Math.exp(exponent);
+  };
+  var preferenceToCategoryDist = (categories, mu, sigma) => {
+    const n = categories.length;
+    const probs = [];
+    const step = 1 / n;
+    for (let i = 0; i < n; i++) {
+      const center = (i + 0.5) * step;
+      const density = gaussianPDF(center, mu, sigma);
+      probs.push(density);
+    }
+    return normalize(probs);
+  };
+  var generateGridworld = () => {
+    const grid = [];
+    for (let row = 0; row < GRID_SIZE; row++) {
+      const gridRow = [];
+      for (let col = 0; col < GRID_SIZE; col++) {
+        gridRow.push({
+          row,
+          col,
+          temperature: TEMPERATURE_CATEGORIES[Math.floor(Math.random() * TEMPERATURE_CATEGORIES.length)],
+          pH: PH_CATEGORIES[Math.floor(Math.random() * PH_CATEGORIES.length)]
+        });
+      }
+      grid.push(gridRow);
+    }
+    return grid;
+  };
+  var initializeBeliefs = () => {
+    const beliefs = {};
+    for (let row = 0; row < GRID_SIZE; row++) {
+      for (let col = 0; col < GRID_SIZE; col++) {
+        const key = `${row},${col}`;
+        beliefs[key] = {
+          temperature: TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length),
+          pH: PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length)
+        };
+      }
+    }
+    return beliefs;
+  };
+  var updateBeliefs = (tile, beliefs) => {
+    const key = `${tile.row},${tile.col}`;
+    const newBeliefs = { ...beliefs };
+    newBeliefs[key] = {
+      temperature: TEMPERATURE_CATEGORIES.map((cat) => cat === tile.temperature ? 1 : 0),
+      pH: PH_CATEGORIES.map((cat) => cat === tile.pH ? 1 : 0)
+    };
+    return newBeliefs;
+  };
+  var getTile = (gridworld, row, col) => {
+    if (row < 0 || row >= GRID_SIZE || col < 0 || col >= GRID_SIZE) return null;
+    return gridworld[row][col];
+  };
+  var predictOutcome = (action, agentPos, gridworld) => {
+    let newRow = agentPos.row;
+    let newCol = agentPos.col;
+    if (action === "Up") newRow = Math.max(0, agentPos.row - 1);
+    else if (action === "Down") newRow = Math.min(GRID_SIZE - 1, agentPos.row + 1);
+    else if (action === "Left") newCol = Math.max(0, agentPos.col - 1);
+    else if (action === "Right") newCol = Math.min(GRID_SIZE - 1, agentPos.col + 1);
+    return getTile(gridworld, newRow, newCol);
+  };
+  var preferenceCost = (prediction, preference) => {
+    if (prediction.length !== preference.length) throw new RangeError("outcome dimensions differ");
+    return prediction.reduce((sum, mass, i) => {
+      if (mass === 0) return sum;
+      return preference[i] === 0 ? Infinity : sum - mass * Math.log2(preference[i]);
+    }, 0);
+  };
+  var computePragmaticValue = (predictedTile, beliefs, preferences, tileKey) => {
+    if (!predictedTile) {
+      console.warn("computePragmaticValue: invalid tile");
+      return Infinity;
+    }
+    const tempBelief = beliefs[tileKey]?.temperature || TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length);
+    const pHBelief = beliefs[tileKey]?.pH || PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length);
+    const tempPreference = preferenceToCategoryDist(
+      TEMPERATURE_CATEGORIES,
+      preferences.temperature.mu,
+      preferences.temperature.sigma
+    );
+    const pHPreference = preferenceToCategoryDist(
+      PH_CATEGORIES,
+      preferences.pH.mu,
+      preferences.pH.sigma
+    );
+    return preferenceCost(tempBelief, tempPreference) + preferenceCost(pHBelief, pHPreference);
+  };
+  var computeEpistemicValue = (action, agentPos, beliefs, gridworld) => {
+    const predictedTile = predictOutcome(action, agentPos, gridworld);
+    if (!predictedTile) {
+      console.warn("computeEpistemicValue: invalid action outcome");
+      return 0;
+    }
+    const tileKey = `${predictedTile.row},${predictedTile.col}`;
+    const currentTempBelief = beliefs[tileKey]?.temperature || TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length);
+    const currentPHBelief = beliefs[tileKey]?.pH || PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length);
+    const tempEntropy = entropy(currentTempBelief);
+    const pHEntropy = entropy(currentPHBelief);
+    const currentEntropy = tempEntropy + pHEntropy;
+    const futureEntropy = 0;
+    const epistemic = currentEntropy - futureEntropy;
+    if (epistemic < 0 || !isFinite(epistemic)) {
+      console.warn("computeEpistemicValue: invalid result", { currentEntropy, epistemic });
+      return Math.max(0, epistemic);
+    }
+    return epistemic;
+  };
+  var computeEFE = (action, agentPos, beliefs, preferences, gridworld) => {
+    const predictedTile = predictOutcome(action, agentPos, gridworld);
+    if (!predictedTile) return { efe: Infinity, pragmatic: Infinity, epistemic: 0 };
+    const tileKey = `${predictedTile.row},${predictedTile.col}`;
+    const pragmatic = computePragmaticValue(predictedTile, beliefs, preferences, tileKey);
+    const epistemic = computeEpistemicValue(action, agentPos, beliefs, gridworld);
+    const efe = pragmatic - epistemic;
+    return { efe, pragmatic, epistemic };
+  };
+  var computeActionPosterior = (actions, efeValues, actionPrior, beta = 1) => {
+    const logits = actions.map((action, i) => {
+      const prior = actionPrior[action] || 0;
+      const efe = efeValues[i].efe;
+      if (prior <= 0) return -Infinity;
+      if (!isFinite(efe)) return -Infinity;
+      return Math.log(prior) - beta * efe;
+    });
+    const finiteLogits = logits.filter((x) => isFinite(x));
+    if (finiteLogits.length === 0) {
+      return null;
+    }
+    const maxLogit = Math.max(...finiteLogits);
+    const unnormalized = logits.map((logit) => {
+      if (!isFinite(logit)) return 0;
+      return Math.exp(logit - maxLogit);
+    });
+    const sum = unnormalized.reduce((a, b) => a + b, 0);
+    if (sum === 0 || !isFinite(sum)) {
+      return null;
+    }
+    const posterior = unnormalized.map((p) => p / sum);
+    const posteriorSum = posterior.reduce((a, b) => a + b, 0);
+    if (Math.abs(posteriorSum - 1) > 1e-10) {
+      return posterior.map((p) => p / posteriorSum);
+    }
+    return posterior;
+  };
+  var sampleAction = (actions, posterior, rand = Math.random()) => {
+    if (!posterior) throw new RangeError("no supported action");
+    let lastSupported = -1;
+    let cumsum = 0;
+    for (let i = 0; i < actions.length; i++) {
+      cumsum += posterior[i];
+      if (posterior[i] > 0) lastSupported = i;
+      if (rand < cumsum) {
+        return actions[i];
+      }
+    }
+    if (lastSupported < 0) throw new RangeError("no supported action");
+    return actions[lastSupported];
+  };
+
   // efe.jsx
   var import_react4 = __toESM(require_react(), 1);
 
@@ -14971,9 +15163,6 @@
     visited: "#4B5563"
     // gray-600: visited tiles
   };
-  var GRID_SIZE = 10;
-  var TEMPERATURE_CATEGORIES = ["Cold", "Cool", "Warm", "Hot"];
-  var PH_CATEGORIES = ["Acidic", "Neutral", "Basic"];
   var TEMP_COLORS = {
     "Cold": "#3B82F6",
     // blue
@@ -14991,209 +15180,6 @@
     // gray
     "Basic": "#10B981"
     // emerald
-  };
-  var entropy = (probs) => {
-    if (!Array.isArray(probs) || probs.length === 0) {
-      console.warn("entropy: invalid input, returning 0");
-      return 0;
-    }
-    let h = 0;
-    for (const p of probs) {
-      if (p > 0) {
-        h -= p * Math.log2(p);
-      }
-    }
-    if (h < 0) {
-      console.warn("entropy: computed negative value, clamping to 0", h);
-      return 0;
-    }
-    return h;
-  };
-  var klDivergence = (p, q) => {
-    if (!Array.isArray(p) || !Array.isArray(q) || p.length !== q.length) {
-      console.warn("klDivergence: invalid input dimensions", { pLength: p?.length, qLength: q?.length });
-      return Infinity;
-    }
-    let kl = 0;
-    for (let i = 0; i < p.length; i++) {
-      if (p[i] > 0) {
-        if (q[i] <= 0) {
-          return Infinity;
-        }
-        kl += p[i] * Math.log2(p[i] / q[i]);
-      }
-    }
-    if (kl < -1e-10) {
-      console.warn("klDivergence: computed negative value (numerical error)", kl);
-      return Math.max(0, kl);
-    }
-    return kl;
-  };
-  var normalize = (probs) => {
-    const sum = probs.reduce((a, b) => a + b, 0);
-    if (sum === 0) return probs.map(() => 1 / probs.length);
-    return probs.map((p) => p / sum);
-  };
-  var gaussianPDF = (x, mu, sigma) => {
-    if (sigma <= 0) return 0;
-    const coef = 1 / (sigma * Math.sqrt(2 * Math.PI));
-    const exponent = -0.5 * Math.pow((x - mu) / sigma, 2);
-    return coef * Math.exp(exponent);
-  };
-  var preferenceToCategoryDist = (categories, mu, sigma) => {
-    const n = categories.length;
-    const probs = [];
-    const step = 1 / n;
-    for (let i = 0; i < n; i++) {
-      const center = (i + 0.5) * step;
-      const density = gaussianPDF(center, mu, sigma);
-      probs.push(density);
-    }
-    return normalize(probs);
-  };
-  var generateGridworld = () => {
-    const grid = [];
-    for (let row = 0; row < GRID_SIZE; row++) {
-      const gridRow = [];
-      for (let col = 0; col < GRID_SIZE; col++) {
-        gridRow.push({
-          row,
-          col,
-          temperature: TEMPERATURE_CATEGORIES[Math.floor(Math.random() * TEMPERATURE_CATEGORIES.length)],
-          pH: PH_CATEGORIES[Math.floor(Math.random() * PH_CATEGORIES.length)]
-        });
-      }
-      grid.push(gridRow);
-    }
-    return grid;
-  };
-  var initializeBeliefs = () => {
-    const beliefs = {};
-    for (let row = 0; row < GRID_SIZE; row++) {
-      for (let col = 0; col < GRID_SIZE; col++) {
-        const key = `${row},${col}`;
-        beliefs[key] = {
-          temperature: TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length),
-          pH: PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length)
-        };
-      }
-    }
-    return beliefs;
-  };
-  var updateBeliefs = (tile, beliefs) => {
-    const key = `${tile.row},${tile.col}`;
-    const newBeliefs = { ...beliefs };
-    newBeliefs[key] = {
-      temperature: TEMPERATURE_CATEGORIES.map((cat) => cat === tile.temperature ? 1 : 0),
-      pH: PH_CATEGORIES.map((cat) => cat === tile.pH ? 1 : 0)
-    };
-    return newBeliefs;
-  };
-  var getTile = (gridworld, row, col) => {
-    if (row < 0 || row >= GRID_SIZE || col < 0 || col >= GRID_SIZE) return null;
-    return gridworld[row][col];
-  };
-  var predictOutcome = (action, agentPos, gridworld) => {
-    let newRow = agentPos.row;
-    let newCol = agentPos.col;
-    if (action === "Up") newRow = Math.max(0, agentPos.row - 1);
-    else if (action === "Down") newRow = Math.min(GRID_SIZE - 1, agentPos.row + 1);
-    else if (action === "Left") newCol = Math.max(0, agentPos.col - 1);
-    else if (action === "Right") newCol = Math.min(GRID_SIZE - 1, agentPos.col + 1);
-    return getTile(gridworld, newRow, newCol);
-  };
-  var computePragmaticValue = (predictedTile, beliefs, preferences, tileKey) => {
-    if (!predictedTile) {
-      console.warn("computePragmaticValue: invalid tile");
-      return Infinity;
-    }
-    const tempBelief = beliefs[tileKey]?.temperature || TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length);
-    const pHBelief = beliefs[tileKey]?.pH || PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length);
-    const tempPreference = preferenceToCategoryDist(
-      TEMPERATURE_CATEGORIES,
-      preferences.temperature.mu,
-      preferences.temperature.sigma
-    );
-    const pHPreference = preferenceToCategoryDist(
-      PH_CATEGORIES,
-      preferences.pH.mu,
-      preferences.pH.sigma
-    );
-    const tempKL = klDivergence(tempBelief, tempPreference);
-    const pHKL = klDivergence(pHBelief, pHPreference);
-    const pragmatic = tempKL + pHKL;
-    if (!isFinite(pragmatic) || pragmatic < 0) {
-      console.warn("computePragmaticValue: invalid result", { tempKL, pHKL, pragmatic });
-    }
-    return pragmatic;
-  };
-  var computeEpistemicValue = (action, agentPos, beliefs, gridworld) => {
-    const predictedTile = predictOutcome(action, agentPos, gridworld);
-    if (!predictedTile) {
-      console.warn("computeEpistemicValue: invalid action outcome");
-      return 0;
-    }
-    const tileKey = `${predictedTile.row},${predictedTile.col}`;
-    const currentTempBelief = beliefs[tileKey]?.temperature || TEMPERATURE_CATEGORIES.map(() => 1 / TEMPERATURE_CATEGORIES.length);
-    const currentPHBelief = beliefs[tileKey]?.pH || PH_CATEGORIES.map(() => 1 / PH_CATEGORIES.length);
-    const tempEntropy = entropy(currentTempBelief);
-    const pHEntropy = entropy(currentPHBelief);
-    const currentEntropy = tempEntropy + pHEntropy;
-    const futureEntropy = 0;
-    const epistemic = currentEntropy - futureEntropy;
-    if (epistemic < 0 || !isFinite(epistemic)) {
-      console.warn("computeEpistemicValue: invalid result", { currentEntropy, epistemic });
-      return Math.max(0, epistemic);
-    }
-    return epistemic;
-  };
-  var computeEFE = (action, agentPos, beliefs, preferences, gridworld) => {
-    const predictedTile = predictOutcome(action, agentPos, gridworld);
-    if (!predictedTile) return { efe: Infinity, pragmatic: Infinity, epistemic: 0 };
-    const tileKey = `${predictedTile.row},${predictedTile.col}`;
-    const pragmatic = computePragmaticValue(predictedTile, beliefs, preferences, tileKey);
-    const epistemic = computeEpistemicValue(action, agentPos, beliefs, gridworld);
-    const efe = pragmatic - epistemic;
-    return { efe, pragmatic, epistemic };
-  };
-  var computeActionPosterior = (actions, efeValues, actionPrior, beta = 1) => {
-    const logits = actions.map((action, i) => {
-      const prior = actionPrior[action] || 0;
-      const efe = efeValues[i].efe;
-      if (prior <= 0) return -Infinity;
-      if (!isFinite(efe)) return -Infinity;
-      return Math.log(prior) - beta * efe;
-    });
-    const finiteLogits = logits.filter((x) => isFinite(x));
-    if (finiteLogits.length === 0) {
-      return actions.map(() => 1 / actions.length);
-    }
-    const maxLogit = Math.max(...finiteLogits);
-    const unnormalized = logits.map((logit) => {
-      if (!isFinite(logit)) return 0;
-      return Math.exp(logit - maxLogit);
-    });
-    const sum = unnormalized.reduce((a, b) => a + b, 0);
-    if (sum === 0 || !isFinite(sum)) {
-      return actions.map(() => 1 / actions.length);
-    }
-    const posterior = unnormalized.map((p) => p / sum);
-    const posteriorSum = posterior.reduce((a, b) => a + b, 0);
-    if (Math.abs(posteriorSum - 1) > 1e-10) {
-      return posterior.map((p) => p / posteriorSum);
-    }
-    return posterior;
-  };
-  var sampleAction = (actions, posterior) => {
-    const rand = Math.random();
-    let cumsum = 0;
-    for (let i = 0; i < actions.length; i++) {
-      cumsum += posterior[i];
-      if (rand <= cumsum) {
-        return actions[i];
-      }
-    }
-    return actions[actions.length - 1];
   };
   var Section = ({ title, children, defaultOpen = true, hint = null }) => {
     const [isOpen, setIsOpen] = (0, import_react4.useState)(defaultOpen);
@@ -15529,11 +15515,11 @@
                 ),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-1 space-x-3", style: { color: COLORS.textDim }, children: [
                   /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-                    "Pragmatic: ",
+                    "Cost: ",
                     efeValues[i].pragmatic.toFixed(3)
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-                    "Epistemic: ",
+                    "Gain: ",
                     efeValues[i].epistemic.toFixed(3)
                   ] })
                 ] })
@@ -15547,7 +15533,7 @@
     ] });
   };
   var ActionEvaluationPanel = ({ actions, efeValues, optimalAction, actionPrior, actionPosterior, onActionClick, onSampleAction }) => {
-    const maxEFE = Math.max(...efeValues.map((v) => Math.abs(v.efe)), 0.01);
+    const maxEFE = Math.max(...efeValues.flatMap((v) => [Math.abs(v.efe), v.pragmatic, v.epistemic]), 0.01);
     const actionIcons = {
       "Up": ArrowUp,
       "Down": ArrowDown,
@@ -15600,7 +15586,7 @@
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono w-16 text-right", style: { color: COLORS.efe }, children: values.efe.toFixed(3) })
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Pragmatic:" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Cost:" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "flex-1 rounded h-2 overflow-hidden", style: { backgroundColor: COLORS.border }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
                     "div",
                     {
@@ -15611,7 +15597,7 @@
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono w-16 text-right", style: { color: COLORS.pragmatic }, children: values.pragmatic.toFixed(3) })
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Epistemic:" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Gain:" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "flex-1 rounded h-2 overflow-hidden", style: { backgroundColor: COLORS.border }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
                     "div",
                     {
@@ -15625,7 +15611,7 @@
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20", style: { color: COLORS.textDim }, children: "Prior:" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs", style: { color: COLORS.textMuted }, children: actionPrior[action]?.toFixed(2) || "0.00" }),
                   /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-20 ml-auto", style: { color: COLORS.textDim }, children: "Posterior:" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs font-bold", style: { color: COLORS.efe }, children: actionPosterior[i] > 0 && actionPosterior[i] < 0.01 ? actionPosterior[i].toExponential(2) : actionPosterior[i]?.toFixed(3) || "0.00" })
+                  /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "font-mono text-xs font-bold", style: { color: COLORS.efe }, children: !actionPosterior ? "undefined" : actionPosterior[i] > 0 && actionPosterior[i] < 0.01 ? actionPosterior[i].toExponential(2) : actionPosterior[i]?.toFixed(3) || "0.00" })
                 ] })
               ] })
             ]
@@ -15891,7 +15877,7 @@
       console.log("Action Posterior:", actions.map((action, i) => ({
         action,
         prior: actionPrior[action] || 0,
-        posterior: actionPosterior[i]
+        posterior: actionPosterior?.[i] ?? null
       })));
     }, [actionPosterior, actionPrior, actions]);
     const executeAction = (action) => {
@@ -15948,9 +15934,10 @@
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "text-sm", style: { color: COLORS.textMuted }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "efe", children: "EFE(a)" }),
           " = ",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "pragmatic", children: "Pragmatic" }),
-          " + ",
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "epistemic", children: "Epistemic" })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "pragmatic", children: "Preference cost" }),
+          " \u2212 ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "epistemic", children: "Information gain" }),
+          " (bits)"
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex flex-col lg:flex-row gap-3 max-w-7xl mx-auto", children: [
@@ -16016,7 +16003,7 @@
               )
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { title: "Action Prior", defaultOpen: true, hint: "P(a)", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, { title: "Action Prior", defaultOpen: true, hint: "relative weights", children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "space-y-2 mb-3", children: actions.map((action) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "flex items-center gap-2", children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "text-xs w-16", style: { color: COLORS.textMuted }, children: [
                 action,
@@ -16030,7 +16017,11 @@
                   max: 1,
                   step: 0.01,
                   value: actionPrior[action] || 0,
-                  onChange: (e) => setActionPrior((prev) => ({ ...prev, [action]: parseFloat(e.target.value) })),
+                  "aria-label": `Prior weight for ${action}`,
+                  onChange: (e) => {
+                    const weight = Number(e.target.value);
+                    setActionPrior((prev) => ({ ...prev, [action]: weight }));
+                  },
                   className: "flex-1 h-2 rounded-lg appearance-none cursor-pointer",
                   style: { accentColor: COLORS.action, backgroundColor: COLORS.border }
                 }
@@ -16049,7 +16040,7 @@
                 },
                 className: "w-full px-2 py-1 rounded text-xs transition-colors mb-2",
                 style: { backgroundColor: COLORS.border, color: COLORS.text },
-                children: "Reset to Uniform (0.25)"
+                children: "Reset to equal movement weights"
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mb-2", style: { color: COLORS.textDim }, children: [
@@ -16061,7 +16052,7 @@
               {
                 actions,
                 distribution: actions.map((a) => actionPrior[a] || 0),
-                title: "Prior Distribution",
+                title: "Prior weights",
                 color: COLORS.action,
                 width: 300,
                 height: 120
@@ -16078,7 +16069,7 @@
                 "input",
                 {
                   type: "range",
-                  min: 0.1,
+                  min: 0,
                   max: 5,
                   step: 0.1,
                   value: beta,
@@ -16088,33 +16079,35 @@
                 }
               ),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-1 space-y-1", style: { color: COLORS.textDim }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Higher \u03B2 = more deterministic (focus on low EFE actions)" }),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Lower \u03B2 = more exploratory (more uniform distribution)" })
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "Increasing \u03B2 favors lower EFE relative to the prior." }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: "At \u03B2 = 0, the posterior equals the normalized supported prior." })
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              ActionDistributionPlot,
-              {
-                actions,
-                distribution: actionPosterior,
-                title: "Posterior: P(a) = softmax(log(P_prior(a)) - \u03B2 \xD7 EFE(a))",
-                color: COLORS.efe,
-                width: 300,
-                height: 120
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-2 p-2 rounded", style: { backgroundColor: COLORS.bg, color: COLORS.textMuted }, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-                "Sum: ",
-                actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-1", children: [
-                "Non-zero actions: ",
-                actionPosterior.filter((p) => p > 0).length,
-                " / ",
-                actions.length
+            actionPosterior ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                ActionDistributionPlot,
+                {
+                  actions,
+                  distribution: actionPosterior,
+                  title: "Posterior: P(a) = softmax(log(P_prior(a)) - \u03B2 \xD7 EFE(a))",
+                  color: COLORS.efe,
+                  width: 300,
+                  height: 120
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs mt-2 p-2 rounded", style: { backgroundColor: COLORS.bg, color: COLORS.textMuted }, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+                  "Sum: ",
+                  actionPosterior.reduce((a, b) => a + b, 0).toFixed(6)
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-1", children: [
+                  "Non-zero actions: ",
+                  actionPosterior.filter((p) => p > 0).length,
+                  " / ",
+                  actions.length
+                ] })
               ] })
-            ] })
+            ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { role: "status", children: "No supported action. Give at least one finite-cost action positive weight to sample." })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { title: "Actions", defaultOpen: true, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             ActionEvaluationPanel,
@@ -16125,7 +16118,7 @@
               actionPrior,
               actionPosterior,
               onActionClick: executeAction,
-              onSampleAction: sampleAndExecuteAction
+              onSampleAction: actionPosterior ? sampleAndExecuteAction : null
             }
           ) }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, { title: "Gridworld Controls", defaultOpen: false, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -16371,26 +16364,28 @@
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "font-mono text-center mb-2", style: { color: COLORS.text }, children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "efe", children: "EFE(a)" }),
               " = ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "pragmatic", children: "Pragmatic(a)" }),
-              " + ",
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "epistemic", children: "Epistemic(a)" })
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "pragmatic", children: "Cost(a)" }),
+              " \u2212 ",
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(V, { type: "epistemic", children: "Gain(a)" })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "text-xs space-y-1", style: { color: COLORS.textMuted }, children: [
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Pragmatic Value:" }),
-                " D",
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sub, { children: "KL" }),
-                "[P(o|a) || C(o)]"
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Preference cost" }),
+                " = E[\u2212log\u2082 C(O) | a]"
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { color: COLORS.textDim }, children: "Measures alignment with preference distributions. Lower = better." }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { color: COLORS.textDim }, children: "A predicted outcome costs more when the agent gives it less preference." }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-2", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Epistemic Value:" }),
-                " E[H[P(s|o,a)]] - H[P(s)]"
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Information gain" }),
+                " = H(S | a) \u2212 E[H(S | O,a) | a]"
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { style: { color: COLORS.textDim }, children: "Measures expected information gain. Higher = more exploration." }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { style: { color: COLORS.textDim }, children: [
+                "Each tile reveals both attributes perfectly. Gain equals predicted outcome entropy in this model, so EFE equals D",
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sub, { children: "KL" }),
+                "[P(O|a) || C(O)]."
+              ] }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "mt-2", style: { color: COLORS.text }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Action Selection:" }),
-                " Minimize EFE to balance preference satisfaction and information gathering."
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Action selection" }),
+                " weights the prior by exp(\u2212\u03B2 EFE). The highlighted minimum can differ from the most probable action."
               ] })
             ] })
           ] }) }) })

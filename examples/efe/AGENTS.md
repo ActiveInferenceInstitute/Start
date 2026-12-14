@@ -4,6 +4,12 @@
 
 Technical documentation for the Expected Free Energy (EFE) gridworld action selection example.
 
+## Checking the mathematics
+
+The JSX dashboard imports [model.js](model.js). Run `node --test model.test.js`
+to exercise the numerical identities before rebuilding the HTML. Run
+`npm run build` after edits to either the model or the dashboard.
+
 ## Files
 
 ### `efe.jsx`
@@ -34,7 +40,7 @@ from a CDN and needs network access for full styling.
 
 **Mathematical Functions**:
 - `computeEFE` - Main EFE computation for an action
-- `computePragmaticValue` - KL divergence between predicted outcome and preference
+- `computePragmaticValue` - Expected negative log preference in bits
 - `computeEpistemicValue` - Expected information gain from action
 - `updateBeliefs` - Bayesian update of beliefs after observation
 - `predictOutcome` - Determine which tile will be visited

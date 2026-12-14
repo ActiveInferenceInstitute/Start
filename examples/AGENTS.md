@@ -4,6 +4,14 @@
 
 Technical documentation for example files and demonstrations in the START project.
 
+## Verifying the numerical examples
+
+Run `node --test examples/efe/model.test.js examples/vfe/model.test.js`
+from the repository root. The examples use separate model modules. The
+gridworld computes one-step expected free energy in bits, while Gaussian
+perception computes variational free energy in nats. To change a model,
+update its regression cases and rebuild the corresponding browser bundle.
+
 ## Directory Structure
 
 Examples are organized in subfolders, each containing:
