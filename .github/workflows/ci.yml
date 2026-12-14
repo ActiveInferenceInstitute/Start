@@ -117,6 +117,9 @@ jobs:
       - name: Build docs and validate links
         run: uv run start-gate docs
 
+      - name: Check the browser examples' numerical identities
+        run: node --test examples/efe/model.test.js examples/vfe/model.test.js
+
       - name: Verify generated gate numbers
         run: uv run start-gate numbers
 
