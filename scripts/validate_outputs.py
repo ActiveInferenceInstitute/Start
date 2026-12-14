@@ -225,13 +225,13 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                             finding["warnings"].append(f"translation missing {key} metadata")
                     language = frontmatter.get("language")
                     script = frontmatter.get("script")
-                    if language and script:
-                        try:
-                            config = load_languages_config(directory=root / "data" / "config")
-                            expected_script = get_script_mapping(language, config)
-                        except (OSError, ValueError, KeyError):
-                            expected_script = script
-                        if script != expected_script:
+                    try:
+                        config = load_languages_config(directory=root / "data" / "config")
+                    except (OSError, ValueError, KeyError):
+                        config = {}
+                        finding["warnings"].append("translation language configuration unavailable")
+                    if language and script and config:
+                        if script != get_script_mapping(language, config):
                             finding["warnings"].append(
                                 "translation script does not match configured mapping for "
                                 f"{language}"
@@ -248,6 +248,7 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                             text,
                             language or "",
                             require_parity=publication,
+                            language_config=config,
                         )
                         finding["metrics"]["translation_quality"] = translation_quality.metrics
                         # Translation validation also runs the generic text checks.

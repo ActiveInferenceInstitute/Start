@@ -184,14 +184,21 @@ def test_requested_checkout_supplies_translation_config(tmp_path: Path, monkeypa
     monkeypatch.setenv("START_REPO_ROOT", str(tmp_path / "unrelated"))
     config = tmp_path / "data" / "config" / filename
     config.parent.mkdir(parents=True)
-    doc = tmp_path / "data" / "translated_curriculums" / "reader" / "demo.md"
+    source = tmp_path / "data" / "written_curriculums" / "lesson" / "complete_curriculum_1.md"
+    source.parent.mkdir(parents=True)
+    source.write_text("Source text.")
+    doc = tmp_path / "data" / "translated_curriculums" / "reader" / "lesson_curriculum_1.md"
     doc.parent.mkdir(parents=True)
     doc.write_text("---\nlanguage: Spanish\nscript: Latin\nevidence_status: test\n---\nTexto.\n")
-    for mapping in ("Latin", "Other"):
+    for mapping in ("Latin", "Arabic"):
         yaml = f"target_languages: [Spanish]\nscript_mappings:\n  Spanish: {mapping}\n"
         config.write_text(yaml if filename.endswith("yaml") else f"---\n{yaml}---\n")
         review = review_artifacts(tmp_path)
-        notices = review["artifacts"][0]["warnings"]
+        row = next(r for r in review["artifacts"] if r["path"].endswith(doc.name))
+        notices = row["warnings"]
+        assert any("expected Arabic script" in msg for msg in row["errors"]) == (
+            mapping == "Arabic"
+        )
         assert any("configured mapping" in msg for msg in notices) == (mapping != "Latin")
         assert (
             review["configuration"][f"data/config/{filename}"]
