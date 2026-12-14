@@ -83,6 +83,9 @@ def tracked_files() -> list[Path]:
 
 
 def is_generated_or_third_party(path: Path) -> bool:
+    # The curriculum inventory excludes reader guides from generated artifacts.
+    if path.name == "README.md" and path.is_relative_to("data/written_curriculums"):
+        return False
     normalized = path.as_posix()
     return path.name in GENERATED_OR_THIRD_PARTY_FILES or normalized.startswith(
         GENERATED_OR_THIRD_PARTY_PREFIXES
