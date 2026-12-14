@@ -3635,6 +3635,7 @@ source = { editable = "." }
 dependencies = [
     { name = "adjusttext" },
     { name = "gitpython" },
+    { name = "markdown-it-py" },
     { name = "matplotlib" },
     { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -3674,6 +3675,7 @@ requires-dist = [
     { name = "black", marker = "extra == 'dev'", specifier = ">=26.10.1" },
     { name = "defusedxml", marker = "extra == 'dev'", specifier = ">=0.7.1" },
     { name = "gitpython", specifier = ">=3.2.1" },
+    { name = "markdown-it-py", specifier = ">=4.2.0" },
     { name = "matplotlib", specifier = ">=3.10.9" },
     { name = "mkdocs", marker = "extra == 'dev'", specifier = ">=1.6.1" },
     { name = "mkdocs-material", marker = "extra == 'dev'", specifier = ">=9.8.2" },

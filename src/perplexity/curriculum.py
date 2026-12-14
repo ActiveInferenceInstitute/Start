@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+from markdown_it import MarkdownIt
 from openai import OpenAI
 
 from src.common.io import (
@@ -246,6 +247,19 @@ def _load_research_content(research_file: str) -> tuple[str, str]:
     return stem_name, read_text(path)
 
 
+def _check_link_schemes(section: str, content: str) -> None:
+    """Reject malformed HTTP targets before writing either curriculum format."""
+    document = MarkdownIt("commonmark").enable("table").parse(content)
+    for block in document:
+        for token in block.children or ():
+            if token.type == "link_open":
+                target = str(token.attrGet("href"))
+                if re.match(r"^https?\.//", target, re.IGNORECASE):
+                    raise ValueError(
+                        f"{section}: malformed HTTP link. Verify the destination before saving."
+                    )
+
+
 def save_section(output_dir: str, entity_name: str, section_name: str, content: str) -> Path:
     if not isinstance(entity_name, str) or not entity_name.strip():
         raise ValueError("entity_name cannot be empty")
@@ -253,12 +267,14 @@ def save_section(output_dir: str, entity_name: str, section_name: str, content: 
         raise ValueError("section_name cannot be empty")
     if not isinstance(content, str) or not content.strip():
         raise ValueError("section content cannot be empty")
+    document = f"# {section_name}\n\n{content}"
+    _check_link_schemes(section_name, document)
     base = Path(output_dir) if output_dir else data_written_curriculums_dir()
     entity_dir = ensure_directory(base / safe_name(entity_name))
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     filename = f"{safe_name(section_name).lower()}_{timestamp}.md"
     file_path = next_available_path(entity_dir / filename)
-    write_text(file_path, f"# {section_name}\n\n{content}")
+    write_text(file_path, document)
     return file_path
 
 
@@ -330,6 +346,11 @@ def save_complete_curriculum(
     if save_intermediate_results:
         for key, value in _intermediate_section_files(entity_dir, sections, timestamp).items():
             bundle[key] = value
+    # A reference definition may live in another chapter. Parse the exact
+    # assembled Markdown and each standalone file before publishing either.
+    for path, document in bundle.items():
+        if path.suffix == ".md":
+            _check_link_schemes(path.name, document)
     write_text_bundle(bundle)
     return md_path
 

@@ -30,6 +30,22 @@ data/
 - Structure: per-display-name folders containing section `.md` files and a summary `.json`.
 - Example: `data/written_curriculums/Coffee Roasting/`
 
+#### Reading the Coffee Roasting curriculum
+
+In section 2 of the September 3, 2025 edition, follow the
+[Computational Psychiatry Course](https://www.tnu.ethz.ch/en/teaching/cpcourse)
+at the Translational Neuromodeling Unit and the
+[pymdp repository](https://github.com/infer-actively/pymdp).
+The original course path has also moved. Fixing the punctuation alone would leave a broken link.
+The [reader guide](https://github.com/ActiveInferenceInstitute/Start/tree/main/data/written_curriculums/Coffee%20Roasting)
+identifies the affected copies. These corrections concern navigation only.
+The dated outputs retain their recorded bytes and original provenance status.
+
+New section and complete curriculum writes check Markdown link destinations before any
+output is saved. A period in place of the colon before the two slashes of an HTTP or
+HTTPS address stops the write. Verify the actual destination before retrying. The check
+runs offline and leaves literal code examples alone.
+
 ### Translated Curriculums
 - Structure: stable language-ID subfolders (e.g., `spanish/`, `french/`, `chinese/`).
 - Contents: `<entity-id>_curriculum_<language-id>_<timestamp>.md` with source hashes and parity metadata.
