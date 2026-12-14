@@ -23,6 +23,7 @@ dependencies = [
   "openai>=3.60.0",
   "numpy>=2.2.6",
   "pandas>=3.1.2",
+  "markdown-it-py>=4.2.0",
   "matplotlib>=3.10.9",
   "seaborn>=0.13.2",
   "scikit-learn>=1.7.2",
