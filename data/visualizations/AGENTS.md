@@ -26,4 +26,4 @@ files; regenerate, validate, and review the manifest instead.
 
 Cross-references: [README.md](README.md),
 [src/visualization/runner.py](../../src/visualization/runner.py), and
-[visualization guide](../../docs/visualizations.md).
+[visualization guide](../../docs/architecture/visualizations.md).
