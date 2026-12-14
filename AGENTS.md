@@ -2,7 +2,18 @@
 
 ## Overview
 
-This document provides technical documentation for repository-level entry points, scripts, and main functions.
+Start from the repository root with `uv sync --locked --all-extras --dev`.
+Use the [gate guide](docs/development/gate.md) to select checks by change.
+
+| Change | Local check | Evidence to inspect |
+| --- | --- | --- |
+| Guides, links or navigation | `uv run start-gate docs` | Strict site build and tracked-file validation |
+| Pipeline or output schema | `uv run start-gate artifacts` | Fixture replay, output contracts and provenance baseline |
+| Charts or diagrams | `uv run pytest tests/test_visualization_runner.py` | [Visualization manifest](data/visualizations/AGENTS.md) and hashes |
+
+Run the [offline example](README.md#offline-example) in a fresh directory
+before updating shared fixtures. Inspect the failed stage's checkpoint and
+input hashes before changing a baseline. Keep provider calls out of offline checks.
 
 The canonical forward backlog is [TODO.md](TODO.md). It contains only
 unchecked future work; completed implementation checklists do not belong in

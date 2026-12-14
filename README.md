@@ -7,7 +7,10 @@
 > **An advanced AI-powered system for creating personalized Active Inference and Free Energy Principle curricula**
 > Quick links: [activeinference.institute](https://www.activeinference.institute/) • [activities.activeinference.institute](https://activities.activeinference.institute/) • [x.com/InferenceActive](https://x.com/InferenceActive) • [discord.activeinference.institute](https://discord.activeinference.institute/) • [donate.activeinference.institute](http://donate.activeinference.institute/) • [youtube.com/c/ActiveInference](https://www.youtube.com/c/ActiveInference/) • [video.activeinference.institute](https://video.activeinference.institute/)
 
-START combines optional live research capabilities with sophisticated content generation to produce personalized educational materials for Active Inference and the Free Energy Principle. Every generated artifact carries an evidence status; synthetic foundation material is not presented as live research.
+Choose a subject, a learner and a language. START takes a curriculum through
+research, preparation, generation, parsing and rendering. To explore an authored
+lesson, start with the [Gaussian perception lab](docs/guides/gaussian_perception_lab.md).
+To try the pipeline without provider accounts, run the [offline example](#offline-example).
 
 > 📌 Start here: **[here.md](here.md)** — interactive landing for the full experience. Also see the **[Docs Hub](docs/README.md)** and this **README** for GitHub-oriented navigation.
 
@@ -176,43 +179,40 @@ See `docs/guides/getting_started.md` for full command lists and script paths.
 
 ## 🛠️ **Quick Installation**
 
-### Prerequisites
-- Python 3.11+ (3.12 pinned via [`.python-version`](.python-version))
-- [uv package manager](https://astral.sh/uv)
-- Perplexity API key for research
-- OpenRouter API key for content generation
+Use Python 3.11 or newer (the [project default](.python-version) is 3.12),
+Git and [uv](https://astral.sh/uv). The first sync downloads dependencies.
 
-### Installation Steps
 ```bash
-# Install uv package manager
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Clone and set up project
 git clone https://github.com/ActiveInferenceInstitute/Start.git
 cd Start
-
-# Install dependencies
-uv sync --all-extras --dev
-
-# Download language models
-uv run python -m spacy download en_core_web_sm
-
-# Configure API keys
-cp .env.example .env
-$EDITOR .env  # Add PERPLEXITY_API_KEY and OPENROUTER_API_KEY
-
-# Verify installation
-uv run start-gate fast     # tests not marked slow/network/integration
-uv run start-gate lint     # ruff, black, shell syntax
+uv sync --locked --all-extras --dev
 ```
+
+### Offline example
+
+From the repository root, run the five stages on a synthetic lesson in a
+temporary directory. This keeps the committed fixtures intact.
+
+```bash
+demo=$(mktemp -d)
+uv run --locked start-regenerate-offline --output-dir "$demo"
+cat "$demo"/fixtures/*/rendered/curriculum.md
+```
+
+Look for `offline fixture run offline-fixture: ok`. Trace the lesson back to
+its inputs in `$demo/.runs/offline-fixture/manifest.json`. The status
+`offline_fixture` identifies synthetic material. Review factual claims separately.
 
 ## 🎯 **Getting Started**
 
-See `docs/guides/getting_started.md` for first-run commands, generation steps, and exploring outputs.
+For live research and generation, use the [provider setup guide](docs/reference/environment.md)
+and [first-run instructions](docs/guides/getting_started.md). Keep credentials
+in a local environment file. The offline example needs no keys.
 
 ## ⚙️ **Configuration System**
 
-See `docs/reference/configuration.md` for YAML examples and CLI usage.
+See the [configuration reference](docs/reference/configuration.md) for YAML
+examples and CLI usage.
 
 ## 📈 **Generated Content Quality**
 
@@ -336,7 +336,7 @@ We welcome contributions! See our [Contributing Guide](docs/development/CONTRIBU
 ### Development Workflow
 ```bash
 # Set up development environment
-uv sync --all-extras --dev
+uv sync --locked --all-extras --dev
 
 # Run quality checks through the one gate entry point (see docs/development/gate.md)
 uv run start-gate          # default arm: fast selection
