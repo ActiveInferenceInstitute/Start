@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from .artifacts import sha256_file
+from .artifacts import verified_visualization_artifacts
 from .quality import QualityReport, validate_generated_text, validate_translation
 
 
@@ -121,8 +121,9 @@ def parse_visualization_response(
     *,
     require_output: bool = True,
     require_manifest: bool = False,
+    input_root: Path | None = None,
 ) -> VisualizationResponse:
-    """Validate visualization paths without interpreting their visual meaning."""
+    """Check declared outputs, plus source bytes when given a trusted input root."""
 
     report = QualityReport()
     paths = tuple(dict.fromkeys(str(path) for path in output_paths))
@@ -147,31 +148,13 @@ def parse_visualization_response(
         if path.suffix.lower() == ".png" and path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
             report.fail(f"visualization artifact is not a valid PNG: {raw_path}")
     for manifest_path in manifests:
+        if manifest_path.is_symlink():
+            continue  # Already rejected above. Do not follow a linked manifest.
         try:
             payload = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            report.fail(f"visualization manifest is unreadable: {manifest_path}: {exc}")
-            continue
-        if not isinstance(payload, dict) or payload.get("kind") != "visualization_bundle":
-            report.fail(f"visualization manifest has an invalid kind: {manifest_path}")
-            continue
-        for record in payload.get("artifacts", []):
-            if not isinstance(record, dict) or not isinstance(record.get("path"), str):
-                report.fail(
-                    "visualization manifest has an invalid artifact record: " f"{manifest_path}"
-                )
-                continue
-            artifact = (manifest_path.parent / record["path"]).resolve()
-            try:
-                artifact.relative_to(manifest_path.parent.resolve())
-            except ValueError:
-                report.fail(f"visualization manifest escapes its bundle: {record['path']}")
-                continue
-            expected = record.get("sha256")
-            if not artifact.is_file() or artifact.is_symlink() or not isinstance(expected, str):
-                report.fail(
-                    "visualization manifest references an invalid artifact: " f"{record['path']}"
-                )
-            elif sha256_file(artifact) != expected:
-                report.fail(f"visualization manifest hash mismatch: {record['path']}")
+            verified_visualization_artifacts(
+                payload, output_root=manifest_path.parent, input_root=input_root
+            )
+        except (OSError, ValueError) as exc:
+            report.fail(f"invalid visualization manifest: {manifest_path}: {exc}")
     return VisualizationResponse(paths, report)

@@ -1008,6 +1008,7 @@ professionals in this field.
                 data.get("output_paths", []),
                 require_output=self.config.run_visualizations and not planning,
                 require_manifest=self.config.run_visualizations and not planning,
+                input_root=self.config.output_directories()["curriculum"],
             )
             data["quality"] = visualization.quality.as_dict()
             if self.config.run_visualizations and not planning and not visualization.quality.valid:
