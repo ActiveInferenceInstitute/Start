@@ -27,6 +27,66 @@ def has_visualization_lists(payload: object) -> bool:
     )
 
 
+def verified_visualization_artifacts(
+    payload: Any, *, output_root: Path, input_root: Path | None
+) -> dict[str, str]:
+    """Return relative output digests only after the whole declared bundle passes.
+
+    The producer's saved input_root is descriptive and may name a different
+    computer. Only a caller can supply a trusted curriculum directory. With
+    no input_root, check input declarations but do not read their files.
+    """
+
+    if not has_visualization_lists(payload):
+        raise ValueError("visualization manifest requires input and artifact lists")
+    if payload.get("kind") != "visualization_bundle" or payload.get("schema_version") != "1.0":
+        raise ValueError("visualization manifest has an invalid kind or schema_version")
+
+    def verify(group: str, directory: Path | None) -> dict[str, str]:
+        records = payload[group]
+        if not records:
+            raise ValueError(f"visualization manifest requires nonempty {group}")
+        hashes: dict[str, str] = {}
+        for record in records:
+            if not isinstance(record, dict) or not isinstance(record.get("path"), str):
+                raise ValueError(f"visualization manifest contains an invalid {group} record")
+            path = record["path"]
+            relative = Path(path)
+            if (
+                not relative.parts
+                or relative.anchor
+                or ".." in relative.parts
+                or relative.as_posix() != path
+                or "\\" in path
+                or "\x00" in path
+                or path in hashes
+            ):
+                raise ValueError(f"visualization manifest unsafe or repeated {group} path: {path}")
+            expected = record.get("sha256")
+            if not isinstance(expected, str) or not re.fullmatch("[0-9a-f]{64}", expected):
+                raise ValueError(f"visualization manifest invalid SHA-256: {path}")
+            hashes[path] = expected
+            if directory is None:
+                continue
+            file = directory
+            for part in relative.parts:
+                if file.is_symlink():
+                    raise ValueError(f"visualization manifest symlink boundary: {path}")
+                file = file / part
+            if file.is_symlink() or not file.is_file():
+                raise ValueError(f"visualization manifest missing or linked {group} file: {path}")
+            if sha256_file(file) != expected:
+                raise ValueError(f"visualization manifest {group} hash mismatch: {path}")
+            if "size_bytes" in record and (
+                type(record["size_bytes"]) is not int or record["size_bytes"] != file.stat().st_size
+            ):
+                raise ValueError(f"visualization manifest size mismatch: {path}")
+        return hashes
+
+    verify("inputs", input_root)
+    return verify("artifacts", output_root)
+
+
 def utc_now() -> str:
     """Return an ISO-8601 UTC timestamp."""
 

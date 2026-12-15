@@ -94,6 +94,16 @@ duplicate content. The provenance flag records markers recognized by the audit.
 Reviewers must still verify their origin and relevance. The separate counts
 for missing provenance, warnings and duplicate groups can overlap.
 
+For a visualization bundle, the audit grants manifest-based provenance
+only after both nonempty lists of declared files pass. It checks SHA-256,
+any recorded byte counts, unique relative paths and symlink boundaries.
+The audit and publication validator read inputs under
+`data/written_curriculums` in the checkout being reviewed. They ignore the
+producer's historical `input_root` location. The generation stage supplies
+its own configured curriculum directory. A stale source or chart invalidates
+the bundle. Inspect the changed bytes and the producer before regenerating
+anything. A matching digest establishes file identity only.
+
 The command writes only to standard output and standard error. A successful
 exit means the report was generated. Empty or inconsistent inventories, audit
 errors and detectable changes between the two inventory passes stop the
