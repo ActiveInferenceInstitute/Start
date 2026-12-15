@@ -3,14 +3,14 @@
   "skills": {
     "aii-choose-learning-path": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "e12d45056624eef6949ed859896c143b0be1b4d5c03955491a8f916f552828f5",
-      "references/first-lesson.md": "3723c27a104af015a08f5420c7cd6520d2d3f3a46193512be9bc53959f5f84e7",
+      "SKILL.md": "d096b99c726c8b2baca99150c4f9c5bdb3ff0d21654eb2138f60519a3942cc3f",
+      "references/first-lesson.md": "1b14f89aa97b9a418020876abdd38b7f19bd3aff93f4a4824bc04e8f435624f8",
       "references/perception-to-action.md": "8a633469df00b4534b0bc1cdbee41d66b9d237d553ccab9aa6c328a455dc1fdb"
     },
     "aii-gaussian-perception": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "ac2cf6bf820e76d079f537873c21f6f7148422f91af13e915c4b6a723d1baf47",
-      "references/precision-fixture.md": "71e2c85af0798a02f9641e3d690a798dd95ff031fb312207f25a3edbbdb5897f"
+      "SKILL.md": "2ca4b8f8df3aa9ea5a8bcebc6fce8c855b00257d4c5b22a3ff8254574ea53941",
+      "references/precision-fixture.md": "899a4a40338ae673b5a6aea93fef2db408d933d7783eaa18531357035296a236"
     }
   },
   "target": "portable"
