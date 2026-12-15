@@ -10,7 +10,7 @@ from typing import Any
 
 from src.config.languages import get_script_mapping, load_languages_config
 from src.pipeline import validate_generated_text, validate_translation
-from src.pipeline.artifacts import has_visualization_lists, sha256_file
+from src.pipeline.artifacts import has_visualization_lists, verified_visualization_artifacts
 
 ROOTS = (
     "data/audience_research",
@@ -114,55 +114,20 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 if path.name == "visualization_manifest.json":
-                    if not has_visualization_lists(payload):
-                        finding["valid"] = False
-                        finding["errors"].append(
-                            "visualization manifest requires input and artifact lists"
+                    try:
+                        verified_visualization_artifacts(
+                            payload,
+                            output_root=path.parent,
+                            input_root=root / "data/written_curriculums",
                         )
-                        files.append(finding)
-                        continue
-                    if payload.get("schema_version") != "1.0":
+                    except (OSError, ValueError) as exc:
                         finding["valid"] = False
-                        finding["errors"].append(
-                            "visualization manifest schema_version must be '1.0'"
-                        )
-                    if payload.get("kind") != "visualization_bundle":
-                        finding["valid"] = False
-                        finding["errors"].append(
-                            "visualization manifest kind must be 'visualization_bundle'"
-                        )
-                    for record in payload.get("artifacts", []):
-                        if not isinstance(record, dict) or not isinstance(record.get("path"), str):
-                            finding["valid"] = False
-                            finding["errors"].append(
-                                "visualization manifest contains an invalid artifact record"
-                            )
-                            continue
-                        artifact_path = (path.parent / record["path"]).resolve()
-                        try:
-                            artifact_path.relative_to(path.parent.resolve())
-                        except ValueError:
-                            finding["valid"] = False
-                            finding["errors"].append(
-                                f"visualization manifest artifact escapes bundle: {record['path']}"
-                            )
-                            continue
-                        if not artifact_path.is_file() or artifact_path.is_symlink():
-                            finding["valid"] = False
-                            finding["errors"].append(
-                                f"visualization manifest artifact is missing: {record['path']}"
-                            )
-                            continue
-                        expected = record.get("sha256")
-                        if not isinstance(expected, str) or sha256_file(artifact_path) != expected:
-                            finding["valid"] = False
-                            finding["errors"].append(
-                                f"visualization manifest hash mismatch: {record['path']}"
-                            )
-                    finding["metrics"] = {
-                        "input_count": len(payload.get("inputs", [])),
-                        "artifact_count": len(payload.get("artifacts", [])),
-                    }
+                        finding["errors"].append(str(exc))
+                    if has_visualization_lists(payload):
+                        finding["metrics"] = {
+                            "input_count": len(payload["inputs"]),
+                            "artifact_count": len(payload["artifacts"]),
+                        }
                     files.append(finding)
                     continue
                 metadata = _metadata(payload)

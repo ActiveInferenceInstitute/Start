@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from src.common.io import ensure_parent_dir, write_text
-from src.pipeline.artifacts import has_visualization_lists, sha256_file
+from src.pipeline.artifacts import sha256_file, verified_visualization_artifacts
 
 DEFAULT_ROOTS = (
     "data/audience_research",
@@ -83,20 +83,25 @@ def audit_artifacts(root: Path) -> dict[str, Any]:
     files: list[Path] = []
     missing: list[str] = []
     errors: list[str] = []
-    visual_manifest_paths: set[str] = set()
+    visual_hashes: dict[str, str] = {}
     visual_manifest = root / "data" / "visualizations" / "visualization_manifest.json"
-    if visual_manifest.is_file() and not visual_manifest.is_symlink():
+    if (
+        not _has_symlink_boundary(visual_manifest, root)
+        and not visual_manifest.is_symlink()
+        and visual_manifest.is_file()
+    ):
         try:
             payload = json.loads(visual_manifest.read_text(encoding="utf-8"))
-            if not has_visualization_lists(payload):
-                raise TypeError("visualization manifest requires input and artifact lists")
-            visual_manifest_paths = {
-                (Path("data/visualizations") / str(record["path"])).as_posix()
-                for record in payload.get("artifacts", [])
-                if isinstance(record, dict) and isinstance(record.get("path"), str)
+            verified = verified_visualization_artifacts(
+                payload,
+                output_root=visual_manifest.parent,
+                input_root=root / "data/written_curriculums",
+            )
+            visual_hashes = {
+                f"data/visualizations/{path}": digest for path, digest in verified.items()
             }
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError):
-            errors.append("data/visualizations/visualization_manifest.json: invalid manifest")
+        except (OSError, ValueError) as exc:
+            errors.append(f"data/visualizations/visualization_manifest.json: {exc}")
     for relative in DEFAULT_ROOTS:
         directory = root / relative
         if not directory.exists():
@@ -111,13 +116,6 @@ def audit_artifacts(root: Path) -> dict[str, Any]:
             if not path.is_file():
                 continue
             files.append(path)
-            try:
-                has_provenance = _has_provenance(path) or relative_path in visual_manifest_paths
-            except OSError as exc:
-                errors.append(f"{relative_path}: {exc}")
-                has_provenance = False
-            if not has_provenance:
-                missing.append(relative_path)
 
     by_hash: dict[str, list[str]] = defaultdict(list)
     by_kind: dict[str, int] = defaultdict(int)
@@ -129,6 +127,9 @@ def audit_artifacts(root: Path) -> dict[str, Any]:
             errors.append(f"{path.relative_to(root).as_posix()}: {exc}")
             continue
         relative = path.relative_to(root).as_posix()
+        has_provenance = visual_hashes.get(relative) == digest or _has_provenance(path)
+        if not has_provenance:
+            missing.append(relative)
         kind = path.suffix.lower().lstrip(".") or "file"
         by_hash[digest].append(relative)
         by_kind[kind] += 1
@@ -138,7 +139,7 @@ def audit_artifacts(root: Path) -> dict[str, Any]:
                 "kind": kind,
                 "sha256": digest,
                 "size_bytes": path.stat().st_size,
-                "has_provenance": relative not in missing,
+                "has_provenance": has_provenance,
             }
         )
     duplicate_groups = [sorted(paths) for paths in by_hash.values() if len(paths) > 1]
