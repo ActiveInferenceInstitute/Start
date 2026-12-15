@@ -31,6 +31,7 @@ Technical documentation for test files and their coverage.
 
 ### Visualization
 - `test_visualization_runner.py`: Visualization runner
+- `test_visualization_evidence.py` checks input and output hashes, file sizes and bundle paths across the inventory, publication checks and stage parser.
 
 ### Curriculum Creation
 - `test_curriculum_entrypoints.py`: Curriculum script helpers and translation chunks
