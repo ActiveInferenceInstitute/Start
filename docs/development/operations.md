@@ -134,10 +134,20 @@ Run `uv run start-validate-outputs --json --publication` to inspect individual
 findings. Translation checks apply only to Markdown under
 `data/translated_curriculums/`. A checkout or audience name containing that
 phrase has no effect. A repeated diagnostic appears once in each applicable
-list. Publication mode still promotes translation warnings to errors. When
-several source revisions exist, the validator compares headings with the
-lexicographically last matching file. Verify the actual source revision
-before treating that difference as a translation defect.
+list. Publication mode still promotes translation warnings to errors.
+
+For a translation with `source_sha256` in its opening metadata, the validator
+compares headings against the matching curriculum for that audience. The
+generator hashes UTF-8 text after normalizing line endings. A malformed,
+ambiguous or unmatched hash makes the translation invalid in both modes.
+Restore the corresponding source or regenerate and review the translation.
+Changing a hash to match a newer file would break the provenance record.
+
+For historical translations without that field, heading comparison uses the
+lexicographically last readable matching file, when available. Verify that
+revision by hand before treating a difference as a translation defect.
+A matching hash establishes which text was used for comparison. Translation
+quality and publication approval still require human review.
 
 The public-release gate additionally requires publication-mode content
 validation, a complete provenance review, security sign-off, and human review

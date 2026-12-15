@@ -5,12 +5,18 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 from src.config.languages import get_script_mapping, load_languages_config
+from src.config.schemas import stable_identifier
 from src.pipeline import validate_generated_text, validate_translation
-from src.pipeline.artifacts import has_visualization_lists, verified_visualization_artifacts
+from src.pipeline.artifacts import (
+    has_visualization_lists,
+    sha256_text,
+    verified_visualization_artifacts,
+)
 
 ROOTS = (
     "data/audience_research",
@@ -33,7 +39,7 @@ def _metadata(payload: Any) -> dict[str, Any]:
 
 
 def _frontmatter(text: str) -> dict[str, str]:
-    if not text.startswith("---"):
+    if text.partition("\n")[0].strip() != "---":
         return {}
     lines = text.splitlines()[1:]
     result: dict[str, str] = {}
@@ -42,8 +48,52 @@ def _frontmatter(text: str) -> dict[str, str]:
             break
         if ":" in line:
             key, value = line.split(":", 1)
-            result[key.strip()] = value.strip()
+            key = key.strip()
+            # A second source claim must never override the first.
+            if key in result and key in {"source_sha256", "original_entity", "entity_id"}:
+                result[key] = ""
+            else:
+                result[key] = value.strip()
+    else:
+        if "source_sha256" in result:
+            result["source_sha256"] = ""
     return result
+
+
+def _translation_source(root: Path, path: Path, metadata: dict[str, str]) -> str | None:
+    """Match the generator's UTF-8 text hash within one audience, before parity checks."""
+    digest = metadata.get("source_sha256")
+    audience = path.stem.split("_curriculum_", 1)[0]
+    if digest is not None:
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("translation source_sha256 is malformed or ambiguous")
+        audience = metadata.get("original_entity", audience)
+        if not audience or audience in {".", ".."} or any(c in audience for c in "/\\\0"):
+            raise ValueError("translation source_sha256 has an invalid audience")
+        entity = stable_identifier(audience)
+        prefix = f"{entity}_curriculum_"
+        if "language_id" in metadata:
+            prefix += metadata["language_id"] + "_"
+        if metadata.get("entity_id", entity) != entity or not path.stem.startswith(prefix):
+            raise ValueError("translation source_sha256 has conflicting audience metadata")
+    if not audience or audience in {".", ".."}:
+        return None
+    directory = root / "data/written_curriculums" / audience
+    if not directory.is_symlink() and not _has_symlink_boundary(directory, root):
+        candidates = sorted(directory.glob("complete_curriculum_*.md"), reverse=True)
+        for candidate in candidates:
+            if candidate.is_symlink() or not candidate.is_file():
+                continue
+            try:
+                source = candidate.read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                # The written-curriculum scan reports unreadable outputs separately.
+                continue
+            if digest is None or sha256_text(source) == digest:
+                return source
+    if digest is not None:
+        raise ValueError("translation source_sha256 does not match an available curriculum")
+    return None
 
 
 def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]:
@@ -201,15 +251,15 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                                 "translation script does not match configured mapping for "
                                 f"{language}"
                             )
-                    entity_name = path.stem.split("_curriculum_", 1)[0]
-                    source_candidates = sorted(
-                        (root / "data" / "written_curriculums" / entity_name).glob(
-                            "complete_curriculum_*.md"
-                        )
-                    )
-                    if source_candidates:
+                    try:
+                        source = _translation_source(root, path, frontmatter)
+                    except ValueError as exc:
+                        finding["valid"] = False
+                        finding["errors"].append(str(exc))
+                        source = None
+                    if source is not None:
                         translation_quality = validate_translation(
-                            source_candidates[-1].read_text(encoding="utf-8"),
+                            source,
                             text,
                             language or "",
                             require_parity=publication,
