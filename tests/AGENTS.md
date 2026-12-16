@@ -45,6 +45,7 @@ Technical documentation for test files and their coverage.
 - `test_clone_repo.py`: Low-level clone CLI
 
 ### Integration & Regression
+- `test_distribution_version.py` checks the installed Python distribution date and release tag.
 - `test_run_script_integration.py`: Run script integration
 - `test_core_hardening.py`: Configuration, provider, pipeline, and transactional behavior
 - `test_production_hardening.py`: Production-focused hardening coverage

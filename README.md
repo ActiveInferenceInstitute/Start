@@ -29,6 +29,11 @@ To try the pipeline without provider accounts, run the [offline example](#offlin
 
 ## Status
 
+- **Python distribution versions follow UTC release dates.** The Git tag uses
+  `vYYYY.MM.DD`. Python metadata omits leading zeros. Additional releases on
+  the same day append `.1`, `.2` and so on. For example, `v2027.01.04.1`
+  corresponds to `2027.1.4.1`. The curriculum artifacts, GNN dependencies
+  and Node examples retain their own versions and provenance.
 - **Runs offline by default.** The test suite, repository validation, output
   validation, deterministic offline fixtures, and the docs build need no network
   or API keys.
