@@ -17,7 +17,7 @@ from typing import Any, Optional, Tuple
 
 from openai import OpenAI
 
-from src.common.io import next_available_bundle, read_text, write_text_bundle
+from src.common.io import next_available_bundle, write_text_bundle
 from src.common.paths import data_domain_research_dir
 from src.common.prompts import as_data_block, render_prompt
 from src.config.schemas import stable_identifier
@@ -28,12 +28,16 @@ from src.perplexity.clients import (
     RequestLimiter,
 )
 from src.pipeline import (
-    file_input_record,
     generation_metadata,
-    input_record,
     parse_research_response,
     parse_structured_response,
     payload_markdown,
+)
+from src.pipeline.artifacts import sha256_text
+from src.pipeline.provenance import (
+    generation_frontmatter,
+    read_generation_input,
+    verify_generation_inputs,
 )
 
 SYSTEM_ANALYSIS = (
@@ -159,33 +163,11 @@ def analyze_domain(
 
     if not output_dir or not output_dir.strip():
         raise ValueError("Output directory cannot be empty")
-    # Determine if inputs are file paths or content
-    try:
-        # Check if it's a valid path and the file exists
-        domain_path = Path(domain_input)
-        if domain_path.is_file():
-            domain_content = read_text(domain_input)
-            if domain_name is None:
-                domain_name = domain_path.stem
-        else:
-            # Assume it's content directly
-            domain_content = domain_input
-            if domain_name is None:
-                domain_name = "unknown_domain"
-    except (OSError, ValueError):
-        # If Path() fails (e.g., content too long), treat as content
-        domain_content = domain_input
-        if domain_name is None:
-            domain_name = "unknown_domain"
-
-    try:
-        fep_actinf_path = Path(fep_actinf_input)
-        if fep_actinf_path.is_file():
-            fep_actinf_data = read_text(fep_actinf_input)
-        else:
-            fep_actinf_data = fep_actinf_input
-    except (OSError, ValueError):
-        fep_actinf_data = fep_actinf_input
+    domain_content, source = read_generation_input(domain_input, label="domain")
+    fep_actinf_data, foundation = read_generation_input(fep_actinf_input, label="fep_actinf")
+    inputs = [source, foundation]
+    if domain_name is None:
+        domain_name = Path(source["path"]).stem if "path" in source else "unknown_domain"
 
     # Analysis
     analysis_prompt = render_prompt(
@@ -244,19 +226,9 @@ def analyze_domain(
     )
     elapsed = time.time() - start
 
-    domain_input_record = (
-        file_input_record(domain_input, label="domain")
-        if Path(domain_input).is_file()
-        else input_record(domain_content, label="domain")
-    )
-    fep_input_record = (
-        file_input_record(fep_actinf_input, label="fep_actinf")
-        if Path(fep_actinf_input).is_file()
-        else input_record(fep_actinf_data, label="fep_actinf")
-    )
     evidence_status = (
         "synthetic_foundation"
-        if Path(fep_actinf_input).name.startswith("Synthetic_")
+        if "path" in foundation and Path(foundation["path"]).name.startswith("Synthetic_")
         else "source_material"
     )
     metadata = generation_metadata(
@@ -265,7 +237,7 @@ def analyze_domain(
         prompt_name="research_domain_analysis",
         prompt=analysis_prompt,
         evidence_status=evidence_status,
-        inputs=[domain_input_record, fep_input_record],
+        inputs=inputs,
     )
     metadata.update(
         {
@@ -279,6 +251,7 @@ def analyze_domain(
                 )
             ),
             "citations_curriculum": list(parse_research_response(curriculum_content).citations),
+            "model_curriculum": curriculum_response.model,
             "prompt_sha256_curriculum": generation_metadata(
                 provider="perplexity",
                 model=curriculum_response.model,
@@ -315,7 +288,7 @@ def analyze_domain(
         f"{safe_domain}_research_{ts}",
         (".json", ".md"),
     )
-    markdown = (
+    markdown = generation_frontmatter(metadata) + (
         f"# {result.domain_name} Domain Research Report\n\n"
         f"**Date:** {result.timestamp[:10]}\n"
         f"**Processing Time:** {result.processing_time}\n\n"
@@ -330,6 +303,8 @@ def analyze_domain(
         f"{result.curriculum_content}"
     )
     result.output_paths = [str(json_path), str(md_path)]
+    metadata["markdown_sha256"] = {md_path.name: sha256_text(markdown)}
+    verify_generation_inputs(inputs)
     write_text_bundle(
         {
             json_path: json.dumps(result.__dict__, ensure_ascii=False, indent=2) + "\n",

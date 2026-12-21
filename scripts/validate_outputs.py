@@ -15,8 +15,10 @@ from src.pipeline import validate_generated_text, validate_translation
 from src.pipeline.artifacts import (
     has_visualization_lists,
     sha256_text,
+    verified_markdown_paths,
     verified_visualization_artifacts,
 )
+from src.pipeline.provenance import markdown_metadata
 
 ROOTS = (
     "data/audience_research",
@@ -36,28 +38,6 @@ def _has_symlink_boundary(path: Path, root: Path) -> bool:
 def _metadata(payload: Any) -> dict[str, Any]:
     value = payload.get("metadata", {}) if isinstance(payload, dict) else {}
     return value if isinstance(value, dict) else {}
-
-
-def _frontmatter(text: str) -> dict[str, str]:
-    if text.partition("\n")[0].strip() != "---":
-        return {}
-    lines = text.splitlines()[1:]
-    result: dict[str, str] = {}
-    for line in lines:
-        if line.strip() == "---":
-            break
-        if ":" in line:
-            key, value = line.split(":", 1)
-            key = key.strip()
-            # A second source claim must never override the first.
-            if key in result and key in {"source_sha256", "original_entity", "entity_id"}:
-                result[key] = ""
-            else:
-                result[key] = value.strip()
-    else:
-        if "source_sha256" in result:
-            result["source_sha256"] = ""
-    return result
 
 
 def _translation_source(root: Path, path: Path, metadata: dict[str, str]) -> str | None:
@@ -181,6 +161,12 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     files.append(finding)
                     continue
                 metadata = _metadata(payload)
+                if "markdown_sha256" in metadata:
+                    try:
+                        verified_markdown_paths(path, metadata["markdown_sha256"])
+                    except (OSError, ValueError) as exc:
+                        finding["valid"] = False
+                        finding["errors"].append(str(exc))
                 research = relative in RESEARCH_ROOTS
                 curriculum = path.name.startswith("complete_curriculum_")
                 if (research or curriculum) and not isinstance(payload, dict):
@@ -229,12 +215,12 @@ def validate_outputs(root: Path, *, publication: bool = False) -> dict[str, Any]
                     finding["valid"] = False
                     finding["errors"].extend(report.errors)
                 if is_research:
-                    frontmatter = _frontmatter(text)
+                    frontmatter = markdown_metadata(text)
                     for key in ("evidence_status", "provider"):
                         if not frontmatter.get(key):
                             finding["warnings"].append(f"research missing {key} metadata")
                 if relative == "data/translated_curriculums":
-                    frontmatter = _frontmatter(text)
+                    frontmatter = markdown_metadata(text)
                     for key in ("language", "script", "evidence_status"):
                         if not frontmatter.get(key):
                             finding["warnings"].append(f"translation missing {key} metadata")

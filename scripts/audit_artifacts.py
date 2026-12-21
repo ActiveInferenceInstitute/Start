@@ -15,6 +15,7 @@ from typing import Any
 
 from src.common.io import ensure_parent_dir, write_text
 from src.pipeline.artifacts import sha256_file, verified_visualization_artifacts
+from src.pipeline.provenance import markdown_metadata
 
 DEFAULT_ROOTS = (
     "data/audience_research",
@@ -34,8 +35,6 @@ def _is_ignored_path(path: Path) -> bool:
 
 
 def _has_provenance(path: Path) -> bool:
-    if path.name.startswith("Synthetic_FEP-ActInf"):
-        return True
     if path.suffix.lower() == ".json":
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -51,14 +50,13 @@ def _has_provenance(path: Path) -> bool:
             or top_level.get("evidence_status")
             or top_level.get("provenance")
         )
+    if path.suffix.lower() != ".md":
+        return False
     try:
-        prefix = path.read_text(encoding="utf-8")[:4000]
+        fields = markdown_metadata(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return False
-    return any(
-        marker in prefix
-        for marker in ("evidence_status:", "provider:", "provenance:", "synthetic_foundation")
-    )
+    return any(fields.get(key) for key in ("evidence_status", "provider", "provenance"))
 
 
 def _has_symlink_boundary(path: Path, root: Path) -> bool:
