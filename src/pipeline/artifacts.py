@@ -115,6 +115,29 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def verified_markdown_paths(record: Path, hashes: object) -> list[Path]:
+    """Check the Markdown members named by a research or curriculum JSON record."""
+    main = record.with_suffix(".md")
+    if not isinstance(hashes, dict) or main.name not in hashes:
+        raise ValueError("Markdown bundle must include the matching document")
+    timestamp = record.stem.removeprefix("complete_curriculum_")
+    for name, digest in hashes.items():
+        if name != main.name and not (
+            timestamp != record.stem
+            and isinstance(name, str)
+            and name.startswith("section_")
+            and name.endswith(f"_{timestamp}.md")
+            and Path(name).name == name
+            and "\\" not in name
+            and "\x00" not in name
+        ):
+            raise ValueError(f"Invalid Markdown bundle member: {name}")
+        path = record.parent / name
+        if path.is_symlink() or not path.is_file() or sha256_file(path) != digest:
+            raise ValueError(f"Missing, linked or changed Markdown bundle member: {name}")
+    return [main, *(record.parent / name for name in sorted(hashes) if name != main.name)]
+
+
 def safe_run_id(value: str) -> str:
     """Normalize a run identifier to one safe filesystem component."""
 

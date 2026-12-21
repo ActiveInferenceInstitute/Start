@@ -31,12 +31,17 @@ from src.common.prompts import as_data_block, render_prompt
 from src.config.schemas import stable_identifier
 from src.perplexity.clients import ChatPolicy, CompletionResult, ProviderAdapter, RequestLimiter
 from src.pipeline import (
-    file_input_record,
     generation_metadata,
     parse_curriculum_response,
     parse_structured_response,
     payload_markdown,
     validate_generated_text,
+)
+from src.pipeline.artifacts import sha256_text
+from src.pipeline.provenance import (
+    generation_frontmatter,
+    read_generation_input,
+    verify_generation_inputs,
 )
 
 SYSTEM = (
@@ -209,7 +214,7 @@ def extract_sections(content: str) -> Dict[str, str]:
     return sections
 
 
-def _load_research_content(research_file: str) -> tuple[str, str]:
+def _load_research_content(research_file: str, *, raw: str | None = None) -> tuple[str, str]:
     """Load research content from a file, supporting Markdown and JSON inputs.
 
     Args:
@@ -219,13 +224,12 @@ def _load_research_content(research_file: str) -> tuple[str, str]:
         Tuple of (entity_or_domain_name, markdown_content)
     """
     path = Path(research_file)
+    if raw is None:
+        raw = read_text(path)
     stem_name = re.split(r"_research(?:_|$)", path.stem, maxsplit=1)[0] or path.stem
     if path.suffix.lower() == ".json":
         # Parse JSON and combine known content fields into a single markdown document
         try:
-            import json
-
-            raw = read_text(path)
             data = json.loads(raw)
         except Exception as exc:
             raise ValueError(f"Failed to parse JSON research file {path.name}: {exc}") from exc
@@ -244,7 +248,7 @@ def _load_research_content(research_file: str) -> tuple[str, str]:
             markdown_content = raw
         return stem_name, markdown_content
     # Markdown input
-    return stem_name, read_text(path)
+    return stem_name, raw
 
 
 def _check_link_schemes(section: str, content: str) -> None:
@@ -326,7 +330,20 @@ def save_complete_curriculum(
         "entity_id": stable_entity_id,
         **(metadata or {}),
     }
-    json_content = (
+    bundle: dict[Path, str] = {
+        md_path: _concatenate_sections_with_metadata(str(entity_dir), sections, stored_metadata),
+    }
+    if save_intermediate_results:
+        generations = {
+            record["section_name"]: record
+            for record in stored_metadata.get("generations", [])
+            if isinstance(record, dict) and "section_name" in record
+        }
+        bundle.update(_intermediate_section_files(entity_dir, sections, timestamp, generations))
+    stored_metadata["markdown_sha256"] = {
+        path.name: sha256_text(document) for path, document in bundle.items()
+    }
+    bundle[json_path] = (
         json.dumps(
             {
                 "timestamp": timestamp,
@@ -339,13 +356,6 @@ def save_complete_curriculum(
         )
         + "\n"
     )
-    bundle: dict[Path, str] = {
-        md_path: _concatenate_sections_with_metadata(str(entity_dir), sections, stored_metadata),
-        json_path: json_content,
-    }
-    if save_intermediate_results:
-        for key, value in _intermediate_section_files(entity_dir, sections, timestamp).items():
-            bundle[key] = value
     # A reference definition may live in another chapter. Parse the exact
     # assembled Markdown and each standalone file before publishing either.
     for path, document in bundle.items():
@@ -386,18 +396,27 @@ def _concatenate_sections_with_metadata(
 
 
 def _intermediate_section_files(
-    entity_dir: Path, sections: Dict[str, str], timestamp: str
+    entity_dir: Path,
+    sections: Dict[str, str],
+    timestamp: str,
+    generations: dict[str, dict[str, Any]],
 ) -> dict[Path, str]:
     """Prepare section artifacts for the same publication transaction."""
     files: dict[Path, str] = {}
     for section_name, section_content in sections.items():
-        base_path = entity_dir / f"section_{safe_name(section_name).lower()}_{timestamp}.md"
-        section_path = next_available_path(base_path)
-        while section_path in files:
-            section_path = next_available_path(
-                section_path.with_name(f"{section_path.stem}_1{section_path.suffix}")
-            )
-        files[section_path] = f"# {section_name}\n\n{section_content}"
+        stem = f"section_{safe_name(section_name).lower()}"
+        section_path = entity_dir / f"{stem}_{timestamp}.md"
+        index = 0
+        while section_path in files or os.path.lexists(section_path):
+            index += 1
+            section_path = entity_dir / f"{stem}_{index}_{timestamp}.md"
+        header = ""
+        record = generations.get(section_name)
+        if record is not None:
+            if record.get("section_sha256") != sha256_text(section_content):
+                raise ValueError(f"Generation record does not match section: {section_name}")
+            header = generation_frontmatter(record)
+        files[section_path] = f"{header}# {section_name}\n\n{section_content}"
     return files
 
 
@@ -444,14 +463,23 @@ def process_research_file(
         raise FileNotFoundError(f"FEP-ActInf file not found: {fep_actinf_file}")
 
     try:
-        entity_name, research_content = _load_research_content(research_file)
+        raw, research = read_generation_input(research_file, label="research", file_required=True)
+        fep_actinf_data, foundation = read_generation_input(
+            fep_actinf_file, label="fep_actinf", file_required=True
+        )
+        inputs = [research, foundation]
+        evidence_status = (
+            "synthetic_foundation"
+            if Path(fep_actinf_file).name.startswith("Synthetic_")
+            else "source_material"
+        )
+        entity_name, research_content = _load_research_content(research_file, raw=raw)
         validation = validate_curriculum_content(research_content, min_word_count=50)
         if not validation["valid"]:
             raise ValueError(
                 f"Research content validation failed: {', '.join(validation['errors'])}"
             )
 
-        fep_actinf_data = read_text(fep_actinf_file)
         entity_name = entity_name or "unknown_entity"
         sections = extract_sections(research_content)
         generated_sections: Dict[str, str] = {}
@@ -502,23 +530,17 @@ def process_research_file(
                         f"Generated content invalid: {', '.join(section_validation['errors'])}"
                     )
                 generated_sections[section_name] = section_content
-                generation_records.append(
-                    generation_metadata(
-                        provider=response.provider,
-                        model=response.model,
-                        prompt_name="curriculum_section",
-                        prompt=prompt,
-                        evidence_status=(
-                            "synthetic_foundation"
-                            if Path(fep_actinf_file).name.startswith("Synthetic_")
-                            else "source_material"
-                        ),
-                        inputs=[
-                            file_input_record(research_file, label="research"),
-                            file_input_record(fep_actinf_file, label="fep_actinf"),
-                        ],
-                    )
+                record = generation_metadata(
+                    provider=response.provider,
+                    model=response.model,
+                    prompt_name="curriculum_section",
+                    prompt=prompt,
+                    evidence_status=evidence_status,
+                    inputs=inputs,
                 )
+                record["section_name"] = section_name
+                record["section_sha256"] = sha256_text(section_content)
+                generation_records.append(record)
                 usage[section_name] = response.usage.as_dict()
             except Exception as exc:
                 failures.append(f"{section_name}: {exc}")
@@ -530,6 +552,7 @@ def process_research_file(
                 f"Curriculum generation failed for {entity_name}; no partial output written: "
                 + "; ".join(failures)
             )
+        verify_generation_inputs(inputs)
         complete_path = save_complete_curriculum(
             output_dir,
             entity_name,
@@ -537,18 +560,11 @@ def process_research_file(
             save_intermediate_results=save_intermediate_results,
             entity_id=stable_identifier(entity_name),
             metadata={
-                "evidence_status": (
-                    "synthetic_foundation"
-                    if Path(fep_actinf_file).name.startswith("Synthetic_")
-                    else "source_material"
-                ),
+                "evidence_status": evidence_status,
                 "provider": "openrouter",
-                "model": model or os.environ.get("OPENROUTER_MODEL", "unknown"),
+                "model": ", ".join(dict.fromkeys(r["model"] for r in generation_records)),
                 "entity_id": stable_identifier(entity_name),
-                "source_inputs": [
-                    file_input_record(research_file, label="research"),
-                    file_input_record(fep_actinf_file, label="fep_actinf"),
-                ],
+                "source_inputs": inputs,
                 "generations": generation_records,
                 "usage": usage,
                 "quality": {

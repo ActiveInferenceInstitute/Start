@@ -16,7 +16,7 @@ from typing import Any, Optional, Tuple
 
 from openai import OpenAI
 
-from src.common.io import next_available_path, read_text, write_json
+from src.common.io import next_available_path, write_json
 from src.common.paths import data_audience_research_dir
 from src.common.prompts import as_data_block, render_prompt
 from src.config.schemas import stable_identifier
@@ -27,13 +27,12 @@ from src.perplexity.clients import (
     RequestLimiter,
 )
 from src.pipeline import (
-    file_input_record,
     generation_metadata,
-    input_record,
     parse_research_response,
     parse_structured_response,
     payload_markdown,
 )
+from src.pipeline.provenance import read_generation_input, verify_generation_inputs
 
 SYSTEM_DESCRIPTION = (
     "You are an expert researcher specializing in audience analysis and curriculum development "
@@ -145,33 +144,12 @@ def research_target_audience(
     Returns:
         ResearchResult containing analysis and metadata
     """
-    # Determine if inputs are file paths or content
-    try:
-        # Check if it's a valid path and the file exists
-        entity_path = Path(entity_input)
-        if entity_path.is_file():
-            entity_data = read_text(entity_input)
-            if entity_name is None:
-                entity_name = entity_path.stem
-        else:
-            # Assume it's content directly
-            entity_data = entity_input
-            if entity_name is None:
-                entity_name = "unknown_entity"
-    except (OSError, ValueError):
-        # If Path() fails (e.g., content too long), treat as content
-        entity_data = entity_input
-        if entity_name is None:
-            entity_name = "unknown_entity"
+    entity_data, source = read_generation_input(entity_input, label="entity")
+    fep_actinf_data, foundation = read_generation_input(fep_actinf_input, label="fep_actinf")
+    inputs = [source, foundation]
+    if entity_name is None:
+        entity_name = Path(source["path"]).stem if "path" in source else "unknown_entity"
 
-    try:
-        fep_actinf_path = Path(fep_actinf_input)
-        if fep_actinf_path.is_file():
-            fep_actinf_data = read_text(fep_actinf_input)
-        else:
-            fep_actinf_data = fep_actinf_input
-    except (OSError, ValueError):
-        fep_actinf_data = fep_actinf_input
     prompt = render_prompt(
         "research_entity",
         {
@@ -205,21 +183,9 @@ def research_target_audience(
 
     evidence_status = (
         "synthetic_foundation"
-        if Path(fep_actinf_input).name.startswith("Synthetic_")
+        if "path" in foundation and Path(foundation["path"]).name.startswith("Synthetic_")
         else "source_material"
     )
-    inputs = [
-        (
-            file_input_record(entity_input, label="entity")
-            if Path(entity_input).is_file()
-            else input_record(entity_data, label="entity")
-        ),
-        (
-            file_input_record(fep_actinf_input, label="fep_actinf")
-            if Path(fep_actinf_input).is_file()
-            else input_record(fep_actinf_data, label="fep_actinf")
-        ),
-    ]
     metadata = generation_metadata(
         provider="perplexity",
         model=response.model,
@@ -251,6 +217,7 @@ def research_target_audience(
     out_base = output_dir or str(data_audience_research_dir())
     output_path = next_available_path(Path(out_base) / json_filename)
     result.output_paths = [str(output_path)]
+    verify_generation_inputs(inputs)
     write_json(output_path, result.__dict__)
 
     return result

@@ -49,14 +49,17 @@ def _load_audit(path: Path) -> tuple[Path, list[dict[str, Any]]]:
     declared_root = payload.get("root")
     if isinstance(declared_root, str):
         root = Path(declared_root).expanduser()
-    return root.resolve(), [record for record in payload["files"] if isinstance(record, dict)]
+    if payload.get("errors") or not all(isinstance(row, dict) for row in payload["files"]):
+        raise ValueError("audit manifest contains errors or invalid records")
+    return root.resolve(), payload["files"]
 
 
 def _safe_record_path(root: Path, relative: str) -> Path:
+    path = Path(relative)
+    if path.is_absolute() or ".." in path.parts or path.as_posix() != relative:
+        raise ValueError(f"Invalid relative artifact path: {relative}")
     candidate = root / relative
-    if candidate.is_symlink() or any(
-        parent.exists() and parent.is_symlink() for parent in (candidate, *candidate.parents)
-    ):
+    if candidate.is_symlink() or any(parent.is_symlink() for parent in candidate.parents):
         raise ValueError(f"Refusing symlink artifact path: {relative}")
     resolved = candidate.resolve()
     if not path_within(resolved, root) or resolved == root:
@@ -77,6 +80,8 @@ def plan_curation(
         for record in records
         if isinstance(record.get("path"), str) and record.get("sha256")
     }
+    if len(by_path) != len(records):
+        raise ValueError("audit manifest contains invalid or duplicate artifact records")
     duplicate_paths: set[str] = set()
     if only_duplicates:
         by_hash: dict[str, list[str]] = {}
@@ -85,6 +90,7 @@ def plan_curation(
         duplicate_paths = {path for paths in by_hash.values() if len(paths) > 1 for path in paths}
 
     unknown_keep = sorted(keep - set(by_path))
+    retained = sorted(keep & by_path.keys())
     candidates = []
     for relative, record in sorted(by_path.items()):
         if relative in keep or (only_duplicates and relative not in duplicate_paths):
@@ -103,41 +109,70 @@ def plan_curation(
         "audit_manifest": str(audit_manifest.expanduser().resolve()),
         "review_manifest": str(review_manifest.expanduser().resolve()),
         "only_duplicates": only_duplicates,
-        "retained_count": len(keep & set(by_path)),
+        "retained_count": len(retained),
+        "retained_hashes": {path: by_path[path]["sha256"] for path in retained},
         "unknown_retained_paths": unknown_keep,
         "candidate_count": len(candidates),
         "candidates": candidates,
     }
 
 
+def _verified_source(root: Path, relative: str, digest: str) -> Path:
+    source = _safe_record_path(root, relative)
+    if not source.is_file():
+        raise FileNotFoundError(f"Audited artifact is missing: {relative}")
+    if sha256_file(source) != digest:
+        raise ValueError(f"Artifact changed since audit: {relative}")
+    return source
+
+
+def _archive_destination(archive_root: Path, relative: str) -> Path:
+    destination = _safe_record_path(archive_root, relative)
+    if destination.exists():
+        raise FileExistsError(f"Archive destination already exists: {destination}")
+    if any(parent.exists() and not parent.is_dir() for parent in destination.parents):
+        raise NotADirectoryError(f"Archive path is blocked: {destination}")
+    return destination
+
+
 def apply_curation(plan: dict[str, Any], *, archive_dir: Path | None, remove: bool) -> list[str]:
+    """Preflight the reviewed batch, then recheck each candidate at mutation time."""
     if plan.get("unknown_retained_paths"):
         raise ValueError("review manifest contains paths that are absent from the audit manifest")
-    root = Path(str(plan["root"])).expanduser().resolve()
-    if archive_dir is None and not remove:
-        raise ValueError("mutation requires --archive-dir or explicit --remove")
+    current = plan_curation(
+        Path(plan["audit_manifest"]),
+        Path(plan["review_manifest"]),
+        only_duplicates=plan["only_duplicates"],
+    )
+    if any(plan.get(key) != value for key, value in current.items()):
+        raise ValueError("Curation plan no longer matches the audit and review manifests")
+    root = Path(current["root"])
+    if remove == (archive_dir is not None):
+        raise ValueError("mutation requires exactly one of --archive-dir or explicit --remove")
     archive_root = None
     if archive_dir is not None:
-        archive_root = archive_dir.expanduser().resolve()
-        if archive_root == root or not path_within(archive_root, root.parent):
+        archive_root = archive_dir.expanduser().absolute()
+        if path_within(archive_root, root) or not path_within(archive_root, root.parent):
             raise ValueError("archive directory must be outside the audited data root")
-        ensure_directory(archive_root)
+
+    # A late mismatch must not cause an earlier candidate to be moved or removed.
+    # Recheck retained bytes too: they can be the only copy left after curation.
+    for relative, digest in current["retained_hashes"].items():
+        _verified_source(root, relative, digest)
+    for record in current["candidates"]:
+        _verified_source(root, record["path"], record["sha256"])
+        if archive_root is not None:
+            _archive_destination(archive_root, record["path"])
 
     changed: list[str] = []
-    for record in plan.get("candidates", []):
-        relative = str(record["path"])
-        source = _safe_record_path(root, relative)
-        if not source.is_file():
-            raise FileNotFoundError(f"Audited artifact is missing: {relative}")
-        if sha256_file(source) != str(record["sha256"]):
-            raise ValueError(f"Artifact changed since audit: {relative}")
+    for record in current["candidates"]:
+        relative = record["path"]
+        source = _verified_source(root, relative, record["sha256"])
         if remove:
             source.unlink()
         else:
             assert archive_root is not None
-            destination = archive_root / relative
-            if destination.exists() or destination.is_symlink():
-                raise FileExistsError(f"Archive destination already exists: {destination}")
+            destination = _archive_destination(archive_root, relative)
             ensure_directory(destination.parent)
             shutil.move(str(source), str(destination))
         changed.append(relative)

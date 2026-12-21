@@ -49,6 +49,19 @@ package = true
 [tool.hatch.build.targets.wheel]
 packages = ["src", "learning", "scripts"]
 
+[tool.hatch.build.targets.sdist]
+# Generated output trees have a separate publication review. Keep the source
+# prompts and configuration, and build the wheel without unpacking the corpus.
+exclude = [
+  "/data/artifact-manifests",
+  "/data/audience_research",
+  "/data/domain_research",
+  "/data/entity_research",
+  "/data/translated_curriculums",
+  "/data/visualizations",
+  "/data/written_curriculums",
+]
+
 [project.optional-dependencies]
 dev = [
   "pytest>=9.2.0",
