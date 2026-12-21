@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -311,6 +312,9 @@ def main(argv: list[str] | None = None) -> int:
             f"Validated {summary['file_count']} outputs; "
             f"{summary['invalid_count']} invalid; {summary['warning_count']} with warnings"
         )
+    if args.check and args.publication and not report["files"]:
+        print("No outputs found for publication. Check --root.", file=sys.stderr)
+        return 1
     if args.check and report["summary"]["invalid_count"]:
         return 1
     return 0

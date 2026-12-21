@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -206,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
             f"{summary['duplicate_group_count']} duplicate groups; "
             f"{summary['unprovenanced_count']} without provenance{suffix}"
         )
+    if args.fail_on_unprovenanced and not report["files"]:
+        print("No artifacts found for publication. Check --root.", file=sys.stderr)
+        return 1
     if args.check and (report["errors"] or new_unprovenanced):
         return 1
     if args.fail_on_unprovenanced and report["unprovenanced"]:

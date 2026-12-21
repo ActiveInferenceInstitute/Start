@@ -33,8 +33,10 @@ data/
 ```
 
 ### Written Curriculums
-- Structure: per-display-name folders containing section `.md` files and a summary `.json`.
-- Example: `data/written_curriculums/Coffee Roasting/`
+
+New bundles use a stable identifier for the folder, a complete Markdown
+document, its JSON record and any requested section files. Earlier folders
+can use the display name, as in `data/written_curriculums/Coffee Roasting/`.
 
 For generated sections, compare each Markdown header with the named entry in
 `metadata.generations` in the complete curriculum JSON. That entry identifies

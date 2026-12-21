@@ -1,6 +1,6 @@
 {
   "schema": "start-gate-timings/v1",
-  "measured": "2026-12-21T05:17:42Z",
+  "measured": "2026-12-21T05:28:17Z",
   "host": {
     "platform": "macOS-27.3-arm64-arm-64bit",
     "machine": "arm64",
@@ -8,8 +8,8 @@
     "uv": "uv 0.13.15 (Homebrew 2026-12-12 aarch64-apple-darwin)"
   },
   "tests": {
-    "all": 465,
-    "fast": 461,
+    "all": 467,
+    "fast": 463,
     "slow": 2,
     "integration": 2,
     "network": 0
@@ -24,7 +24,7 @@
         "python -m black --check .",
         "bash -n run.sh run_docs.sh src/setup.sh"
       ],
-      "wall_seconds": 0.4,
+      "wall_seconds": 0.3,
       "exit_codes": [
         0,
         0,
@@ -37,7 +37,7 @@
       "commands": [
         "python -m mypy src scripts learning --ignore-missing-imports"
       ],
-      "wall_seconds": 0.4,
+      "wall_seconds": 0.3,
       "exit_codes": [
         0
       ]
@@ -48,7 +48,7 @@
       "commands": [
         "python -m pytest -m 'not slow and not network and not integration' -q"
       ],
-      "wall_seconds": 49.2,
+      "wall_seconds": 47.5,
       "exit_codes": [
         0
       ]
@@ -59,7 +59,7 @@
       "commands": [
         "python -m pytest --cov=src --cov-branch --cov-report=term-missing --cov-fail-under=80 -q"
       ],
-      "wall_seconds": 58.5,
+      "wall_seconds": 56.6,
       "exit_codes": [
         0
       ]
@@ -71,7 +71,7 @@
         "python -m mkdocs build --strict",
         "python -m scripts.validate_repository"
       ],
-      "wall_seconds": 1.0,
+      "wall_seconds": 0.8,
       "exit_codes": [
         0,
         0
@@ -95,7 +95,7 @@
         "python -m scripts.check_gnn_pin",
         "python -m pytest tests/test_gnn_runner.py -q"
       ],
-      "wall_seconds": 5.7,
+      "wall_seconds": 5.1,
       "exit_codes": [
         0,
         0
@@ -107,7 +107,7 @@
       "commands": [
         "python -m scripts.check_gnn_exemplar"
       ],
-      "wall_seconds": 2.4,
+      "wall_seconds": 2.1,
       "exit_codes": [
         0
       ]
@@ -136,7 +136,7 @@
         "python -m src.repos.clone_repo --help",
         "python -m scripts.smoke_gui"
       ],
-      "wall_seconds": 3.0,
+      "wall_seconds": 2.7,
       "exit_codes": [
         0,
         0,
@@ -152,7 +152,7 @@
         "uv export --locked --all-extras --dev --no-emit-project --quiet --output-file '{fixture_dir}/requirements.txt'",
         "python -m pip_audit --strict --require-hashes --disable-pip -r '{fixture_dir}/requirements.txt'"
       ],
-      "wall_seconds": 27.5,
+      "wall_seconds": 0.5,
       "exit_codes": [
         0,
         0,
@@ -176,7 +176,7 @@
       "commands": [
         "python -m pytest tests/test_core_hardening.py tests/test_visualization_runner.py -q"
       ],
-      "wall_seconds": 4.7,
+      "wall_seconds": 3.8,
       "exit_codes": [
         0
       ]
