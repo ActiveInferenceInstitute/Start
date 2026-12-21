@@ -21,7 +21,7 @@ automation can migrate incrementally.
 
 ### 1. Prerequisites
 Ensure you have the following:
-- Python 3.10+ installed (3.11+ recommended)
+- Python 3.11+ installed (3.12 is the project default)
 - API keys for Perplexity and OpenRouter
 - Input data files in the correct structure
 
