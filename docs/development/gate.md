@@ -29,7 +29,7 @@ environment already sets it.
 | `gnn-exemplar` | Pinned upstream exemplar parse and type check (requires network) | `gnn-conformance` |
 | `artifacts` | Artifact provenance baseline, output contracts, offline fixture replay | `checks`, release gate |
 | `smoke` | CLI `--help` entries and loopback GUI endpoints | `checks` |
-| `audit` | `pip-audit --strict` | `checks`, release gate |
+| `audit` | Verify the environment and strictly audit the hashed dependency export | `checks`, release gate |
 | `lock` | `uv lock --check` | `macos-smoke` |
 | `smoke-macos` | `tests/test_core_hardening.py tests/test_visualization_runner.py` | `macos-smoke` |
 
@@ -71,35 +71,24 @@ Every job installs from the same `uv.lock` with `uv sync --all-extras --dev
 --locked`, so a stale lock fails the job instead of silently resolving new
 versions.
 
-## Local runs are the only gate
+## Local evidence and dependency audit
 
-The estate's GitHub Actions runs are billing-locked, so a workflow file is not
-evidence that a commit passes. Run the affected arms locally before landing.
-Arm output is the evidence; `start-gate measure` records the numbers.
+Run the affected arms locally before landing. Retain their output and check
+hosted results for the same commit separately. The generated timings record
+one local measurement.
 
-## Known host limitation: Darwin 27 and psutil 7.2.2
+The `audit` arm first checks that the installed environment matches the lock,
+including all extras and development dependencies. It exports those locked
+requirements with hashes to a temporary directory. The export omits only
+the local START project, whose current version may have no PyPI distribution.
+Its direct and transitive dependencies remain in the export.
 
-On the Darwin 27 arm64 host, psutil 7.2.2's `cpu_freq()` raises
-`SystemError: <built-in function cpu_freq> returned a result with an exception set`,
-chained from `RuntimeError: invalid CPU frequency data`. The `full` arm is red
-for this host-only reason; its coverage floor still passes. No tests are skipped
-or weakened to conceal it.
-
-All six failures were reproduced on the pre-audit `origin/main` baseline
-`3296dde`, using the same Python 3.12.16 interpreter and installed psutil 7.2.2
-as the audit branch. The baseline and audit branch fail at the same
-`src/system/reporting.py:397` call. To reproduce these exact test IDs from
-either checkout with that environment (set `START_PYTHON` to its interpreter):
-
-```bash
-MPLBACKEND=Agg "$START_PYTHON" -m pytest -q \
-  tests/test_remaining_source.py::test_system_report_and_resource_formats \
-  tests/test_run_script_integration.py::TestRunScriptIntegration::test_python_system_reporting_integration \
-  tests/test_run_script_integration.py::TestScriptPerformance::test_memory_usage_reasonable \
-  tests/test_run_script_integration.py::TestEndToEndIntegration::test_complete_module_integration \
-  tests/test_system_reporting.py::test_system_report_preserves_network_diagnostics \
-  tests/test_system_reporting.py::test_formatted_report_and_resource_fallbacks
-```
+`pip-audit --strict --require-hashes --disable-pip` checks the requirements
+applicable to the running interpreter and platform without resolving a
+different environment. The gate stops on an environment mismatch, failed
+export, incomplete collection or reported finding. Run the audit before
+`gnn-exemplar`, which installs the pinned parser. Use a dedicated environment
+and repeat the locked sync after that arm.
 
 ## Release workflow
 
