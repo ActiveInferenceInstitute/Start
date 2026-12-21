@@ -183,3 +183,42 @@ def test_oversized_section_wraps_lines_without_dropping_content():
     assert "".join(chunks) == content
     assert all(0 < len(chunk) <= 9 for chunk in chunks)
     assert split_content_into_chunks("# A\nx\n# B\ny", 30) == ["# A\nx\n\n# B\ny"]
+
+
+@pytest.mark.parametrize("damage", ["duplicate", "indented", "unclosed", "linked", "long"])
+def test_bad_source_claims_do_not_reuse_a_translation(curricula, tmp_path, damage):
+    output = tmp_path / "out"
+    path = stored(output, "previous", DIGEST)
+    text = path.read_text()
+    if damage == "duplicate":
+        text = text.replace(DIGEST, DIGEST + "\nsource_sha256: other")
+    elif damage == "indented":
+        text = text.replace("source_sha256:", "  source_sha256:")
+    elif damage == "unclosed":
+        text = text.replace("\n---\n", "\n")
+    elif damage == "long":
+        text = text.replace(DIGEST, "0" * 64).replace("Spanish", "Spanish\nnote: " + "x" * 4050)
+    path.write_text(text)
+    if damage == "linked":
+        path.symlink_to(path.rename(tmp_path / "external.md"))
+    # No client is available to regenerate this translation.
+    good, bad, items = process_translations_detailed(None, str(curricula), str(output), ["Spanish"])
+    assert (good, bad) == (0, 1)
+    assert items[0]["status"] == "failed"
+    assert path.read_text() == text
+
+
+def test_translation_cannot_claim_an_input_replaced_during_generation(curricula, tmp_path):
+    output = tmp_path / "out"
+
+    def revise_source(_body):
+        (curricula / "reader/complete_curriculum_1.md").write_text("Revised source.")
+        return TRANSLATED
+
+    with LocalCompletionServer(revise_source) as server, server.client() as client:
+        good, bad, items = process_translations_detailed(
+            client, str(curricula), str(output), ["Spanish"], model="local", max_retries=1
+        )
+    assert (good, bad) == (0, 1)
+    assert "changed" in items[0]["errors"][0]
+    assert not output.exists()

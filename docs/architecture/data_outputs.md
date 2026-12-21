@@ -18,6 +18,12 @@ data/
 - Inputs: domains defined in `data/config/domains.yaml`
 - Outputs: `<display-name>_research_<YYYYMMDD>.{json,md}` (e.g. `Coffee Roasting_research_20250903_073951.json`); stable identifiers are recorded in metadata and manifests
 
+The Markdown header records the models used for analysis and curriculum
+generation, the two prompt hashes, and the domain and foundation hashes.
+The JSON records the digest of the Markdown document. Research and curriculum
+generation hash the original file bytes before preparing requests and stop
+before writing if a file changes during the run.
+
 ## Curriculum Content
 
 ```text
@@ -29,6 +35,13 @@ data/
 ### Written Curriculums
 - Structure: per-display-name folders containing section `.md` files and a summary `.json`.
 - Example: `data/written_curriculums/Coffee Roasting/`
+
+For generated sections, compare each Markdown header with the named entry in
+`metadata.generations` in the complete curriculum JSON. That entry identifies
+the model, prompt, input digests and section content. Saving a standalone
+section without a generation record adds no provenance claim. Reuse of a
+new bundle requires matching research and foundation hashes and intact
+Markdown files for that revision.
 
 #### Reading the Coffee Roasting curriculum
 
@@ -49,6 +62,15 @@ runs offline and leaves literal code examples alone.
 ### Translated Curriculums
 - Structure: stable language-ID subfolders (e.g., `spanish/`, `french/`, `chinese/`).
 - Contents: `<entity-id>_curriculum_<language-id>_<timestamp>.md` with source hashes and parity metadata.
+
+The header lists the models used across chunks, including any fallback.
+The run record preserves structural checks and warnings. A translation with
+warnings is marked `review_required`. A structural pass still requires
+qualified language review before publication. If the source text changes
+during translation the writer stops. Resume checks the complete header for
+conflicting source hashes. Older translations with no hash or a single blank
+field can still be reused when no version has a recorded hash. That legacy
+policy provides no evidence of the source revision.
 
 ## Visualizations
 

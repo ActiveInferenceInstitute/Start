@@ -29,6 +29,7 @@ from src.pipeline import (
     parse_translation_response,
     payload_markdown,
 )
+from src.pipeline.provenance import markdown_metadata
 
 
 def generate_translation_prompt(content: str, target_language: str) -> str:
@@ -93,6 +94,7 @@ class TranslationResult:
     target_language: str
     records: list[dict[str, Any]] = field(default_factory=list)
     usage: dict[str, Any] = field(default_factory=dict)
+    quality: dict[str, Any] = field(default_factory=dict)
 
 
 def translate_curriculum_result(
@@ -190,6 +192,7 @@ def translate_curriculum_result(
         target_language=target_language,
         records=records,
         usage=usage,
+        quality=quality.as_dict(),
     )
 
 
@@ -265,7 +268,7 @@ def process_translations_detailed(
     if len({language.casefold() for language in target_languages}) != len(target_languages):
         raise ValueError("target_languages contains duplicate values")
     curriculum_files = sorted(Path(curriculum_dir).glob("*/complete_curriculum_*.md"))
-    jobs: list[tuple[str, str, str]] = []
+    jobs: list[tuple[Path, str, str]] = []
     skipped_items: list[dict[str, Any]] = []
 
     def reusable_paths(existing: list[Path], current_hash: str) -> list[Path]:
@@ -275,24 +278,13 @@ def process_translations_detailed(
         recorded = False
         for path in sorted(existing):
             try:
-                with path.open(encoding="utf-8") as stream:
-                    prefix = stream.read(4000)
-            except (OSError, UnicodeError):
+                fields = markdown_metadata(read_text(path), allow_blank_legacy_source=True)
+            except (OSError, ValueError):
                 continue
-            lines = prefix.splitlines()
-            if lines and lines[0] == "---":
-                # A source hash quoted in the translated lesson is not provenance.
-                lines = lines[1:]
-                if "---" in lines:
-                    lines = lines[: lines.index("---")]
-            for line in lines:
-                if line.startswith("source_sha256:"):
-                    digest = line.split(":", 1)[1].strip()
-                    if digest:
-                        recorded = True
-                        if digest == current_hash:
-                            matches.append(path)
-                        break
+            if "source_sha256" in fields:
+                recorded = True
+                if fields["source_sha256"] == current_hash:
+                    matches.append(path)
             else:
                 legacy.append(path)
         return matches if recorded else legacy
@@ -324,12 +316,13 @@ def process_translations_detailed(
                     }
                 )
                 continue
-            jobs.append((entity_name, language, content))
+            jobs.append((curr_file, language, content))
 
     def process(
-        job: tuple[str, str, str],
+        job: tuple[Path, str, str],
     ) -> tuple[bool, str, Path | None, TranslationResult | None, str]:
-        entity_name, language, content = job
+        source, language, content = job
+        entity_name = source.parent.name
         source_hash = input_record(content, label="source")["sha256"]
         try:
             translation = translate_curriculum_result(
@@ -352,6 +345,10 @@ def process_translations_detailed(
             translated = translation.content
             if not translated.strip():
                 raise ValueError(f"Empty translation returned for {entity_name}/{language}")
+            models = dict.fromkeys(record["model"] for record in translation.records)
+            quality = translation.quality
+            if read_text(source) != content:
+                raise ValueError("Curriculum changed during translation")
             output_path = save_translation(
                 output_dir,
                 entity_name,
@@ -360,10 +357,14 @@ def process_translations_detailed(
                 entity_id=stable_identifier(entity_name),
                 metadata={
                     "provider": "openrouter",
-                    "model": model or os.environ.get("OPENROUTER_MODEL", "unknown"),
+                    "model": ", ".join(models) or "unknown",
                     "evidence_status": "derived_translation",
                     "source_sha256": source_hash,
-                    "quality_status": "passed",
+                    "quality_status": (
+                        "passed"
+                        if quality.get("valid") and not quality.get("warnings")
+                        else "review_required"
+                    ),
                     "source_word_count": len(content.split()),
                 },
             )
@@ -377,14 +378,14 @@ def process_translations_detailed(
         if not success:
             print(f"Translation failed: {message}")
     items = list(skipped_items)
-    for (entity_name, language, _content), (
+    for (source, language, _content), (
         success,
         message,
         output_path,
         translation,
         source_hash,
     ) in zip(jobs, outcomes, strict=True):
-        item_id = f"{stable_identifier(entity_name)}:{stable_identifier(language)}"
+        item_id = f"{stable_identifier(source.parent.name)}:{stable_identifier(language)}"
         item: dict[str, Any] = {
             "item_id": item_id,
             "status": "succeeded" if success else "failed",
@@ -396,6 +397,7 @@ def process_translations_detailed(
                     "output_paths": [str(output_path)],
                     "provenance": {
                         "records": translation.records,
+                        "quality": translation.quality,
                         "target_language": translation.target_language,
                         "evidence_status": "derived_translation",
                     },
