@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from scripts.audit_artifacts import audit_artifacts
-from scripts.curate_artifacts import plan_curation
+from scripts.curate_artifacts import apply_curation, plan_curation
 from scripts.validate_outputs import validate_outputs
 
 
@@ -53,6 +53,86 @@ def test_supported_keep_lists_are_still_explicit(tmp_path: Path) -> None:
         review.write_text(body)
         with pytest.raises(ValueError, match="keep"):
             plan_curation(audit, review)
+
+
+@pytest.mark.parametrize(
+    "failure,remove",
+    [
+        ("changed", False),
+        ("changed", True),
+        ("missing", False),
+        ("archive_collision", False),
+        ("retained", True),
+    ],
+)
+def test_curation_checks_retained_files_and_candidates_before_mutating(tmp_path, failure, remove):
+    root = tmp_path / "project"
+    entries = sorted(_fixture(root))
+    audit = root / "audit.json"
+    audit.write_text(json.dumps(audit_artifacts(root)))
+    review = tmp_path / "keep.json"
+    review.write_text(json.dumps([entries[-1]]))
+    plan = plan_curation(audit, review)
+    archive = tmp_path / "archive"
+    last = entries[-2]
+    if failure == "archive_collision":
+        (archive / last).parent.mkdir(parents=True)
+        (archive / last).write_bytes(b"existing archive")
+    elif failure == "missing":
+        (root / last).unlink()
+    elif failure == "retained":
+        (root / entries[-1]).write_bytes(b"revised since review")
+    else:
+        (root / last).write_bytes(b"revised since review")
+
+    def snapshot():
+        return {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
+
+    before = snapshot()
+    with pytest.raises((FileNotFoundError, FileExistsError, ValueError)):
+        apply_curation(plan, archive_dir=None if remove else archive, remove=remove)
+    assert snapshot() == before
+
+
+def test_curation_rechecks_the_review_and_preserves_the_selected_copy(tmp_path):
+    root = tmp_path / "project"
+    entries = _fixture(root)
+    audit = root / "audit.json"
+    audit.write_text(json.dumps(audit_artifacts(root)))
+    review = tmp_path / "keep.json"
+    first, second = ("data/visualizations/a.csv", "data/visualizations/b.csv")
+    review.write_text(json.dumps([first]))
+    plan = plan_curation(audit, review, only_duplicates=True)
+    assert plan["retained_hashes"] == {first: hashlib.sha256(entries[first]).hexdigest()}
+    review.write_text(json.dumps([second]))
+    with pytest.raises(ValueError, match="no longer matches"):
+        apply_curation(plan, archive_dir=None, remove=True)
+    assert all((root / name).read_bytes() == data for name, data in entries.items())
+
+    updated = plan_curation(audit, review, only_duplicates=True)
+    assert apply_curation(updated, archive_dir=None, remove=True) == [first]
+    assert not (root / first).exists()
+    assert all(
+        (root / name).read_bytes() == data for name, data in entries.items() if name != first
+    )
+
+
+@pytest.mark.parametrize("problem", ["errors", "duplicate", "incomplete"])
+def test_inconsistent_audit_cannot_produce_a_plan(tmp_path: Path, problem):
+    _fixture(tmp_path)
+    report = audit_artifacts(tmp_path)
+    if problem == "errors":
+        report["errors"].append("incomplete scan")
+    elif problem == "duplicate":
+        report["files"].append(report["files"][0])
+    else:
+        del report["files"][0]["sha256"]
+    audit = tmp_path / "audit.json"
+    audit.write_text(json.dumps(report))
+    review = tmp_path / "keep.json"
+    review.write_text("[]")
+    with pytest.raises(ValueError, match="audit manifest"):
+        plan_curation(audit, review)
 
 
 def test_review_preserves_overlaps_and_all_bytes(tmp_path: Path, capsys) -> None:
