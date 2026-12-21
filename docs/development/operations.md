@@ -133,6 +133,19 @@ operation can still interrupt a batch after some files have moved.
 
 ## Release evidence sequence
 
+Build private packages with `uv build --out-dir "$output_dir"`. The source
+archive includes configuration and prompts. It excludes the generated output
+directories and their inventory. This keeps historical filenames that some
+archive readers reject out of the build. The wheel contains the Python tools.
+Neither package is a substitute for the checkout under review. Run the
+publication checks against the complete checkout. Both strict checks fail
+on an empty scan. With an installed wheel, specify the checkout explicitly.
+
+```bash
+start-audit-artifacts --root "$checkout" --check --fail-on-unprovenanced
+start-validate-outputs --root "$checkout" --check --publication
+```
+
 Run the following in order and preserve the outputs for review:
 
 ```bash
