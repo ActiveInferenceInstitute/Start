@@ -36,6 +36,7 @@ TIMINGS_JSON = GENERATED_DIR / "gate-timings.json"
 TIMINGS_MD = GENERATED_DIR / "gate-timings.md"
 SCHEMA = "start-gate-timings/v1"
 FIXTURE = "{fixture_dir}"
+AUDIT_REQUIREMENTS = f"{FIXTURE}/requirements.txt"
 NETWORK_ARMS = frozenset({"gnn-exemplar"})
 
 # `uv run start-gate` puts the locked interpreter on the path; keep every arm on
@@ -150,8 +151,31 @@ ARMS: dict[str, Arm] = {
         ),
     ),
     "audit": Arm(
-        "Dependency vulnerability audit",
-        ((PY, "-m", "pip_audit", "--strict"),),
+        "Check the environment and audit all locked external dependencies",
+        (
+            ("uv", "sync", "--check", "--locked", "--all-extras", "--dev"),
+            (
+                "uv",
+                "export",
+                "--locked",
+                "--all-extras",
+                "--dev",
+                "--no-emit-project",
+                "--quiet",
+                "--output-file",
+                AUDIT_REQUIREMENTS,
+            ),
+            (
+                PY,
+                "-m",
+                "pip_audit",
+                "--strict",
+                "--require-hashes",
+                "--disable-pip",
+                "-r",
+                AUDIT_REQUIREMENTS,
+            ),
+        ),
     ),
     "lock": Arm(
         "Lockfile freshness",
@@ -225,7 +249,7 @@ def _environment() -> dict[str, str]:
 
 
 def _expand(command: Iterable[str], fixture_dir: str) -> list[str]:
-    return [fixture_dir if part == FIXTURE else part for part in command]
+    return [part.replace(FIXTURE, fixture_dir) for part in command]
 
 
 def _stream(argv: Sequence[str]) -> tuple[int, str]:
@@ -370,9 +394,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         f"({host.get('machine', 'unknown')}), Python {host.get('python', 'unknown')}, "
         f"{host.get('uv', 'unknown')}.",
         "",
-        "One warm-environment run per arm on a single local machine. These are "
-        "local observations, not scheduled-runner durations: the estate's GitHub "
-        "Actions runs are billing-locked, so local runs are the only gate.",
+        "One warm-environment run per arm on a single local machine. "
+        "Check hosted results for the relevant commit separately.",
         "",
     ]
     tests = payload.get("tests")

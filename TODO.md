@@ -5,7 +5,8 @@ work that remains after the deepest red-team review and hardening pass
 (2026-08-01).
 
 - Status: active; release `v1` was cut on 2025-09-03 (tag `v1` on commit
-  `7c5452b`, still an ancestor of `main`); `pyproject.toml` version is `0.2.0`
+  `7c5452b`, still an ancestor of `main`). The package now uses
+  [calendar versions](README.md#status).
 - Last reviewed: 2026-11-12 (backlog truth pass; every item re-verified against
   the tracked tree and the recorded gate measurement at this head, completed
   items moved to the dated section below); prior review 2026-11-11
@@ -115,15 +116,14 @@ system overhaul or cross-cutting refactor.
 
 ## P0 — Release blockers
 
-None open. The artifact boundary and the provider matrix moved to the
-2026-11-12 completed section below. What still blocks a release is one
-publication gate each, tracked where it is worked: the provenance floor in P1
-and the coverage floor in P2.
+[Issue #50](https://github.com/ActiveInferenceInstitute/Start/issues/50)
+tracks the publication criteria across the version change. Review the corpus
+in P1 and complete the release checks and human decisions in P2.
 
 ## P1 — Data and product readiness
 
-- [ ] Human-review the generated-artifact audit. The recorded baseline at this
-  head is unchanged: 687 files, 1 duplicate-content group, and 642 without
+- [ ] Human-review the generated-artifact audit. The inventory records
+  687 files, one duplicate-content group and 642 without
   provenance after excluding repository guidance and run-state files
   (`data/artifact-manifests/current.json`). Retain a small canonical example
   set, archive or remove unexplained timestamped duplicates, and make the
@@ -132,6 +132,12 @@ and the coverage floor in P2.
   `uv run python -m scripts.audit_artifacts --check --fail-on-unprovenanced`
   (the release floor in `.github/workflows/release-gate.yml`) is the gate that
   must pass once the debt is cleared.
+- [ ] Verify publication validation independently with
+  `uv run start-validate-outputs --check --publication`. Review the research
+  records, complete curricula, older visualization metrics and translations
+  against the original sources. Recover authentic generation records or
+  regenerate approved content before claiming provenance. See the
+  [review procedure](docs/development/operations.md#artifact-review).
 - [ ] Add CLI-argv tests for `--dry-run` and `--estimate-cost`
   (`learning/curriculum_creation/generate_custom_curriculum.py:1551-1556`); the
   only current dry-run coverage is at orchestrator/runner level
@@ -149,29 +155,18 @@ and the coverage floor in P2.
 
 ## P2 — Public release gates
 
-- [ ] Raise branch-aware coverage from the recorded 89.1%
-  (`docs/_generated/gate-timings.json`, measured `2026-11-12T13:22:55Z`) to the
-  90% release floor, and add per-module floors for every destructive
-  repository/path operation. The two floors differ today: the CI `full` arm
-  enforces `--cov-fail-under=80` (`scripts/gate.py`) while
-  `.github/workflows/release-gate.yml` enforces `--cov-fail-under=90`, so the
-  release floor is currently unmet. Owner: repository maintainer. Neither floor
-  has hosted evidence, because the estate's Actions runs are billing-locked.
-- [ ] Get a recorded green run of the Python 3.11/3.12 matrix and the
-  `macos-smoke` job. The configuration exists — `.github/workflows/ci.yml` runs
-  `fast` on 3.11, `full` on 3.12, and `macos-smoke` (`lock` plus
-  `smoke-macos`); `docs/reference/environment.md` documents 3.11/3.12; all ten console
-  entry points are listed in `AGENTS.md`. What is missing is evidence: the
-  estate's Actions runs are billing-locked, so neither job has a recorded green
-  hosted run. Owner: whoever holds the organization billing/runner decision;
-  local arm output is the interim evidence.
+- [ ] Verify the 90% branch-aware floor on each release candidate and add
+  per-module floors for destructive repository and path operations. The
+  [latest local measurement](docs/_generated/gate-timings.md) uses the CI
+  `full` arm. Run the stricter release command separately.
+- [ ] Record the hosted Python 3.11 and 3.12 matrix and macOS smoke results
+  for the release candidate. Check the `fast`, `full`, `lock` and
+  `smoke-macos` jobs in [CI](.github/workflows/ci.yml) at that revision.
 - [ ] Complete formal security review, secret-scan review, dependency audit
-  triage, static analysis triage, and release threat-model sign-off. In place
-  today: the `audit` arm (`pip-audit --strict`) and
-  `.github/workflows/codeql.yml`. Missing: no `SECURITY.md`, no secret-scan
-  configuration or scan record, and no triage or threat-model artefact in the
-  repository. Owner: repository maintainer with a reviewer; CodeQL results are
-  also unobservable while Actions runs are billing-locked.
+  triage, static analysis triage and release threat-model sign-off. The
+  maintainer and a reviewer should record their decisions alongside the
+  [dependency audit](docs/development/gate.md#local-evidence-and-dependency-audit)
+  and [CodeQL](.github/workflows/codeql.yml) results.
 - [ ] Run one explicitly budgeted live pilot for one domain, one entity, and
   one language; require human review of its manifest and artifacts before
   publication. Owner: release owner; needs provider credentials and the human

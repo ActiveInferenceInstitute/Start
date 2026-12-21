@@ -94,6 +94,15 @@ duplicate content. The provenance flag records markers recognized by the audit.
 Reviewers must still verify their origin and relevance. The separate counts
 for missing provenance, warnings and duplicate groups can overlap.
 
+For Markdown, the audit reads nonempty `evidence_status`, `provider` or
+`provenance` fields in the opening header. It ignores the filename and lesson
+body. Repeated fields and unclosed headers cannot establish those values.
+Check the companion JSON for the inputs and request records behind a marker.
+New domain and curriculum records bind their Markdown files by name and
+SHA-256 in `metadata.markdown_sha256`. Both validation modes check those
+claims. Keep the declared files together when reviewing a bundle. Historical
+outputs without those records still need their original evidence or regeneration.
+
 For a visualization bundle, the audit grants manifest-based provenance
 only after both nonempty lists of declared files pass. It checks SHA-256,
 any recorded byte counts, unique relative paths and symlink boundaries.
@@ -114,7 +123,28 @@ of `keep` or `retained`, for curation. An explicit empty list retains nothing.
 Diagnostic reports cannot serve as that decision. The publication checks and
 human review below still apply.
 
+Before applying a plan, compare the reviewed paths and hashes to a fresh
+inventory. The curation command rechecks the plan against both manifests,
+verifies the retained files and candidates, and checks archive destinations
+before moving or removing the first file. It checks each candidate again
+immediately before the operation. Use an idle checkout and preserve a
+recoverable copy. A concurrent change or filesystem failure during the
+operation can still interrupt a batch after some files have moved.
+
 ## Release evidence sequence
+
+Build private packages with `uv build --out-dir "$output_dir"`. The source
+archive includes configuration and prompts. It excludes the generated output
+directories and their inventory. This keeps historical filenames that some
+archive readers reject out of the build. The wheel contains the Python tools.
+Neither package is a substitute for the checkout under review. Run the
+publication checks against the complete checkout. Both strict checks fail
+on an empty scan. With an installed wheel, specify the checkout explicitly.
+
+```bash
+start-audit-artifacts --root "$checkout" --check --fail-on-unprovenanced
+start-validate-outputs --root "$checkout" --check --publication
+```
 
 Run the following in order and preserve the outputs for review:
 
