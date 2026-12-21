@@ -13,12 +13,12 @@
     "esbuild": "^0.28.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "lucide-react": "^1.88.0"
+    "lucide-react": "^1.91.0"
   },
   "devDependencies": {
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "gifencoder": "^2.0.1",
-    "canvas": "^3.2.3"
+    "canvas": "^3.2.5"
   },
   "overrides": {
     "gifencoder": {
