@@ -281,8 +281,11 @@ def test_dependency_reporting_paths(monkeypatch) -> None:
 
     with pytest.raises(ValueError, match="greater than zero"):
         probe_api_connectivity(0)
+    # Keep the missing-credentials test independent of any project .env.
+    monkeypatch.setattr("src.perplexity.clients.load_project_env", lambda: None)
     probe = probe_api_connectivity(0.01)
-    assert {"perplexity", "openrouter", "errors"} <= set(probe)
+    assert probe["perplexity"] is probe["openrouter"] is False
+    assert set(probe["errors"]) == {"perplexity", "openrouter"}
 
 
 def test_environment_health_and_subprocess_paths(monkeypatch, tmp_path: Path) -> None:

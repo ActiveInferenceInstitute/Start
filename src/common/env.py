@@ -6,6 +6,19 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
+DEFAULT_PERPLEXITY_MODEL = "perplexity/sonar"
+DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-4.6"
+
+
+def resolve_perplexity_model(override: str | None = None) -> str:
+    """Resolve a research model without loading files or credentials."""
+    return override or os.environ.get("PERPLEXITY_MODEL", DEFAULT_PERPLEXITY_MODEL)
+
+
+def resolve_openrouter_model(override: str | None = None) -> str:
+    """Resolve a writing or translation model without loading files or credentials."""
+    return override or os.environ.get("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL)
+
 
 def load_project_env(env_path: Optional[os.PathLike | str] = None) -> None:
     # Load from provided path, or try repo root

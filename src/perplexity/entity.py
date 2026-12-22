@@ -6,7 +6,6 @@ access to real-time online information for comprehensive audience analysis.
 
 from __future__ import annotations
 
-import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -16,6 +15,7 @@ from typing import Any, Optional, Tuple
 
 from openai import OpenAI
 
+from src.common.env import resolve_perplexity_model
 from src.common.io import next_available_path, write_json
 from src.common.paths import data_audience_research_dir
 from src.common.prompts import as_data_block, render_prompt
@@ -89,7 +89,7 @@ def chat_result(
         client,
         provider="perplexity",
         policy=ChatPolicy(
-            model=model or os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
+            model=resolve_perplexity_model(model),
             fallback_models=fallback_models,
             timeout=timeout,
             max_retries=max_retries,
@@ -97,6 +97,7 @@ def chat_result(
             input_cost_per_million=input_cost_per_million,
             output_cost_per_million=output_cost_per_million,
             response_format={"type": "json_object"} if strict_schema else None,
+            agent_output_kind="research" if strict_schema else None,
         ),
         limiter=limiter,
         cancellation_event=cancellation_event,

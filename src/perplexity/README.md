@@ -100,9 +100,14 @@ save_translation(
 ## Environment Variables
 
 - `PERPLEXITY_API_KEY`: API key for Perplexity (required)
-- `PERPLEXITY_MODEL`: Model name (default: "llama-3.1-sonar-small-128k-online")
+- `PERPLEXITY_MODEL`: Model name (default: "perplexity/sonar")
 - `OPENROUTER_API_KEY`: API key for OpenRouter (required)
-- `OPENROUTER_MODEL`: Model name (default: "anthropic/claude-3.5-sonnet")
+- `OPENROUTER_MODEL`: Model name (default: "anthropic/claude-sonnet-4.6")
+
+The [model selection guide](../../docs/reference/environment.md#model-selection)
+covers flags, environment overrides, API selection and model errors.
+The builders return an SDK client. For an explicit configuration, pass
+`model=config.model` to a stage or use `config.to_chat_policy()` with the adapter.
 
 ## Navigation
 

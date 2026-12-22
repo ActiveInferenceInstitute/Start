@@ -14,7 +14,7 @@ Configuration dataclass for Perplexity AI client.
 **Attributes**:
 - `api_key: str`: Perplexity API key
 - `base_url: str`: API base URL (default: "https://api.perplexity.ai")
-- `model: str`: Model name (default: from `PERPLEXITY_MODEL` env var or "llama-3.1-sonar-small-128k-online")
+- `model: str` defaults to `perplexity/sonar`. The environment builder reads `PERPLEXITY_MODEL`.
 - `timeout: float`: Request timeout in seconds
 - `max_retries: int`: Number of attempts used by shared request policy
 - `backoff_seconds: float`: Initial exponential backoff delay
@@ -27,7 +27,7 @@ Configuration dataclass for OpenRouter client.
 **Attributes**:
 - `api_key: str`: OpenRouter API key
 - `base_url: str`: API base URL (default: "https://openrouter.ai/api/v1")
-- `model: str`: Model name (default: from `OPENROUTER_MODEL` env var or "anthropic/claude-3.5-sonnet")
+- `model: str` defaults to `anthropic/claude-sonnet-4.6`. The environment builder reads `OPENROUTER_MODEL`.
 - `timeout: float`: Request timeout in seconds
 - `max_retries: int`: Number of attempts used by shared request policy
 - `backoff_seconds: float`: Initial exponential backoff delay
@@ -63,6 +63,11 @@ Builds OpenRouter client for content generation tasks.
 - `ValueError`: If configuration parameters are invalid
 
 **Environment**: Requires `OPENROUTER_API_KEY` environment variable
+
+For research on the standard Perplexity endpoint, qualified model IDs use
+the Agent API through `/v1/responses` with web search. Custom endpoints and
+unqualified IDs keep the Chat Completions interface. See the
+[model selection guide](../../docs/reference/environment.md#model-selection).
 
 ## Module: `domain.py`
 
