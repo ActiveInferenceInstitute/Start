@@ -83,10 +83,43 @@ OPENROUTER_API_KEY=your_openrouter_api_key_here
 # Optional API Keys
 OPENAI_API_KEY=your_openai_api_key_here
 
-# Default Model Configuration (built-in defaults if unset)
-PERPLEXITY_MODEL=llama-3.1-sonar-small-128k-online
-OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
+# Optional overrides, shown with the built-in defaults
+# PERPLEXITY_MODEL=perplexity/sonar
+# OPENROUTER_MODEL=anthropic/claude-sonnet-4.6
 ```
+
+#### Model selection
+
+For `start-curriculum --non-interactive`, `--perplexity-model` and
+`--openrouter-model` take precedence over `PERPLEXITY_MODEL` and
+`OPENROUTER_MODEL` in the process environment. Export settings before
+starting the CLI. The client builders invoked without a configuration
+also load `.env` without replacing exported values. Unset an override to
+use the default. A blank value is invalid.
+
+We checked the provider catalogs on 2026-12-22.
+
+- Research uses [`perplexity/sonar`](https://docs.perplexity.ai/docs/agent-api/models)
+  with `web_search`. On the standard Perplexity endpoint, qualified IDs
+  (`provider/model`) use the [Agent API](https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to)
+  through `/v1/responses`. Unqualified overrides retain the legacy Chat
+  Completions path. Perplexity [ended support](https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview)
+  for that path on 2026-09-27. Custom endpoints keep Chat Completions.
+- Writing and translation use [`anthropic/claude-sonnet-4.6`](https://openrouter.ai/anthropic/claude-sonnet-4.6)
+  on OpenRouter. Token estimates exclude search fees and cache discounts.
+
+In strict mode, Agent requests specify the fields required by each stage.
+START validates the result again before writing it. In Python,
+`CompletionUsage.local_rate_known` indicates whether a local token price
+was available. `actual_cost_usd` is `None` when the provider omits a valid
+total and `0.0` for a reported zero. The existing numeric manifest fields
+retain their estimate fallback. A zero in a manifest alone cannot establish
+that a request was free.
+
+If a provider rejects a model, check the explicit selection, exported
+variables and any ordered fallbacks against its catalog and your access.
+Remove retired overrides before starting a new run. Use a fresh run ID
+when changing models so the earlier manifest keeps its original settings.
 
 ### 3. Configuration Files
 The system uses YAML configuration files in `data/config/`:
@@ -119,22 +152,13 @@ uv run start-curriculum --help
 uv run start-validate-outputs --check
 ```
 
-### Testing API Integration
-```bash
-# Test Perplexity API connection
-uv run python -c "
-from src.perplexity.clients import build_perplexity_client
-client = build_perplexity_client()
-print('Perplexity API connection successful')
-"
+### Checking model selection offline
 
-# Test OpenRouter API connection  
-uv run python -c "
-from src.perplexity.clients import build_openrouter_client
-client = build_openrouter_client()
-print('OpenRouter API connection successful')
-"
-```
+Run `uv run start-curriculum --non-interactive --offline --dry-run` with a fresh
+`--output-dir` and `--run-id`. Inspect `provider_metadata` in
+`written_curriculums/.runs/<run-id>/manifest.json` under that directory.
+Planning and client construction make no model request. Only a separately
+authorized live request can verify access and may incur charges.
 
 ## Project Structure
 

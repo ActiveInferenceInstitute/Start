@@ -13,14 +13,23 @@ import random
 import re
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from email.utils import parsedate_to_datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from urllib.parse import urlparse
 
 from openai import OpenAI
 
-from src.common.env import load_project_env
+from src.common.env import (
+    DEFAULT_OPENROUTER_MODEL,
+    DEFAULT_PERPLEXITY_MODEL,
+    load_project_env,
+    resolve_openrouter_model,
+    resolve_perplexity_model,
+)
+
+_PERPLEXITY_ROOT = "https://api.perplexity.ai"
+_PERPLEXITY_V1 = _PERPLEXITY_ROOT + "/v1"
 
 
 @dataclass(frozen=True)
@@ -31,8 +40,8 @@ class PerplexityConfig:
     """
 
     api_key: str
-    base_url: str = "https://api.perplexity.ai"
-    model: str = "llama-3.1-sonar-small-128k-online"
+    base_url: str = _PERPLEXITY_ROOT
+    model: str = DEFAULT_PERPLEXITY_MODEL
     fallback_models: tuple[str, ...] = ()
     input_cost_per_million: float = 0.0
     output_cost_per_million: float = 0.0
@@ -75,7 +84,7 @@ class OpenRouterConfig:
 
     api_key: str
     base_url: str = "https://openrouter.ai/api/v1"
-    model: str = "anthropic/claude-3.5-sonnet"
+    model: str = DEFAULT_OPENROUTER_MODEL
     fallback_models: tuple[str, ...] = ()
     input_cost_per_million: float = 0.0
     output_cost_per_million: float = 0.0
@@ -125,6 +134,7 @@ class ChatPolicy:
     input_cost_per_million: float = 0.0
     output_cost_per_million: float = 0.0
     response_format: dict[str, object] | None = None
+    agent_output_kind: Literal["research", "curriculum"] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, str) or not self.model.strip():
@@ -178,6 +188,10 @@ def validate_chat_response(response: Any, *, min_content_length: int = 1) -> str
         content = message.content
     except (AttributeError, IndexError, TypeError) as exc:
         raise ValueError("Provider response does not contain a completion choice") from exc
+    return _validate_content(content, min_content_length)
+
+
+def _validate_content(content: object, min_content_length: int) -> str:
     if not isinstance(content, str) or len(content.strip()) < min_content_length:
         raise ContentValidationError(
             f"Provider response content is empty or shorter than {min_content_length} characters"
@@ -238,6 +252,8 @@ class CompletionUsage:
     total_tokens: int = 0
     estimated_cost_usd: float = 0.0
     actual_cost_usd: float | None = None
+    # Keep this signal on the typed result. Existing manifests use numeric fields.
+    local_rate_known: bool = False
 
     def as_dict(self) -> dict[str, float | int]:
         return {
@@ -368,6 +384,52 @@ def _redact_sensitive(value: object) -> str:
     return text[:500]
 
 
+class _ModelRejected(ValueError):
+    """A model error returned inside a successful HTTP response."""
+
+
+def _model_rejected(error: Any, model: str) -> bool:
+    if isinstance(error, dict):
+        error = error.get("error", error)
+
+    def field(name: str) -> str:
+        value = error.get(name) if isinstance(error, dict) else getattr(error, name, None)
+        return value.casefold() if isinstance(value, str) else ""
+
+    codes = {
+        "invalid_model",
+        "invalid_model_id",
+        "model_not_found",
+        "model_not_supported",
+        "unsupported_model",
+    }
+    if field("param") == "model" or field("code") in codes or field("type") in codes:
+        return True
+    if field("param"):
+        return False
+    # Some providers send only a numeric code and a model-specific message.
+    message = error.casefold() if isinstance(error, str) else field("message")
+    message = message.replace("'", "").replace('"', "").replace("`", "")
+    model_id = model.casefold()
+    return any(
+        marker in message
+        for marker in (
+            "invalid model",
+            "unsupported model",
+            "unknown model",
+            "is not a valid model",
+            "model not supported",
+            "model not found",
+            f"model {model_id} not found",
+            f"model {model_id} does not exist",
+            f"model {model_id} is not supported",
+            # A routing filter can also yield a 404 with "no endpoints found".
+            "no endpoints for this model found",
+            f"no endpoints found for {model_id}",
+        )
+    )
+
+
 def _safe_provider_error(exc: Exception) -> str:
     """Expose only provider error class/status, never prompt or response text."""
 
@@ -388,38 +450,124 @@ def _is_retryable_error(exc: Exception) -> bool:
     return any(token in name for token in ("timeout", "connection", "rate_limit"))
 
 
-# Published list-price estimates (USD per million tokens) for default models.
-# These are *estimates* provided so local telemetry is non-zero for the default
-# path; callers requiring exact spend should set ChatPolicy cost rates directly
-# or rely on the provider-reported actual cost. Unknown models default to 0.0,
-# reported as "no local rate configured" rather than a guessed price.
+# Uncached USD per million tokens, checked 2026-12-22. Tool fees are excluded.
+# Use provider-reported totals when available. Keep the earlier Sonnet rate
+# for explicit selections. Unknown models have no local rate.
 _DEFAULT_COST_PER_MILLION: dict[str, tuple[float, float]] = {
+    DEFAULT_PERPLEXITY_MODEL: (0.25, 2.50),
+    DEFAULT_OPENROUTER_MODEL: (3.00, 15.00),
     "anthropic/claude-3.5-sonnet": (3.00, 15.00),
 }
 
 
-def _effective_cost_rates(policy: ChatPolicy) -> tuple[float, float]:
+def _effective_cost_rates(policy: ChatPolicy) -> tuple[float, float] | None:
     """Resolve explicit policy rates, falling back to known default-model rates."""
     if policy.input_cost_per_million or policy.output_cost_per_million:
         return policy.input_cost_per_million, policy.output_cost_per_million
-    return _DEFAULT_COST_PER_MILLION.get(policy.model, (0.0, 0.0))
+    return _DEFAULT_COST_PER_MILLION.get(policy.model)
 
 
 def _usage_from_response(response: object, policy: ChatPolicy) -> CompletionUsage:
     usage = getattr(response, "usage", None)
-    prompt = int(getattr(usage, "prompt_tokens", 0) or 0)
-    completion = int(getattr(usage, "completion_tokens", 0) or 0)
+    prompt = int(getattr(usage, "prompt_tokens", getattr(usage, "input_tokens", 0)) or 0)
+    completion = int(getattr(usage, "completion_tokens", getattr(usage, "output_tokens", 0)) or 0)
     total = int(getattr(usage, "total_tokens", prompt + completion) or 0)
-    input_rate, output_rate = _effective_cost_rates(policy)
+    rates = _effective_cost_rates(policy)
+    input_rate, output_rate = rates or (0.0, 0.0)
     cost = (prompt * input_rate + completion * output_rate) / 1_000_000
     provider_cost = getattr(usage, "cost", None)
+    if isinstance(provider_cost, dict):
+        provider_cost = provider_cost.get("total_cost")
+    else:
+        provider_cost = getattr(provider_cost, "total_cost", provider_cost)
     if provider_cost is None:
         provider_cost = getattr(usage, "total_cost", None)
-    try:
-        actual_cost = max(0.0, float(provider_cost)) if provider_cost is not None else None
-    except (TypeError, ValueError):
-        actual_cost = None
-    return CompletionUsage(prompt, completion, total, cost, actual_cost)
+    actual_cost = None
+    if provider_cost is not None and not isinstance(provider_cost, bool):
+        try:
+            value = float(provider_cost)
+        except (TypeError, ValueError, OverflowError):
+            pass
+        else:
+            if math.isfinite(value) and value >= 0:
+                actual_cost = value
+    return CompletionUsage(
+        prompt, completion, total, cost, actual_cost, local_rate_known=rates is not None
+    )
+
+
+def _agent_object_format(kind: Literal["research", "curriculum"] | None) -> dict[str, object]:
+    """Request the envelope the stage parser requires. Generic callers need only an object."""
+    schema: dict[str, object] = {"type": "object"}
+    if kind is not None:
+        fields: dict[str, object] = {
+            "schema_version": {"type": "string", "enum": ["1.0"]},
+            "kind": {"type": "string", "enum": [kind]},
+        }
+        if kind == "research":
+            fields["content"] = {"type": "string"}
+            fields["citations"] = {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        else:
+            fields["sections"] = {"type": "object", "additionalProperties": {"type": "string"}}
+        schema.update(properties=fields, required=list(fields))
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": f"start_{kind or 'object'}", "schema": schema},
+    }
+
+
+def _request_completion(
+    client: OpenAI,
+    messages: list[dict[str, str]],
+    policy: ChatPolicy,
+    *,
+    provider: str,
+    connectivity_probe: bool,
+) -> tuple[Any, str]:
+    # Qualified IDs on Perplexity use the Agent API. Preserve caller-supplied
+    # endpoints and the original Chat Completions path for unqualified IDs.
+    base = str(getattr(client, "base_url", "")).rstrip("/")
+    agent = (
+        provider in ("perplexity", "openai-compatible")
+        and base in (_PERPLEXITY_ROOT, _PERPLEXITY_V1)
+        and "/" in policy.model
+    )
+    request: dict[str, Any] = {"model": policy.model, "timeout": policy.timeout}
+    response: Any
+    if agent:
+        request["input"] = [
+            {"type": "message", "role": message["role"], "content": message["content"]}
+            for message in messages
+        ]
+        request["store"] = False
+        if connectivity_probe:
+            request["max_output_tokens"] = 8
+        else:
+            request["tools"] = [{"type": "web_search"}]
+        if policy.response_format is not None:
+            output_format = policy.response_format
+            if output_format == {"type": "json_object"}:
+                output_format = _agent_object_format(policy.agent_output_kind)
+            request["extra_body"] = {"response_format": output_format}
+        response = client.with_options(base_url=_PERPLEXITY_V1).responses.create(**request)
+    else:
+        request["messages"] = messages
+        if connectivity_probe:
+            request["max_tokens"] = 8
+        if policy.response_format is not None:
+            request["response_format"] = policy.response_format
+        response = client.chat.completions.create(**request)
+
+    error = getattr(response, "error", None)
+    if error:
+        if _model_rejected(error, policy.model):
+            raise _ModelRejected()
+        raise ValueError("Provider returned an error")
+    if agent:
+        if response.status != "completed":
+            raise ValueError("Provider did not complete the response")
+        return response, _validate_content(response.output_text, policy.min_content_length)
+    return response, validate_chat_response(response, min_content_length=policy.min_content_length)
 
 
 def complete_chat_result(
@@ -431,6 +579,7 @@ def complete_chat_result(
     limiter: RequestLimiter | None = None,
     offline: bool = False,
     cancellation_event: threading.Event | None = None,
+    connectivity_probe: bool = False,
 ) -> CompletionResult:
     """Execute a bounded request and return validated text plus usage metadata."""
 
@@ -450,37 +599,27 @@ def complete_chat_result(
     total_attempts = 0
     last_error: Exception | None = None
     last_retryable = False
+    model_rejected = False
     for active_model in model_pool:
+        active_policy = replace(policy, model=active_model)
         for attempt in range(policy.max_retries):
             total_attempts += 1
             if cancellation_event is not None and cancellation_event.is_set():
                 raise ProviderRequestError("provider request cancelled", attempts=total_attempts)
             try:
-                if limiter is None:
-                    request: dict[str, Any] = {
-                        "model": active_model,
-                        "messages": messages,
-                        "timeout": policy.timeout,
-                    }
-                    if policy.response_format is not None:
-                        request["response_format"] = policy.response_format
-                    response = client.chat.completions.create(**request)
-                else:
+                if limiter is not None:
                     limiter.acquire(cancellation_event)
-                    try:
-                        request2: dict[str, Any] = {
-                            "model": active_model,
-                            "messages": messages,
-                            "timeout": policy.timeout,
-                        }
-                        if policy.response_format is not None:
-                            request2["response_format"] = policy.response_format
-                        response = client.chat.completions.create(**request2)
-                    finally:
+                try:
+                    response, content = _request_completion(
+                        client,
+                        messages,
+                        active_policy,
+                        provider=provider,
+                        connectivity_probe=connectivity_probe,
+                    )
+                finally:
+                    if limiter is not None:
                         limiter.release()
-                content = validate_chat_response(
-                    response, min_content_length=policy.min_content_length
-                )
                 if _wait_with_cancellation(policy.delay_seconds, cancellation_event):
                     raise ProviderRequestError(
                         "provider request cancelled", attempts=total_attempts
@@ -490,11 +629,16 @@ def complete_chat_result(
                     model=active_model,
                     provider=provider,
                     attempts=total_attempts,
-                    usage=_usage_from_response(response, policy),
+                    usage=_usage_from_response(response, active_policy),
                 )
             except Exception as exc:
                 if isinstance(exc, ProviderRequestError):
                     raise
+                if isinstance(exc, _ModelRejected) or (
+                    getattr(exc, "status_code", None) in (400, 403, 404, 422)
+                    and _model_rejected(getattr(exc, "body", None) or exc, active_model)
+                ):
+                    model_rejected = True
                 retryable = _is_retryable_error(exc)
                 last_error = exc
                 last_retryable = retryable
@@ -514,14 +658,24 @@ def complete_chat_result(
                 if _wait_with_cancellation(delay, cancellation_event):
                     raise ProviderRequestError(
                         "provider request cancelled", attempts=total_attempts
-                    ) from exc
+                    ) from None
+    guidance = ""
+    if model_rejected:
+        setting = {
+            "perplexity": "--perplexity-model or PERPLEXITY_MODEL",
+            "openrouter": "--openrouter-model or OPENROUTER_MODEL",
+        }.get(provider, "the model ID")
+        guidance = (
+            f". Provider rejected a configured model. Check {setting}, "
+            "any fallback IDs and account access against the provider catalog."
+        )
     raise ProviderRequestError(
-        "Chat completion failed after "
+        "Provider completion failed after "
         f"{total_attempts} attempt(s) across {len(model_pool)} model(s): "
-        f"{_safe_provider_error(last_error) if last_error else 'unknown error'}",
+        f"{_safe_provider_error(last_error) if last_error else 'unknown error'}{guidance}",
         retryable=last_retryable,
         attempts=total_attempts,
-    ) from last_error
+    ) from None
 
 
 class ProviderAdapter:
@@ -599,7 +753,7 @@ def build_perplexity_client(config: Optional[PerplexityConfig] = None) -> OpenAI
 
         config = PerplexityConfig(
             api_key=api_key.strip(),
-            model=os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
+            model=resolve_perplexity_model(),
         )
 
     _validate_config(config)
@@ -643,7 +797,7 @@ def build_openrouter_client(config: Optional[OpenRouterConfig] = None) -> OpenAI
 
         config = OpenRouterConfig(
             api_key=api_key.strip(),
-            model=os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+            model=resolve_openrouter_model(),
         )
 
     _validate_config(config)

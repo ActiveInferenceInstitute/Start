@@ -270,10 +270,12 @@ export PERPLEXITY_API_KEY="your-perplexity-key"
 export OPENROUTER_API_KEY="your-openrouter-key"
 ```
 
-3. Configure models (optional):
+3. Optionally export model overrides. These examples match the
+   [defaults](../../docs/reference/environment.md#model-selection).
+
 ```bash
-export PERPLEXITY_MODEL="llama-3.1-sonar-small-128k-online"
-export OPENROUTER_MODEL="anthropic/claude-3.5-sonnet"
+export PERPLEXITY_MODEL="perplexity/sonar"
+export OPENROUTER_MODEL="anthropic/claude-sonnet-4.6"
 ```
 
 ## Usage Examples

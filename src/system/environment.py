@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from src.common.env import load_project_env
+from src.common.env import DEFAULT_OPENROUTER_MODEL, DEFAULT_PERPLEXITY_MODEL, load_project_env
 from src.common.paths import repo_root
 
 
@@ -137,7 +137,7 @@ def create_env_template(root: Optional[Path | str] = None) -> Path:
     project_root = Path(root).expanduser().resolve() if root is not None else repo_root()
     env_file = project_root / ".env"
 
-    template_content = """# API Keys for Active Inference curriculum generation
+    template_content = f"""# API Keys for Active Inference curriculum generation
 # Get your keys from:
 # - Perplexity: https://www.perplexity.ai/settings/api
 # - OpenRouter: https://openrouter.ai/keys
@@ -146,8 +146,8 @@ PERPLEXITY_API_KEY=your_perplexity_api_key_here
 OPENROUTER_API_KEY=your_openrouter_api_key_here
 
 # Optional: Override default models
-# PERPLEXITY_MODEL=llama-3.1-sonar-small-128k-online
-# OPENROUTER_MODEL=anthropic/claude-3.5-sonnet
+# PERPLEXITY_MODEL={DEFAULT_PERPLEXITY_MODEL}
+# OPENROUTER_MODEL={DEFAULT_OPENROUTER_MODEL}
 
 # Optional: Enable debug logging
 # DEBUG=true
