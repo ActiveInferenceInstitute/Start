@@ -17,8 +17,8 @@ Welcome. This is a simple, actionable landing page into the Active Inference Eco
 - **Institute**: [Active Inference Institute](https://www.activeinference.institute/)
 - **Livestreams**: [activeinference.institute/livestreams](https://www.activeinference.institute/livestreams)
 - **Courses**: [activeinference.institute/courses](https://www.activeinference.institute/courses)
-- **Journal**: [Active Inference Journal](https://www.activeinference.org/research/journal)
-- **Volunteer & internships**: [activeinference.org/education/volunteer](https://www.activeinference.org/education/volunteer)
+- **Journal**: [Active Inference Journal](https://activeinferenceinstitute.github.io/ActiveInferenceJournal/)
+- **Volunteer & internships**: [activeinference.institute/volunteer](https://activeinference.institute/volunteer/)
 - **Welcome portal**: [welcome.activeinference.institute](https://welcome.activeinference.institute/)
 - **Knowledge graph**: [obsidian.activeinference.institute](https://obsidian.activeinference.institute/)
 - **Cognitive repository**: [ActiveInferenceInstitute/cognitive](https://github.com/ActiveInferenceInstitute/cognitive)
@@ -108,7 +108,7 @@ For readers who want to move into formalism and implementation.
 
 ### Quick start (commands)
 
-1. Install Python 3.10+ and UV. Then bootstrap:
+1. Install Python 3.11+ and uv. Then bootstrap:
 
 ```bash
 uv sync --all-extras --dev
