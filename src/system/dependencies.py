@@ -18,6 +18,7 @@ from importlib import metadata as importlib_metadata
 from typing import Any, Dict, List, Optional, Tuple
 
 import src.common.paths as paths
+from src.common.env import resolve_openrouter_model, resolve_perplexity_model
 
 
 @dataclass
@@ -549,26 +550,29 @@ def probe_api_connectivity(timeout: float = 10.0) -> Dict[str, Any]:
         "openrouter": False,
         "errors": {},
     }
-    provider_models = {
-        "perplexity": os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
-        "openrouter": os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
-    }
-    for provider, builder in (
-        ("perplexity", "build_perplexity_client"),
-        ("openrouter", "build_openrouter_client"),
+    try:
+        from src.perplexity import clients
+    except ImportError as exc:
+        results["errors"] = dict.fromkeys(("perplexity", "openrouter"), type(exc).__name__)
+        return results
+
+    for provider, builder, resolve_model in (
+        ("perplexity", clients.build_perplexity_client, resolve_perplexity_model),
+        ("openrouter", clients.build_openrouter_client, resolve_openrouter_model),
     ):
         try:
-            from src.perplexity import clients
-
-            client = getattr(clients, builder)()
-            response = client.chat.completions.create(
-                model=provider_models[provider],
-                messages=[{"role": "user", "content": "Connectivity probe"}],
-                max_tokens=8,
-                timeout=timeout,
-            )
-            results[provider] = bool(response.choices)
+            # The builder loads project settings before the model is resolved.
+            with builder() as client:
+                result = clients.complete_chat_result(
+                    client,
+                    [{"role": "user", "content": "Reply only with OK."}],
+                    clients.ChatPolicy(model=resolve_model(), max_retries=1, timeout=timeout),
+                    provider=provider,
+                    connectivity_probe=True,
+                )
+            results[provider] = bool(result.content)
+        except clients.ProviderRequestError as exc:
+            results["errors"][provider] = str(exc)
         except Exception as exc:
-            results[provider] = False
-            results["errors"][provider] = f"{type(exc).__name__}: {exc}"
+            results["errors"][provider] = type(exc).__name__
     return results

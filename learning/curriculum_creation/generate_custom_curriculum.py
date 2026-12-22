@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Resolve repository-owned data and prompt paths from the installed package root.
 project_root = Path(__file__).resolve().parents[2]
 
+from src.common.env import resolve_openrouter_model, resolve_perplexity_model  # noqa: E402
 from src.common.logging_utils import redact_log_value  # noqa: E402
 from src.common.logging_utils import setup_logging as common_setup_logging  # noqa: E402
 from src.common.paths import (  # noqa: E402
@@ -330,6 +331,9 @@ class CurriculumOrchestrator:
             config: Configuration object controlling pipeline behavior
         """
         self.config = config
+        # Keep the run manifest and stage requests on the same model selection.
+        self.perplexity_model = resolve_perplexity_model(config.perplexity_model)
+        self.openrouter_model = resolve_openrouter_model(config.openrouter_model)
         self.logger = common_setup_logging()
         self.results: dict[str, Any] = {
             "domain_research": {"success": 0, "failed": 0, "skipped": 0, "items": []},
@@ -479,8 +483,7 @@ class CurriculumOrchestrator:
             client = build_perplexity_client(
                 PerplexityConfig(
                     api_key=os.environ["PERPLEXITY_API_KEY"],
-                    model=self.config.perplexity_model
-                    or os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
+                    model=self.perplexity_model,
                     timeout=self.config.provider_timeout_seconds,
                     max_retries=self.config.retry_attempts,
                     backoff_seconds=self.config.delay_between_requests,
@@ -503,7 +506,7 @@ class CurriculumOrchestrator:
                         str(fep_file),
                         str(output_dir),
                         domain_name,
-                        self.config.perplexity_model,
+                        self.perplexity_model,
                         self.config.retry_attempts,
                         self.config.delay_between_requests,
                         self.config.provider_timeout_seconds,
@@ -607,8 +610,7 @@ class CurriculumOrchestrator:
             client = build_perplexity_client(
                 PerplexityConfig(
                     api_key=os.environ["PERPLEXITY_API_KEY"],
-                    model=self.config.perplexity_model
-                    or os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
+                    model=self.perplexity_model,
                     timeout=self.config.provider_timeout_seconds,
                     max_retries=self.config.retry_attempts,
                     backoff_seconds=self.config.delay_between_requests,
@@ -636,7 +638,7 @@ class CurriculumOrchestrator:
                         str(fep_file),
                         str(output_dir),
                         entity_name,
-                        self.config.perplexity_model,
+                        self.perplexity_model,
                         self.config.retry_attempts,
                         self.config.delay_between_requests,
                         self.config.provider_timeout_seconds,
@@ -702,8 +704,7 @@ class CurriculumOrchestrator:
             client = build_openrouter_client(
                 OpenRouterConfig(
                     api_key=os.environ["OPENROUTER_API_KEY"],
-                    model=self.config.openrouter_model
-                    or os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+                    model=self.openrouter_model,
                     timeout=self.config.provider_timeout_seconds,
                     max_retries=self.config.retry_attempts,
                     backoff_seconds=self.config.delay_between_requests,
@@ -730,7 +731,7 @@ class CurriculumOrchestrator:
                     "audience",
                     skip_existing=self.config.skip_existing_curricula,
                     max_concurrent=self.config.max_concurrent_requests,
-                    model=self.config.openrouter_model,
+                    model=self.openrouter_model,
                     max_retries=self.config.retry_attempts,
                     retry_delay=self.config.delay_between_requests,
                     timeout=self.config.provider_timeout_seconds,
@@ -757,7 +758,7 @@ class CurriculumOrchestrator:
                     "domain",
                     skip_existing=self.config.skip_existing_curricula,
                     max_concurrent=self.config.max_concurrent_requests,
-                    model=self.config.openrouter_model,
+                    model=self.openrouter_model,
                     max_retries=self.config.retry_attempts,
                     retry_delay=self.config.delay_between_requests,
                     timeout=self.config.provider_timeout_seconds,
@@ -860,8 +861,7 @@ class CurriculumOrchestrator:
             client = build_openrouter_client(
                 OpenRouterConfig(
                     api_key=os.environ["OPENROUTER_API_KEY"],
-                    model=self.config.openrouter_model
-                    or os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+                    model=self.openrouter_model,
                     timeout=self.config.provider_timeout_seconds,
                     max_retries=self.config.retry_attempts,
                     backoff_seconds=self.config.delay_between_requests,
@@ -878,7 +878,7 @@ class CurriculumOrchestrator:
                 str(input_dir),
                 str(output_dir),
                 self.config.target_languages,
-                model=self.config.openrouter_model,
+                model=self.openrouter_model,
                 max_retries=self.config.retry_attempts,
                 retry_delay=self.config.delay_between_requests,
                 timeout=self.config.provider_timeout_seconds,
@@ -1196,13 +1196,11 @@ professionals in this field.
                 "provider_metadata": {
                     "research": {
                         "provider": "perplexity",
-                        "model": self.config.perplexity_model
-                        or os.environ.get("PERPLEXITY_MODEL", "llama-3.1-sonar-small-128k-online"),
+                        "model": self.perplexity_model,
                     },
                     "content": {
                         "provider": "openrouter",
-                        "model": self.config.openrouter_model
-                        or os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+                        "model": self.openrouter_model,
                     },
                 },
                 "publication_mode": self.config.publication_mode,

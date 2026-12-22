@@ -37,9 +37,9 @@ uv sync --all-extras --dev
 export PERPLEXITY_API_KEY="your-perplexity-api-key"
 export OPENROUTER_API_KEY="your-openrouter-api-key"
 
-# Optional: Configure specific models
-export PERPLEXITY_MODEL="llama-3.1-sonar-small-128k-online"
-export OPENROUTER_MODEL="anthropic/claude-3.5-sonnet"
+# Optional overrides shown with the built-in defaults
+export PERPLEXITY_MODEL="perplexity/sonar"
+export OPENROUTER_MODEL="anthropic/claude-sonnet-4.6"
 ```
 
 ### 3. Prepare Input Data
@@ -284,16 +284,11 @@ Customize generation prompts in `data/prompts/`:
 **translation.md**: Translation quality and cultural adaptation guidelines
 
 ### Model Configuration
-Override default models via environment variables:
-
-```bash
-# For research tasks (requires online capability)
-export PERPLEXITY_MODEL="llama-3.1-sonar-large-128k-online"
-
-# For content generation and translation
-export OPENROUTER_MODEL="anthropic/claude-3.5-sonnet"
-export OPENROUTER_MODEL="openai/gpt-4-turbo-preview"
-```
+For non-interactive runs, `--perplexity-model` and `--openrouter-model`
+override the exported values above. Remove old exports to select the
+built-in defaults. Use the full `provider/model` ID for Perplexity
+Agent API research. See [model selection](../../docs/reference/environment.md#model-selection)
+for current IDs and compatibility with custom endpoints.
 
 ## Monitoring and Debugging
 
