@@ -6,7 +6,6 @@ better language models for translation compared to research-focused APIs.
 
 from __future__ import annotations
 
-import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -16,6 +15,7 @@ from typing import Any, List, Optional, Tuple
 
 from openai import OpenAI
 
+from src.common.env import resolve_openrouter_model
 from src.common.io import ensure_directory, next_available_path, read_text, write_text
 from src.common.paths import data_translated_curriculums_dir
 from src.common.prompts import render_prompt
@@ -147,7 +147,7 @@ def translate_curriculum_result(
             client,
             provider="openrouter",
             policy=ChatPolicy(
-                model=model or os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+                model=resolve_openrouter_model(model),
                 fallback_models=fallback_models,
                 timeout=timeout,
                 max_retries=max_retries,

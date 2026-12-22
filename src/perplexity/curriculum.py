@@ -17,6 +17,7 @@ from typing import Any, Dict, Optional, Tuple
 from markdown_it import MarkdownIt
 from openai import OpenAI
 
+from src.common.env import resolve_openrouter_model
 from src.common.io import (
     ensure_directory,
     next_available_bundle,
@@ -83,7 +84,7 @@ def chat_result(
         client,
         provider="openrouter",
         policy=ChatPolicy(
-            model=model or os.environ.get("OPENROUTER_MODEL", "anthropic/claude-3.5-sonnet"),
+            model=resolve_openrouter_model(model),
             fallback_models=fallback_models,
             timeout=timeout,
             max_retries=max_retries,
