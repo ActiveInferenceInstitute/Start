@@ -401,8 +401,8 @@ uv run pytest -m integration           # Only integration-marked tests
 ├── learning/              # Educational pipeline scripts
 ├── tests/                 # Test suite (run pytest --collect-only for the current count)
 ├── docs/                  # Documentation
-│   ├── TESTING.md         # Testing guide
-│   └── environment.md     # Setup instructions
+│   ├── development/TESTING.md    # Testing guide
+│   └── reference/environment.md  # Setup instructions
 └── data/                  # Generated content storage
 ```
 

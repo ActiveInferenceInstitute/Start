@@ -2,6 +2,8 @@ site_name: START Documentation
 site_url: https://activeinferenceinstitute.github.io/Start/
 repo_url: https://github.com/ActiveInferenceInstitute/Start
 edit_uri: edit/main/docs/
+theme:
+  name: material
 exclude_docs: |
   /AGENTS.md
   /README.md
