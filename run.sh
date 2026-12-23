@@ -16,7 +16,6 @@ YELLOW='\033[33m'
 BLUE='\033[34m'
 MAGENTA='\033[35m'
 CYAN='\033[36m'
-WHITE='\033[37m'
 MATRIX_GREEN='\033[38;2;0;255;65m'
 CYBER_BLUE='\033[38;2;0;255;255m'
 GOLD='\033[38;2;255;215;0m'
@@ -48,7 +47,6 @@ ${MATRIX_GREEN}╔════════════════════�
 
 # Get terminal dimensions for proper centering
 TERMINAL_WIDTH=$(tput cols 2>/dev/null || echo 80)
-TERMINAL_HEIGHT=$(tput lines 2>/dev/null || echo 24)
 
 # Function to center text
 center_text() {
@@ -155,11 +153,11 @@ spinner_load() {
     
     for ((count=0; count<duration*10; count++)); do
         i=$(( (i+1) %4 ))
-        printf "\r${MATRIX_GREEN}${spinner:$i:1} ${message}${RESET}"
+        printf '\r%s%s %s%s' "$MATRIX_GREEN" "${spinner:$i:1}" "$message" "$RESET"
         sleep 0.1
     done
     
-    printf "\r${GREEN}✅ ${message} - COMPLETE${RESET}\n"
+    printf '\r%s✅ %s - COMPLETE%s\n' "$GREEN" "$message" "$RESET"
     tput cnorm
 }
 

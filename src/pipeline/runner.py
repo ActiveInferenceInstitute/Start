@@ -459,8 +459,6 @@ class PipelineRunner:
                         )
                     stage.dependencies = list(spec.depends_on)
                     stage.required = spec.required
-                    if not stage.status:
-                        stage.status = StageStatus.SUCCEEDED if stage.ok else StageStatus.FAILED
                 except Exception as exc:  # stage boundaries must be recorded
                     stage = StageResult(
                         name=spec.name,
