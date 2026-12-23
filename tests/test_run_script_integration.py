@@ -353,8 +353,13 @@ class TestScriptDependencyCheck:
                 text=True,
             )
 
-            if result.returncode != 0:
-                pytest.skip(f"Required command '{command}' not available in test environment")
+            # The point of this test is that run.sh's prerequisites are present.
+            # Skipping on a missing command let the check never assert anything
+            # and stay green on a host that cannot run the script at all.
+            assert result.returncode == 0, (
+                f"Required command '{command}' is not on PATH: {result.stderr.strip()}"
+            )
+            assert result.stdout.strip(), f"'which {command}' returned no path"
 
     def test_python_import_dependencies(self):
         """Test that Python imports work correctly."""
