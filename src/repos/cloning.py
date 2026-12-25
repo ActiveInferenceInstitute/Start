@@ -135,7 +135,7 @@ def get_predefined_repositories() -> Dict[str, RepoInfo]:
             category="active_inference",
             shallow=True,
             # GNN v6.0.0 for Start's pinned pipeline.
-            revision="574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+            revision="fe5f9cc0d717e71e3855e0029843da4cc98ef3d4",
         ),
         "cerebrum": RepoInfo(
             name="cerebrum",

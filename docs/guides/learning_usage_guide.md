@@ -11,7 +11,7 @@ It uses local files and the GNN parser and type checker. It does not call a
 curriculum provider, so it needs no provider credentials.
 
 Prepare an ordinary Git clone of
-[GNN v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/574a43ed25670d52e1e6c0a8418ab25cb2f47041)
+[GNN v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4)
 and run `uv sync --frozen --python 3.14` there. From the Start repository root,
 set `START_GNN_CHECKOUT` to that checkout's absolute path:
 
