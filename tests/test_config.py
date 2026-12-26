@@ -11,6 +11,7 @@ from src.common.config import (
     load_yaml_config,
     save_yaml_config,
 )
+from src.config.languages import get_script_mapping, get_target_languages, load_languages_config
 
 
 def test_save_and_load_yaml_config(tmp_path, monkeypatch):
@@ -105,6 +106,28 @@ This is the configuration for languages.
         "script_mappings": {"Arabic": "Modern Standard Arabic"},
     }
     assert loaded_data == expected
+
+
+def test_load_markdown_languages_with_closing_delimiter_at_eof(tmp_path):
+    (tmp_path / "languages.md").write_text(
+        "---\ntarget_languages:\n  - Spanish\n  - Arabic\n"
+        "script_mappings:\n  Arabic: Modern Standard Arabic\n---",
+        encoding="utf-8",
+    )
+
+    config = load_languages_config(directory=tmp_path)
+
+    assert get_target_languages(config) == ["Spanish", "Arabic"]
+    assert get_script_mapping("Arabic", config) == "Modern Standard Arabic"
+
+
+@pytest.mark.parametrize("ending", ["", "\n"])
+def test_empty_frontmatter_does_not_consume_a_markdown_example(tmp_path, ending):
+    (tmp_path / "languages.md").write_text(
+        "---\n---\ntarget_languages: [Arabic]\n---" + ending, encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="frontmatter is empty"):
+        load_markdown_config("languages", directory=tmp_path)
 
 
 def test_load_markdown_config_no_frontmatter(tmp_path, monkeypatch):
