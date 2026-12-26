@@ -121,6 +121,15 @@ def test_load_markdown_languages_with_closing_delimiter_at_eof(tmp_path):
     assert get_script_mapping("Arabic", config) == "Modern Standard Arabic"
 
 
+@pytest.mark.parametrize("ending", ["", "\n"])
+def test_empty_frontmatter_does_not_consume_a_markdown_example(tmp_path, ending):
+    (tmp_path / "languages.md").write_text(
+        "---\n---\ntarget_languages: [Arabic]\n---" + ending, encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="frontmatter is empty"):
+        load_markdown_config("languages", directory=tmp_path)
+
+
 def test_load_markdown_config_no_frontmatter(tmp_path, monkeypatch):
     """Test loading Markdown config without YAML frontmatter."""
 
