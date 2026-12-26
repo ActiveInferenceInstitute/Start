@@ -83,10 +83,12 @@ def load_markdown_config(name: str, *, directory: Path | None = None) -> Dict[st
         raise ValueError(f"No YAML frontmatter found in {config_path}")
 
     try:
-        # Find the closing ---
+        # The closing delimiter may be the final line without a trailing newline.
         end_marker = content.find("\n---\n", 4)
         if end_marker == -1:
-            raise ValueError(f"No closing --- found in YAML frontmatter in {config_path}")
+            if not content.endswith("\n---"):
+                raise ValueError(f"No closing --- found in YAML frontmatter in {config_path}")
+            end_marker = len(content) - len("\n---")
 
         frontmatter = content[4:end_marker]
         data = yaml.safe_load(frontmatter)
