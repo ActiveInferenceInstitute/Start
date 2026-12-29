@@ -46,6 +46,14 @@ estimated cost, observed provider cost, and request count. Estimates are not
 spend. A budget refusal is persisted as a failed preflight manifest, and an
 observed over-budget run cancels downstream work and refuses publication.
 
+A resume starts with the saved usage totals, including the original estimate
+and any billed attempts that failed. Restoring a stage adds no charge. Each
+new attempt contributes its own receipt once, even if it fails. A run that
+already exceeds its observed-cost limit cannot spend more by resuming.
+If an older run appears inflated, reconcile it with the original receipts
+before making a budget decision. Stage snapshots alone cannot identify
+charges for superseded attempts.
+
 For machine-readable operational output:
 
 ```bash
@@ -154,11 +162,14 @@ uv run start-gate audit
 uv run start-gate artifacts
 uv run start-gate docs
 uv run start-gate numbers
+uv run pytest --cov=src --cov-branch --cov-report=term-missing --cov-fail-under=90 -q
 ```
 
-The arms are the same commands the manual release workflow runs; see
-[Gate entry point](gate.md). Publication floors that only apply to a release
-stay in `.github/workflows/release-gate.yml`.
+The manual release workflow runs the types, audit and artifacts arms, both
+strict publication checks and the 90% branch-aware coverage command. The
+[docs and numbers arms](gate.md) are separate checks. Record the checkout
+commit, package version and outcomes together. A passing ordinary `full`
+arm alone does not demonstrate the release coverage floor.
 
 Run `uv run start-validate-outputs --json --publication` to inspect individual
 findings. Translation checks apply only to Markdown under
