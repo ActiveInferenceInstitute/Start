@@ -20,10 +20,10 @@ classifiers = [
 ]
 urls = { Repository = "https://github.com/ActiveInferenceInstitute/Start", Documentation = "https://activeinferenceinstitute.github.io/Start/" }
 dependencies = [
-  "openai>=3.69.0",
+  "openai>=3.74.1",
   "numpy>=2.2.6",
   "pandas>=3.1.2",
-  "markdown-it-py>=4.3.0",
+  "markdown-it-py>=4.4.0",
   "matplotlib>=3.10.9",
   "seaborn>=0.13.2",
   "scikit-learn>=1.7.2",
@@ -36,7 +36,7 @@ dependencies = [
   "GitPython>=3.2.1",
   "requests>=2.34.2",
   "python-dotenv>=1.2.4",
-  "pyyaml>=6.0.4",
+  "pyyaml>=6.0.5",
 ]
 
 [build-system]
@@ -67,10 +67,10 @@ dev = [
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
   "black>=26.12.0",
-  "ruff>=0.17.7",
+  "ruff>=0.17.8",
   "mkdocs>=1.6.1",
-  "mkdocs-material>=9.8.2",
-  "mypy>=2.4.1",
+  "mkdocs-material>=9.8.3",
+  "mypy>=2.5.0",
   "pip-audit>=2.10.1",
   "defusedxml>=0.7.1",
   "psutil>=7.0.0",
