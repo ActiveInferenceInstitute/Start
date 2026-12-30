@@ -88,7 +88,7 @@ class PipelineRunner:
         self.run_dir = create_run_directory(work_root, run_id)
         self.cancellation_event = cancellation_event or threading.Event()
         self.manifest_path = self.run_dir / "manifest.json"
-        self._usage_base: dict[str, Any] | None = None
+        self._initial_usage: dict[str, Any] | None = None
         config_payload = {
             "run_id": run_id,
             "work_dir": str(Path(work_root).expanduser().resolve()),
@@ -161,12 +161,7 @@ class PipelineRunner:
 
     def _persist(self, result: PipelineResult) -> None:
         self.manifest.update_from_result(result, final=False)
-        if self._usage_base is None:
-            self._usage_base = dict(self.manifest.usage)
-        self.manifest.usage = merge_usage(
-            self._usage_base,
-            *(stage.usage for stage in result.stages),
-        )
+        self.manifest.usage = dict(result.usage)
         budget_exceeded = self._enforce_budget()
         if budget_exceeded:
             self.manifest.write(str(self.manifest_path))
@@ -320,7 +315,11 @@ class PipelineRunner:
         """Execute handlers and persist a manifest after every stage."""
 
         started = time.monotonic()
+        if self._initial_usage is None:
+            self._initial_usage = dict(self.manifest.usage)
         existing = self._load_existing() if resume else None
+        if not existing:
+            self.manifest.usage = dict(self._initial_usage)
         results: dict[str, StageResult] = {}
         if existing:
             if (
@@ -333,12 +332,21 @@ class PipelineRunner:
             self.manifest.provider_metadata = dict(existing.get("provider_metadata", {}))
             self.manifest.prompt_versions = dict(existing.get("prompt_versions", {}))
             self.manifest.quality = dict(existing.get("quality", {}))
+            # The saved aggregate includes restored stages and billed attempts
+            # that will be retried. Only add receipts from newly executed stages.
             self.manifest.usage = dict(existing.get("usage", {}))
+            if not self.manifest.usage:
+                # Older checkpoints may only have individual stage receipts.
+                self.manifest.usage = merge_usage(
+                    self._initial_usage,
+                    *(stage.get("usage") for stage in existing.get("stages", {}).values()),
+                )
             # Errors from an earlier attempt are historical state, not a
             # reason to fail a repaired resume.  Current artifact validation
             # and the stages that execute below repopulate active errors.
             self.manifest.errors = []
             invalid_stages = self._restore_artifacts(existing)
+            self._enforce_budget()
 
             def restore_stage(name: str, payload: dict[str, Any]) -> StageResult:
                 items: dict[str, StageItemResult] = {}
@@ -473,7 +481,7 @@ class PipelineRunner:
                 duration_seconds=time.monotonic() - started,
                 run_id=self.config.run_id,
                 manifest_path=str(self.manifest_path),
-                usage=dict(self.manifest.usage),
+                usage=merge_usage(self.manifest.usage, stage.usage),
             )
             write_stage_checkpoint(self.run_dir, spec.name, stage.as_dict())
             self._persist(result)

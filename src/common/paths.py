@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import tomllib
 from pathlib import Path
 from typing import Optional
 
@@ -20,10 +21,20 @@ def find_repo_root(start: Optional[os.PathLike | str] = None) -> Path:
             return p
         raise RuntimeError(f"START_REPO_ROOT is not a START project: {p}")
     path = Path(start or __file__).resolve()
-    for candidate in [path] + list(path.parents):
-        root = candidate if candidate.is_dir() else candidate.parent
-        if (root / "pyproject.toml").is_file() and (root / "src").is_dir():
+    for root in (path, *path.parents):
+        manifest = root / "pyproject.toml"
+        if not manifest.is_file() or not (root / "src").is_dir():
+            continue
+        # A parent workspace can be a separate Python project with its own src/.
+        # Do not redirect START's generated files into that project.
+        try:
+            with manifest.open("rb") as stream:
+                project = tomllib.load(stream).get("project")
+        except (OSError, ValueError):
+            break
+        if isinstance(project, dict) and str(project.get("name", "")).casefold() == "start":
             return root
+        break
     raise RuntimeError(f"Unable to locate START project root from {path}")
 
 

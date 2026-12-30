@@ -22,6 +22,7 @@ import html
 import json
 import re
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -30,8 +31,9 @@ import webbrowser
 from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 from typing import Any, Callable, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 from learning.curriculum_creation.generate_custom_curriculum import (  # noqa: E402
     CurriculumConfig,
@@ -330,7 +332,7 @@ class _GuiHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", "same-origin")
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'",
@@ -342,38 +344,61 @@ class _GuiHandler(BaseHTTPRequestHandler):
         expected = getattr(self.server, "auth_token", None)
         if not expected:
             return True
-        supplied = self.headers.get("X-START-Token", "")
-        return secrets.compare_digest(supplied, expected)
+        supplied = self.headers.get_all("X-START-Token", [])
+        return (
+            len(supplied) == 1
+            and supplied[0].isascii()
+            and secrets.compare_digest(supplied[0], expected)
+        )
 
     def _cross_site_request(self) -> bool:
-        """Reject state-changing POSTs that came from a non-loopback origin.
+        """Match the browser origin to the request and the local socket, including its port."""
+        address, port = self.connection.getsockname()[:2]
+        names = {address.lower()}
+        if ip_address(address).is_loopback:
+            names.add("localhost")
+        # For wildcard binds only the interface that received this request
+        # is trusted. Host and forwarding headers cannot add allowed names.
+        configured = getattr(self.server, "bind_host", None)
+        if configured and configured not in {"0.0.0.0", "::"}:
+            names.add(configured.lower())
+        authorities = {}
+        for name in names:
+            host = f"[{name}]" if ":" in name else name
+            authorities[f"{host}:{port}"] = host
+            if port == 80:
+                authorities[host] = host
 
-        A browser-driven cross-site form POST carries an Origin/Referer header
-        of the attacker's host; rejecting non-loopback origins blocks that
-        CSRF vector while still allowing same-origin and local tool requests.
-        """
+        hosts = self.headers.get_all("Host", [])
+        if len(hosts) != 1 or hosts[0].lower() not in authorities:
+            return True
+        expected = authorities[hosts[0].lower()]
+        if self.headers.get("Sec-Fetch-Site", "same-origin") not in {"same-origin", "none"}:
+            return True
         for header in ("Origin", "Referer"):
-            value = self.headers.get(header)
-            if not value:
-                continue
-            parsed = urlparse(value)
-            hostname = (parsed.hostname or "").lower().rstrip(".")
-            if hostname not in {
-                "localhost",
-                "127.0.0.1",
-                "::1",
-                "0.0.0.0",
-            } and not hostname.startswith("127."):
+            values = self.headers.get_all(header, [])
+            if not values:
+                continue  # Non-browser clients may omit these headers.
+            if len(values) != 1:
+                return True
+            try:
+                parsed = urlsplit(values[0])
+            except ValueError:
+                return True
+            if parsed.scheme != "http" or authorities.get(parsed.netloc.lower()) != expected:
+                return True
+            if header == "Origin" and (parsed.path or parsed.query or parsed.fragment):
                 return True
         return False
 
     def do_GET(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler API)
+        # The static shell contains neither a credential nor any run data.
+        if self.path in {"/", "/index.html"}:
+            self._serve_index()
+            return
         if not self._authorized():
             self._set_headers(HTTPStatus.UNAUTHORIZED, "text/plain; charset=utf-8")
             self.wfile.write(b"Authentication required")
-            return
-        if self.path == "/" or self.path.startswith("/index.html"):
-            self._serve_index()
             return
         if self.path == "/options":
             self._serve_options()
@@ -407,7 +432,8 @@ class _GuiHandler(BaseHTTPRequestHandler):
 
     def _serve_index(self) -> None:
         self._set_headers()
-        html = _INDEX_HTML
+        required = bool(getattr(self.server, "auth_token", None))
+        html = _INDEX_HTML.replace("{{AUTH_REQUIRED}}", json.dumps(required))
         self.wfile.write(html.encode("utf-8"))
 
     def _serve_options(self) -> None:
@@ -568,13 +594,50 @@ _INDEX_HTML = """  # noqa: E501
   </style>
   <script>
   let polling = null;
+  let authToken = '';
+
+  function requestToken(message) {
+    authToken = '';
+    clearInterval(polling);
+    document.getElementById('generator').hidden = true;
+    document.getElementById('results').replaceChildren();
+    document.getElementById('login').hidden = false;
+    document.getElementById('notice').textContent = message;
+    document.getElementById('token').focus();
+  }
+
+  async function apiRequest(path, options = {}) {
+    const headers = new Headers(options.headers);
+    if (authToken) headers.set('X-START-Token', authToken);
+    const notice = document.getElementById('notice');
+    notice.textContent = '';
+    try {
+      const res = await fetch(path, {
+        ...options, headers, mode: 'same-origin', redirect: 'error', cache: 'no-store'
+      });
+      if (res.status === 401) {
+        requestToken('Authentication failed. Enter the GUI token again.');
+      } else if (!res.ok) {
+        notice.textContent = 'Request failed (' + res.status + '). ' + await res.text();
+      } else {
+        return res;
+      }
+    } catch {
+      notice.textContent = 'Unable to reach the GUI server. Check your connection and retry.';
+    }
+    return null;
+  }
 
   async function loadOptions() {
-    const res = await fetch('/options');
+    const res = await apiRequest('/options');
+    if (!res) return;
     const data = await res.json();
     populateSelect('domain', data.domains, data.defaults.domain);
     populateSelect('entity', data.entities, data.defaults.entity);
     populateSelect('language', data.languages, data.defaults.language);
+    document.getElementById('login').hidden = true;
+    document.getElementById('generator').hidden = false;
+    document.getElementById('startBtn').disabled = false;
   }
 
   function populateSelect(id, values, defaultVal) {
@@ -608,17 +671,15 @@ _INDEX_HTML = """  # noqa: E501
     document.getElementById('results').innerHTML = '';
     updateStatus({stage_name: 'Working', progress: 0, message: 'Starting...', eta_seconds: null, done: false});
 
-    const res = await fetch('/start', {
+    const res = await apiRequest('/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ domain, entity, language, entity_description })
     });
-    if (res.status === 202) {
+    if (res && res.status === 202) {
       if (polling) clearInterval(polling);
       polling = setInterval(pollStatus, 1000);
     } else {
-      const text = await res.text();
-      alert('Unable to start: ' + text);
       btn.disabled = false;
     }
   }
@@ -636,25 +697,50 @@ _INDEX_HTML = """  # noqa: E501
   }
 
   async function pollStatus() {
-    const res = await fetch('/status');
+    const res = await apiRequest('/status');
+    if (!res) return;
     const s = await res.json();
     updateStatus(s);
     if (s.done) {
       clearInterval(polling);
       document.getElementById('startBtn').disabled = false;
-      const r = await fetch('/results');
+      const r = await apiRequest('/results');
+      if (!r) return;
       const html = await r.text();
       document.getElementById('results').innerHTML = html;
     }
   }
 
-  window.addEventListener('DOMContentLoaded', loadOptions);
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('login').addEventListener('submit', async event => {
+      event.preventDefault();
+      const input = document.getElementById('token');
+      const button = document.getElementById('unlock');
+      authToken = input.value;
+      input.value = '';
+      button.disabled = true;
+      try {
+        await loadOptions();
+      } finally {
+        button.disabled = false;
+      }
+    });
+    if ({{AUTH_REQUIRED}}) requestToken('');
+    else loadOptions();
+  });
   </script>
   </head>
   <body>
     <h1>Active Inference Curriculum Generator</h1>
-    <p class="muted">Fill in the fields below (use dropdowns or provide custom values), then click Generate.</p>
-    <div class="card">
+    <p id="notice" class="error" role="alert"></p>
+    <form id="login" class="card" method="post" hidden>
+      <label for="token">GUI access token</label>
+      <input id="token" type="password" required autocomplete="off" />
+      <p class="muted">Use the token provided by the server operator. Reloading clears it.</p>
+      <button id="unlock" type="submit">Connect</button>
+    </form>
+    <div id="generator" class="card" hidden>
+      <p class="muted">Choose the options below or enter custom values, then click Generate.</p>
       <div class="row">
         <div class="col">
           <label for="domain">Domain (select)</label>
@@ -711,6 +797,24 @@ def _open_browser(url: str) -> None:
         print(f"Unable to open browser: {exc}")
 
 
+class _GuiServer(ThreadingHTTPServer):
+    """Keep the operator's bind name separate from the request Host header."""
+
+    def __init__(self, host: str, port: int, auth_token: str | None) -> None:
+        if auth_token is not None and (
+            not auth_token.strip()
+            or auth_token != auth_token.strip()
+            or not auth_token.isascii()
+            or not auth_token.isprintable()
+        ):
+            raise ValueError("authentication token must be printable ASCII without outer spaces")
+        self.bind_host = host
+        self.auth_token = auth_token
+        if ":" in host:
+            self.address_family = socket.AF_INET6
+        super().__init__((host, port), _GuiHandler)
+
+
 def run_gui_server(
     host: str = "127.0.0.1",
     port: int = 8765,
@@ -726,12 +830,11 @@ def run_gui_server(
     if host not in loopback_hosts and not auth_token:
         raise ValueError("non-loopback binding requires an authentication token")
 
-    class SecureGuiServer(ThreadingHTTPServer):
-        auth_token: Optional[str] = None
-
-    httpd = SecureGuiServer((host, port), _GuiHandler)
-    httpd.auth_token = auth_token
-    url = f"http://{host}:{port}/"
+    httpd = _GuiServer(host, port, auth_token)
+    browser_host = {"0.0.0.0": "127.0.0.1", "::": "::1"}.get(host, host)
+    if ":" in browser_host:
+        browser_host = f"[{browser_host}]"
+    url = f"http://{browser_host}:{httpd.server_port}/"
     if open_browser:
         threading.Timer(open_browser_delay, _open_browser, args=(url,)).start()
     print(f"GUI available at {url}")

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from src.common.paths import (
     data_audience_research_dir,
     data_domain_research_dir,
@@ -22,6 +24,18 @@ def test_find_repo_root_from_file():
     assert root.is_dir()
     # Should find either .git or README.md in the root
     assert (root / ".git").exists() or (root / "README.md").exists()
+
+
+@pytest.mark.parametrize("metadata", ["[project]\nname='another-project'", "[invalid", ""])
+def test_discovery_stops_at_unrelated_workspace(monkeypatch, tmp_path, metadata):
+    monkeypatch.delenv("START_REPO_ROOT", raising=False)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "pyproject.toml").write_text("[project]\nname='start'", encoding="utf-8")
+    nested = tmp_path / "unrelated"
+    (nested / "src").mkdir(parents=True)
+    (nested / "pyproject.toml").write_text(metadata, encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Unable to locate"):
+        find_repo_root(nested / "src" / "module.py")
 
 
 def test_find_repo_root_from_none():
