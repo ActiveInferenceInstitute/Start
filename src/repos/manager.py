@@ -273,21 +273,16 @@ class RepositoryManager:
         # Calculate total size of cloned repositories
         total_size_mb = sum(status.get("size_mb", 0) for status in cloned.values())
 
-        summary = {
+        return {
             "available_count": len(available),
             "cloned_count": len(cloned),
             "categories": list(categories.keys()),
             "total_size_mb": total_size_mb,
             "by_category": {cat: len(repos) for cat, repos in categories.items()},
-            "cloned_by_category": {},
+            "cloned_by_category": {
+                cat: sum(1 for repo in repos if repo in cloned) for cat, repos in categories.items()
+            },
         }
-
-        # Count cloned repositories by category
-        for cat in categories.keys():
-            cloned_in_cat = sum(1 for repo in categories[cat] if repo in cloned)
-            summary["cloned_by_category"][cat] = cloned_in_cat
-
-        return summary
 
     def validate_setup(self) -> Tuple[bool, List[str]]:
         """Validate repository manager setup.
