@@ -12,6 +12,7 @@ def test_calendar_distribution_identity() -> None:
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     release = version(project["name"])
     assert release == project["version"]
+    assert f'version: "{release}"\n' in (root / "CITATION.cff").read_text(encoding="utf-8")
     components = release.split(".")
     assert len(components) in (3, 4)
     assert all(p.isdecimal() and str(int(p)) == p and int(p) > 0 for p in components)
