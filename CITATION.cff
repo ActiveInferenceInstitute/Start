@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use START in academic work, please cite it as below."
+title: "START: Scalable, Tailored Active-inference Research & Training"
+type: software
+abstract: "Active Inference curriculum generator and visualization toolkit."
+authors:
+  - family-names: "Friedman"
+    given-names: "Daniel Ari"
+  - name: "Active Inference Institute"
+version: "2026.12.16"
+license: CC-BY-4.0
+repository-code: "https://github.com/ActiveInferenceInstitute/Start"
+url: "https://activeinferenceinstitute.github.io/Start/"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.17047617"
+    description: "Zenodo archive, cited in the README for release v1 (2025)."

@@ -430,6 +430,8 @@ https://github.com/ActiveInferenceInstitute/Start
 Licensed under Creative Commons Attribution 4.0 International
 ```
 
+[`CITATION.cff`](CITATION.cff) holds the machine-readable record.
+
 ## 🙏 **Acknowledgments**
 
 - **Active Inference Institute** for foundational research and community support
