@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+    # Build the site only when docs inputs change; the CI `docs` job still
+    # validates docs drift on every pull request.
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'scripts/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/deploy_docs.yml'
   workflow_dispatch:
 
 permissions:
