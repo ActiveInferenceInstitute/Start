@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Weekly schedule runs the full suite including the macOS smoke lane; manual
+  # dispatch runs the same set on demand.
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -153,6 +158,9 @@ jobs:
         run: uv run start-gate gnn-exemplar
 
   macos-smoke:
+    # The 30-minute macOS lane runs weekly and on manual dispatch only, so it
+    # stays off every push and pull request.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 30
     runs-on: macos-latest
     steps:
@@ -185,4 +193,14 @@ jobs:
       - name: Require successful validation jobs
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: jq -e 'length > 0 and all(.[]; .result == "success")' <<<"$RESULTS"
+        # macos-smoke is skipped on push and pull_request; every other job must
+        # succeed, and macos-smoke must succeed whenever it runs.
+        run: |
+          jq -e '
+            length > 0
+            and all(to_entries[];
+              if .key == "macos-smoke"
+              then (.value.result == "success" or .value.result == "skipped")
+              else .value.result == "success"
+              end)
+          ' <<<"$RESULTS"
