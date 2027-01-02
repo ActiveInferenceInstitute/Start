@@ -11,6 +11,7 @@ import math
 import os
 import random
 import re
+import socket
 import threading
 import time
 from dataclasses import dataclass, replace
@@ -200,15 +201,40 @@ def _validate_content(content: object, min_content_length: int) -> str:
 
 
 def _is_loopback_host(hostname: str | None) -> bool:
-    """Return True for loopback hosts where an http:// API key is permitted."""
+    """Return True for loopback hosts where an http:// API key is permitted.
+
+    Dotted names are accepted only when every component is a decimal integer and
+    ``socket.inet_aton`` maps the host onto 127.0.0.0/8. Strings such as
+    ``127.999.0.1`` or ``127...1`` are not addresses, so they are not loopback.
+    """
     if not hostname:
         return False
     hostname = hostname.lower().rstrip(".")
-    if hostname in {"localhost", "127.0.0.1", "::1", "0.0.0.0"}:
+    if hostname in {"localhost", "::1", "0.0.0.0"}:
         return True
-    if hostname.startswith("127.") and hostname.replace(".", "", 3).isdigit():
-        return True
-    return False
+    parts = hostname.split(".")
+    if not 2 <= len(parts) <= 4 or not all(part.isascii() and part.isdigit() for part in parts):
+        return False
+    numbers = [int(part, 10) for part in parts]
+    if len(numbers) == 2:
+        first, last = numbers
+        if first > 255 or last > 0xFFFFFF:
+            return False
+    elif len(numbers) == 3:
+        first, middle, last = numbers
+        if first > 255 or middle > 255 or last > 0xFFFF:
+            return False
+    else:
+        if any(number > 255 for number in numbers):
+            return False
+        first = numbers[0]
+    if first != 127:
+        return False
+    try:
+        packed = socket.inet_aton(hostname)
+    except OSError:
+        return False
+    return packed[0] == 127
 
 
 def _validate_provider_settings(

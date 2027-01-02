@@ -14825,7 +14825,10 @@
   var import_react3 = __toESM(require_react(), 1);
 
   // node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
-  var toKebabCase = (value) => (value.match(/\d+[xX]\d+|[A-Z]?[a-z]+|[A-Z]|\d+/g) ?? []).join("-").toLowerCase();
+  var toKebabCase = (value) => {
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) return value;
+    return (value.match(/\d+[xX]\d+|[A-Z]?[a-z]+|[A-Z]|\d+/g) ?? []).join("-").toLowerCase();
+  };
 
   // node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
   function toLucideIconData(iconName, iconNode, aliases = []) {
@@ -16460,7 +16463,7 @@ react-dom/cjs/react-dom-client.production.js:
 
 lucide-react/dist/esm/Icon.mjs:
   (**
-   * @license lucide-react v1.94.0 - ISC
+   * @license lucide-react v1.96.0 - ISC
    *
    * This source code is licensed under the ISC license.
    * See the LICENSE file in the root directory of this source tree.
